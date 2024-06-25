@@ -1,0 +1,25 @@
+CREATE SCHEMA IF NOT EXISTS school_schema;
+
+DROP TABLE IF EXISTS school_schema.students;
+DROP TABLE IF EXISTS school_schema.groups;
+DROP TABLE IF EXISTS school_schema.courses;
+
+CREATE TABLE school_schema.groups (
+    group_id INTEGER PRIMARY KEY,
+    group_name VARCHAR(5) NOT NULL
+);
+
+
+CREATE TABLE school_schema.students (
+    student_id INTEGER PRIMARY KEY,
+    group_id INTEGER NOT NULL,
+    first_name VARCHAR(25) NOT NULL,
+    last_name VARCHAR(25) NOT NULL,
+    FOREIGN KEY (group_id) REFERENCES school_schema.groups(group_id)
+);
+
+CREATE TABLE school_schema.courses (
+    course_id INTEGER PRIMARY KEY,
+    course_name VARCHAR(50) NOT NULL,
+    course_description TEXT
+);
