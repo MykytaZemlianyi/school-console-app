@@ -1,0 +1,84 @@
+package ua.foxminded.zemlianyi.mykyta.school.console.app.database;
+
+import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.List;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.verify;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.sql.Connection;
+import java.sql.SQLException;
+
+@ExtendWith(MockitoExtension.class)
+class SqlTableCreatorTest {
+
+    List<String> queryList;
+
+    @Mock
+    Connection mockConnection;
+
+    @Mock
+    Statement mockStatement;
+
+    @InjectMocks
+    SqlTableCreator sqlTableCreator = new SqlTableCreator();
+
+    @BeforeEach
+    public void setUp() throws Exception {
+        when(mockConnection.createStatement()).thenReturn(mockStatement);
+
+        queryList = new ArrayList<>();
+        queryList.add("CREATE SCHEMA IF NOT EXISTS school_schema;");
+        queryList.add("DROP TABLE IF EXISTS school_schema.students;");
+        queryList.add("DROP TABLE IF EXISTS school_schema.groups;");
+        queryList.add("DROP TABLE IF EXISTS school_schema.courses;");
+
+        queryList.add("""
+                CREATE TABLE school_schema.groups (
+                    group_id INTEGER PRIMARY KEY,
+                    group_name VARCHAR(5) NOT NULL
+                );
+                """);
+
+        queryList.add("""
+                CREATE TABLE school_schema.students (
+                    student_id INTEGER PRIMARY KEY,
+                    group_id INTEGER NOT NULL,
+                    first_name VARCHAR(25) NOT NULL,
+                    last_name VARCHAR(25) NOT NULL,
+                    FOREIGN KEY (group_id) REFERENCES school_schema.groups(group_id)
+                );
+                """);
+
+        queryList.add("""
+                CREATE TABLE school_schema.courses (
+                    course_id INTEGER PRIMARY KEY,
+                    course_name VARCHAR(50) NOT NULL,
+                    course_description TEXT
+                );
+                """);
+
+    }
+
+    @Test
+    void createTables_shouldCreateTables_whenInputCorrectQueryList() throws SQLException {
+        sqlTableCreator.createTables(queryList);
+
+        for (String query : queryList) {
+            verify(mockStatement).addBatch(query);
+        }
+
+        verify(mockStatement).executeBatch();
+        verify(mockStatement).close();
+        verify(mockConnection).close();
+
+    }
+
+}
