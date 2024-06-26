@@ -4,35 +4,40 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.sql.DataSource;
+import org.postgresql.ds.PGSimpleDataSource;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Mockito;
+
 import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.anyString;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.sql.Connection;
+import java.sql.DriverManager;
 import java.sql.SQLException;
 
 @ExtendWith(MockitoExtension.class)
 class SqlTableCreatorTest {
 
     List<String> queryList;
+    SqlTableCreator sqlTableCreator;
 
     @Mock
+    DataSource mockDataSource;
+    @Mock
     Connection mockConnection;
-
     @Mock
     Statement mockStatement;
 
-    @InjectMocks
-    SqlTableCreator sqlTableCreator = new SqlTableCreator();
-
     @BeforeEach
     public void setUp() throws Exception {
-        when(mockConnection.createStatement()).thenReturn(mockStatement);
 
         queryList = new ArrayList<>();
         queryList.add("CREATE SCHEMA IF NOT EXISTS school_schema;");
@@ -69,6 +74,12 @@ class SqlTableCreatorTest {
 
     @Test
     void createTables_shouldCreateTables_whenInputCorrectQueryList() throws SQLException {
+
+        when(mockDataSource.getConnection()).thenReturn(mockConnection);
+        when(mockConnection.createStatement()).thenReturn(mockStatement);
+
+        sqlTableCreator = new SqlTableCreator(mockDataSource);
+
         sqlTableCreator.createTables(queryList);
 
         for (String query : queryList) {
