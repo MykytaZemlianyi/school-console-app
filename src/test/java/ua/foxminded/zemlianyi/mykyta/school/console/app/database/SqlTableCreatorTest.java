@@ -5,22 +5,16 @@ import java.util.ArrayList;
 import java.util.List;
 
 import javax.sql.DataSource;
-import org.postgresql.ds.PGSimpleDataSource;
-
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.Mockito;
-
 import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.anyString;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.SQLException;
 
 @ExtendWith(MockitoExtension.class)
@@ -92,4 +86,11 @@ class SqlTableCreatorTest {
 
     }
 
+    @Test
+    void createTables_shouldThrowIllegalArgumentException_whenQueryListIsNull() {
+        SqlTableCreator newSqlTableCreator = new SqlTableCreator(mockDataSource);
+        assertThrows(IllegalArgumentException.class, () -> {
+            newSqlTableCreator.createTables(null);
+        });
+    }
 }

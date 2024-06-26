@@ -4,10 +4,7 @@ import java.sql.Statement;
 import java.util.List;
 
 import javax.sql.DataSource;
-import org.postgresql.ds.PGSimpleDataSource;
-
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.SQLException;
 
 public class SqlTableCreator {
@@ -20,6 +17,9 @@ public class SqlTableCreator {
     public void createTables(List<String> queryList) {
         if (queryList == null) {
             throw new IllegalArgumentException("query list should not be null");
+        }
+        if (queryList.isEmpty()) {
+            return;
         }
 
         Connection connection = null;
