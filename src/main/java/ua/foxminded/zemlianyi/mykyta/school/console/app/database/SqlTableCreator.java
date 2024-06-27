@@ -4,11 +4,16 @@ import java.sql.Statement;
 import java.util.List;
 
 import javax.sql.DataSource;
+
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
 import java.sql.Connection;
 import java.sql.SQLException;
 
 public class SqlTableCreator {
     DataSource dataSource;
+    private static Logger logger = LogManager.getLogger(SqlTableCreator.class);
 
     public SqlTableCreator(DataSource dataSource) {
         this.dataSource = dataSource;
@@ -16,9 +21,11 @@ public class SqlTableCreator {
 
     public void createTables(List<String> queryList) {
         if (queryList == null) {
+            logger.error("query list is null");
             throw new IllegalArgumentException("query list should not be null");
         }
         if (queryList.isEmpty()) {
+            logger.warn("DB didn't update - query list is empty");
             return;
         }
 
@@ -37,7 +44,7 @@ public class SqlTableCreator {
             statement.executeBatch();
 
         } catch (SQLException e) {
-            // TODO handle exception
+            logger.error("There is an error occured when connecting to database");
             e.printStackTrace();
         } finally {
             try {
@@ -56,6 +63,5 @@ public class SqlTableCreator {
         }
 
     }
-    
-    
+
 }

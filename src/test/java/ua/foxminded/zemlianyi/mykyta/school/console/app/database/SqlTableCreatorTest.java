@@ -4,6 +4,7 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.postgresql.ds.PGSimpleDataSource;
 import javax.sql.DataSource;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import org.junit.jupiter.api.BeforeEach;
@@ -31,7 +32,7 @@ class SqlTableCreatorTest {
     Statement mockStatement;
 
     @BeforeEach
-    public void setUp() throws Exception {
+    public void setUp() {
 
         queryList = new ArrayList<>();
         queryList.add("CREATE SCHEMA IF NOT EXISTS school_schema;");
@@ -92,5 +93,10 @@ class SqlTableCreatorTest {
         assertThrows(IllegalArgumentException.class, () -> {
             newSqlTableCreator.createTables(null);
         });
+    }
+
+    @Test
+    void createTables_shouldLogException_whenincorrectDataSource() {
+        sqlTableCreator = new SqlTableCreator(new PGSimpleDataSource());
     }
 }

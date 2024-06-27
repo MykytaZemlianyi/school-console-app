@@ -1,16 +1,16 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects;
 
 public class Course {
-    private int Id;
+    private int id;
     private String name;
     private String description;
 
     public int getCourseId() {
-        return Id;
+        return id;
     }
 
     public void setCourseId(int courseId) {
-        this.Id = courseId;
+        this.id = courseId;
     }
 
     public String getName() {
@@ -30,7 +30,9 @@ public class Course {
     }
 
     public void setCourseDescription(String courseDescription) {
-        this.description = courseDescription;
+        if (courseDescription != null) {
+            this.description = courseDescription;
+        }
     }
 
     private boolean validateName(String name) {
