@@ -19,7 +19,7 @@ public class SqlTableCreator {
         this.dataSource = dataSource;
     }
 
-    public void createTables(List<String> queryList) {
+    public void executeSqlStatement(List<String> queryList) {
         if (queryList == null) {
             logger.error("query list is null");
             throw new IllegalArgumentException("query list should not be null");
@@ -44,8 +44,7 @@ public class SqlTableCreator {
             statement.executeBatch();
 
         } catch (SQLException e) {
-            logger.error("There is an error occured when connecting to database");
-            e.printStackTrace();
+            logger.error("There is an error occured when connecting to database", e);
         } finally {
             try {
 
