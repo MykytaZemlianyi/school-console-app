@@ -42,6 +42,7 @@ public class SqlTableCreator {
             statement = connection.createStatement();
 
             for (String query : queryList) {
+                logger.info("executing statement - {}", query);
                 statement.addBatch(query);
             }
             statement.executeBatch();
