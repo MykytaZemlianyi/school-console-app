@@ -48,7 +48,8 @@ public class SqlTableCreator {
             statement.executeBatch();
 
         } catch (SQLException e) {
-            logger.error("There is an error occured when connecting to database", e, connection, statement);
+            logger.error("There is an error occured when connecting to database - {}: {}, {}", e, connection,
+                    statement);
         } finally {
             try {
 
@@ -60,7 +61,7 @@ public class SqlTableCreator {
                 }
 
             } catch (SQLException e) {
-                logger.error("Unable to close connection or statement", connection, statement, e);
+                logger.error("Unable to close connection or statement - {}: {}, {}", e, connection, statement);
             }
         }
 
