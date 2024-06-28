@@ -12,6 +12,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.anyString;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.sql.Connection;
@@ -68,7 +70,6 @@ class SqlTableCreatorTest {
 
     @Test
     void executeSqlStatement_shouldCreateTables_whenInputCorrectQueryList() throws SQLException {
-
         when(mockDataSource.getConnection()).thenReturn(mockConnection);
         when(mockConnection.createStatement()).thenReturn(mockStatement);
 
@@ -101,5 +102,16 @@ class SqlTableCreatorTest {
         sqlTableCreator.executeSqlStatement(queryList);
         verify(mockDataSource).getConnection();
 
+    }
+
+    @Test
+    void createTables_shouldReturnImmidiately_whenQueryListIsEmpty() throws SQLException {
+        sqlTableCreator = new SqlTableCreator(mockDataSource);
+        sqlTableCreator.executeSqlStatement(new ArrayList<String>());
+
+        verify(mockDataSource, times(0)).getConnection();
+        verify(mockConnection, times(0)).createStatement();
+        verify(mockStatement, times(0)).addBatch(anyString());
+        verify(mockStatement, times(0)).executeBatch();
     }
 }
