@@ -27,7 +27,8 @@ public class StudentGeneratorImpl implements StudentGenerator {
         }
 
         this.firstNames = firstNames;
-        this.lastNames = firstNames;
+        this.lastNames = lastNames;
+        this.coursesNames = coursesNames;
         this.random = random;
     }
 
@@ -51,13 +52,14 @@ public class StudentGeneratorImpl implements StudentGenerator {
         char char1 = (char) (Constants.GROUP_START_CHAR + random.nextInt(Constants.ASCII_LAST_UPPERCASE_CHAR_CODE));
         char char2 = (char) (Constants.GROUP_START_CHAR + random.nextInt(Constants.ASCII_LAST_UPPERCASE_CHAR_CODE));
 
-        int num1 = random.nextInt(Constants.GROUP_MAX_INT);
-        int num2 = random.nextInt(Constants.GROUP_MAX_INT);
+        int num1 = random.nextInt(Constants.GROUP_NAME_MAX_INT);
+        int num2 = random.nextInt(Constants.GROUP_NAME_MAX_INT);
 
         group.setName(String.format(Constants.GROUP_NAME_FORMAT, char1, char2, num1, num2));
         return group;
     }
-@Override
+
+    @Override
     public Course generateCourse() {
         Course course = new Course();
         int randomIndex = random.nextInt(coursesNames.size());

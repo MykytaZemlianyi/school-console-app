@@ -18,7 +18,7 @@ public class Course {
     }
 
     public void setName(String name) {
-        if (validateName(name)) {
+        if (name != null) {
             this.name = name;
         } else {
             throw new IllegalArgumentException("incorrect course name");
@@ -35,7 +35,4 @@ public class Course {
         }
     }
 
-    private boolean validateName(String name) {
-        return (name.length() == 5);
-    }
 }
