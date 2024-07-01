@@ -1,7 +1,6 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.database;
 
 import java.sql.Statement;
-import java.util.ArrayList;
 import java.util.List;
 
 import javax.sql.DataSource;
