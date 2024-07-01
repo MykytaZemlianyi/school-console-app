@@ -4,24 +4,31 @@ import java.util.List;
 import java.util.Random;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.Constants;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Course;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Group;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Student;
 
 public class StudentGeneratorImpl implements StudentGenerator {
     List<String> firstNames;
     List<String> lastNames;
-    Random random = new Random();
+    List<String> coursesNames;
+    Random random;
 
-    public StudentGeneratorImpl(List<String> firstNames, List<String> lastNames) {
+    public StudentGeneratorImpl(List<String> firstNames, List<String> lastNames, List<String> coursesNames,
+            Random random) {
         if (firstNames == null || firstNames.isEmpty()) {
             throw new IllegalArgumentException("first names list is null or empty");
         }
         if (lastNames == null || lastNames.isEmpty()) {
             throw new IllegalArgumentException("last names list is null or empty");
         }
+        if (coursesNames == null || coursesNames.isEmpty()) {
+            throw new IllegalArgumentException("courses names list is null or empty");
+        }
 
         this.firstNames = firstNames;
         this.lastNames = firstNames;
+        this.random = random;
     }
 
     @Override
@@ -49,6 +56,14 @@ public class StudentGeneratorImpl implements StudentGenerator {
 
         group.setName(String.format(Constants.GROUP_NAME_FORMAT, char1, char2, num1, num2));
         return group;
+    }
+
+    public Course generateCourse() {
+        Course course = new Course();
+        int randomIndex = random.nextInt(coursesNames.size());
+        course.setName(coursesNames.get(randomIndex));
+        course.setCourseDescription(String.valueOf(course.hashCode()));
+        return course;
     }
 
 }
