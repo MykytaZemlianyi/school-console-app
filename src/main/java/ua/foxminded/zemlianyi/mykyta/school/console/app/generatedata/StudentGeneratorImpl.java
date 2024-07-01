@@ -57,7 +57,7 @@ public class StudentGeneratorImpl implements StudentGenerator {
         group.setName(String.format(Constants.GROUP_NAME_FORMAT, char1, char2, num1, num2));
         return group;
     }
-
+@Override
     public Course generateCourse() {
         Course course = new Course();
         int randomIndex = random.nextInt(coursesNames.size());
