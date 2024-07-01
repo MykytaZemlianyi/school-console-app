@@ -1,6 +1,5 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.database;
 
-import ua.foxminded.zemlianyi.mykyta.formula1reports.filereader.FileReaderServiceImpl;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
@@ -10,7 +9,6 @@ import javax.sql.DataSource;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import java.io.File;
 import java.sql.Connection;
 import java.sql.SQLException;
 
@@ -67,39 +65,4 @@ public class SqlTableCreator {
 
     }
 
-    public void createTables(File file) {
-        FileReaderServiceImpl fileReaderSeviceImpl = new FileReaderServiceImpl();
-
-        List<String> qeryFileConent = fileReaderSeviceImpl.getFileContent(file);
-
-        List<String> queryList = breakQueryFile(qeryFileConent);
-
-        executeSqlStatement(queryList);
-    }
-
-    private List<String> breakQueryFile(List<String> queryFileContent) {
-
-        if (queryFileContent == null) {
-            logger.error("query file content is null");
-            throw new IllegalArgumentException("query file content is null");
-        }
-
-        List<String> queryList = new ArrayList<>();
-        StringBuilder queryBuilder = new StringBuilder();
-
-        for (String line : queryFileContent) {
-            queryBuilder.append(line).append("\n");
-
-            if (line.trim().endsWith(";")) {
-                queryList.add(queryBuilder.toString().trim());
-                queryBuilder.setLength(0);
-            }
-        }
-
-        if (queryBuilder.length() > 0) {
-            queryList.add(queryBuilder.toString().trim());
-        }
-
-        return queryList;
-    }
 }
