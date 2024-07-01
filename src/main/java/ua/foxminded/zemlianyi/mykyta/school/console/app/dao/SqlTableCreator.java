@@ -1,4 +1,4 @@
-package ua.foxminded.zemlianyi.mykyta.school.console.app.database;
+package ua.foxminded.zemlianyi.mykyta.school.console.app.dao;
 
 import java.sql.Statement;
 import java.util.List;

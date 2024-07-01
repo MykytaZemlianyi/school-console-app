@@ -16,6 +16,8 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.anyString;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.SqlTableCreator;
+
 import java.sql.Connection;
 import java.sql.SQLException;
 

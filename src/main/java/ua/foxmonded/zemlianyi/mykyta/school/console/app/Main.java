@@ -6,8 +6,8 @@ import java.util.List;
 import org.postgresql.ds.PGSimpleDataSource;
 
 import ua.foxminded.zemlianyi.mykyta.formula1reports.filereader.FileReaderServiceImpl;
-import ua.foxminded.zemlianyi.mykyta.school.console.app.database.Constants;
-import ua.foxminded.zemlianyi.mykyta.school.console.app.database.SqlTableCreator;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.Constants;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.SqlTableCreator;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.filecontentbreaker.FileContentBreaker;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.filecontentbreaker.FileContentBreakerImpl;
 
