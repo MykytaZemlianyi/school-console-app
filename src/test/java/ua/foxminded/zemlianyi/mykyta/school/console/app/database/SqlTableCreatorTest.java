@@ -116,10 +116,5 @@ class SqlTableCreatorTest {
         verify(mockStatement, times(0)).addBatch(anyString());
         verify(mockStatement, times(0)).executeBatch();
     }
-    
-    
-    @Test
-    void breakQueryFile_shouldReturnCorrectList_whenInputCorrectFileContent() {
-        sqlTableCreator = new SqlTableCreator(mockDataSource);
-    }
+
 }

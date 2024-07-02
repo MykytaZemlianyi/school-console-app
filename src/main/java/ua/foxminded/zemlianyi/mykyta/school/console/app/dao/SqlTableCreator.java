@@ -13,7 +13,7 @@ import java.sql.SQLException;
 
 public class SqlTableCreator {
     DataSource dataSource;
-    private static Logger logger = LogManager.getLogger(SqlTableCreator.class);
+    private static Logger logger = LogManager.getLogger(SqlTableCreator.class.getName());
 
     public SqlTableCreator(DataSource dataSource) {
         this.dataSource = dataSource;

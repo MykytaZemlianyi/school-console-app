@@ -19,7 +19,11 @@ CREATE TABLE school_schema.students (
 );
 
 CREATE TABLE school_schema.courses (
-    course_id INTEGER PRIMARY KEY,
+    course_id INT,
+    student_id INT,
+    PRIMARY KEY (course_id),
+    FOREIGN KEY (student_id) REFERENCES school_schema.students(student_id),
+    FOREIGN KEY (course_id) REFERENCES school_schema.courses(course_id),
     course_name VARCHAR(50) NOT NULL,
     course_description TEXT
 );

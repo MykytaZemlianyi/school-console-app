@@ -1,8 +1,6 @@
 package ua.foxmonded.zemlianyi.mykyta.school.console.app;
 
 import java.io.File;
-import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
 
@@ -11,8 +9,6 @@ import org.postgresql.ds.PGSimpleDataSource;
 import ua.foxminded.zemlianyi.mykyta.formula1reports.filereader.FileReaderServiceImpl;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.Constants;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.SqlTableCreator;
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Course;
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Student;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.filecontentbreaker.FileContentBreaker;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.filecontentbreaker.FileContentBreakerImpl;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.generatedata.StudentGeneratorImpl;

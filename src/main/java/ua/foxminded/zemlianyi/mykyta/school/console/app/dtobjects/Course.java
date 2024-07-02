@@ -2,6 +2,7 @@ package ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects;
 
 public class Course {
     private int id;
+    private int studentId;
     private String name;
     private String description;
 
@@ -33,6 +34,14 @@ public class Course {
         if (courseDescription != null) {
             this.description = courseDescription;
         }
+    }
+
+    public int getStudentId() {
+        return studentId;
+    }
+
+    public void setStudentId(int studentId) {
+        this.studentId = studentId;
     }
 
 }
