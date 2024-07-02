@@ -1,5 +1,6 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.generatedata;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
@@ -33,11 +34,15 @@ public class StudentGeneratorImpl implements StudentGenerator {
     }
 
     @Override
-    public Student generateStudentEntity() {
-        Student student = new Student();
-        student.setFirstName(getRandomStringFromList(firstNames));
-        student.setLastName(getRandomStringFromList(lastNames));
-        return student;
+    public List<Student> generateStudentList() {
+        List<Student> studentList = new ArrayList<>();
+        for (int i = 0; i < Constants.SUDENT_LIST_MAX_CAPACITY; i++) {
+            Student student = new Student();
+            student.setFirstName(getRandomStringFromList(firstNames));
+            student.setLastName(getRandomStringFromList(lastNames));
+            studentList.add(student);
+        }
+        return studentList;
     }
 
     private String getRandomStringFromList(List<String> inputList) {
@@ -46,26 +51,32 @@ public class StudentGeneratorImpl implements StudentGenerator {
     }
 
     @Override
-    public Group generateGroupEntity() {
-        Group group = new Group();
+    public List<Group> generateGroupList() {
+        List<Group> groupList = new ArrayList<>();
+        for (int i = 0; i < Constants.GROUP_LIST_MAX_CAPACITY; i++) {
+            Group group = new Group();
 
-        char char1 = (char) (Constants.GROUP_START_CHAR + random.nextInt(Constants.ASCII_LAST_UPPERCASE_CHAR_CODE));
-        char char2 = (char) (Constants.GROUP_START_CHAR + random.nextInt(Constants.ASCII_LAST_UPPERCASE_CHAR_CODE));
+            char char1 = (char) (Constants.GROUP_NAME_START_CHAR + random.nextInt(Constants.GROUP_NAME_END_ASCII_CODE));
+            char char2 = (char) (Constants.GROUP_NAME_START_CHAR + random.nextInt(Constants.GROUP_NAME_END_ASCII_CODE));
 
-        int num1 = random.nextInt(Constants.GROUP_NAME_MAX_INT);
-        int num2 = random.nextInt(Constants.GROUP_NAME_MAX_INT);
+            int num1 = random.nextInt(Constants.GROUP_NAME_MAX_INT);
+            int num2 = random.nextInt(Constants.GROUP_NAME_MAX_INT);
 
-        group.setName(String.format(Constants.GROUP_NAME_FORMAT, char1, char2, num1, num2));
-        return group;
+            group.setName(String.format(Constants.GROUP_NAME_FORMAT, char1, char2, num1, num2));
+        }
+        return groupList;
     }
 
     @Override
-    public Course generateCourse() {
-        Course course = new Course();
-        int randomIndex = random.nextInt(coursesNames.size());
-        course.setName(coursesNames.get(randomIndex));
-        course.setCourseDescription(String.valueOf(course.hashCode()));
-        return course;
+    public List<Course> generateCourseList() {
+        List<Course> courseList = new ArrayList<>();
+        for (int i = 0; i < coursesNames.size(); i++) {
+            Course course = new Course();
+            course.setName(coursesNames.get(i));
+            course.setCourseDescription(String.valueOf(course.hashCode()));
+            courseList.add(course);
+        }
+        return courseList;
     }
 
 }

@@ -43,19 +43,5 @@ public class Main {
         StudentGeneratorImpl dataGenerator = new StudentGeneratorImpl(firstNamesList, lastNamesList, coursesNamesList,
                 random);
 
-        List<Student> studentList = new ArrayList<>();
-        for (int i = 0; i < 200; i++) {
-            studentList.add(dataGenerator.generateStudentEntity());
-            System.out.println(studentList.get(i).getFirstName() + " " + studentList.get(i).getLastName());
-        }
-
-        System.out.println("--------------------------- \n");
-
-        List<Course> courseList = new ArrayList<>();
-        for (int i = 0; i < 10; i++) {
-            courseList.add(dataGenerator.generateCourse());
-            System.out.println(courseList.get(i).getName() + " " + courseList.get(i).getCourseDescription());
-        }
-
     }
 }
