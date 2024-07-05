@@ -91,7 +91,7 @@ public class DbManager {
                 preparedStatement.setString(2, group.getName());
 
                 logger.info("executing prepared statement - {}", preparedStatement);
-                preparedStatement.execute();
+                preparedStatement.executeUpdate();
             } catch (SQLException e) {
                 logger.error("there is an error occured - {} ,\n group id:{}, name: {}", e, group.getId(),
                         group.getName());
