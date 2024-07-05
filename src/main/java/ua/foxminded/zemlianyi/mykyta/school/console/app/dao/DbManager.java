@@ -8,7 +8,10 @@ import javax.sql.DataSource;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Group;
+
 import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.sql.SQLException;
 
 public class DbManager {
@@ -62,6 +65,52 @@ public class DbManager {
             }
         }
 
+    }
+
+    public void fillGroupsTableWithGeneratedData(List<Group> groupList) {
+        if (groupList == null) {
+            logger.error("Group list is null - {}", groupList);
+            throw new IllegalArgumentException("group list is null");
+        }
+
+        for (Group group : groupList) {
+            if (!group.verify()) {
+                logger.warn("Group object - {} name: {}, doesn't match the regular expression - {}", group,
+                        group.getName(), Constants.GROUP_NAME_REGEX);
+                break;
+            }
+
+            Connection connection = null;
+            PreparedStatement preparedStatement = null;
+
+            try {
+                connection = dataSource.getConnection();
+
+                preparedStatement = connection.prepareStatement(Constants.INSERT_INTO_GROUPS);
+                preparedStatement.setInt(1, group.getId());
+                preparedStatement.setString(2, group.getName());
+
+                logger.info("executing prepared statement - {}", preparedStatement);
+                preparedStatement.execute();
+            } catch (SQLException e) {
+                logger.error("there is an error occured - {} ,\n group id:{}, name: {}", e, group.getId(),
+                        group.getName());
+            } finally {
+                try {
+
+                    if (preparedStatement != null) {
+                        preparedStatement.close();
+                    }
+                    if (connection != null) {
+                        connection.close();
+                    }
+
+                } catch (SQLException e) {
+                    logger.error("Unable to close connection or statement - {}: {}, {}", e, connection,
+                            preparedStatement);
+                }
+            }
+        }
     }
 
 }
