@@ -16,16 +16,16 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.anyString;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.SqlTableCreator;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.DbManager;
 
 import java.sql.Connection;
 import java.sql.SQLException;
 
 @ExtendWith(MockitoExtension.class)
-class SqlTableCreatorTest {
+class DbManagerTest {
 
     List<String> queryList;
-    SqlTableCreator sqlTableCreator;
+    DbManager dbManager;
 
     @Mock
     DataSource mockDataSource;
@@ -75,9 +75,9 @@ class SqlTableCreatorTest {
         when(mockDataSource.getConnection()).thenReturn(mockConnection);
         when(mockConnection.createStatement()).thenReturn(mockStatement);
 
-        sqlTableCreator = new SqlTableCreator(mockDataSource);
+        dbManager = new DbManager(mockDataSource);
 
-        sqlTableCreator.executeSqlStatement(queryList);
+        dbManager.executeSqlBatchStatements(queryList);
 
         for (String query : queryList) {
             verify(mockStatement).addBatch(query);
@@ -91,25 +91,25 @@ class SqlTableCreatorTest {
 
     @Test
     void executeSqlStatement_shouldThrowIllegalArgumentException_whenQueryListIsNull() {
-        SqlTableCreator newSqlTableCreator = new SqlTableCreator(mockDataSource);
+        DbManager newSqlTableCreator = new DbManager(mockDataSource);
         assertThrows(IllegalArgumentException.class, () -> {
-            newSqlTableCreator.executeSqlStatement(null);
+            newSqlTableCreator.executeSqlBatchStatements(null);
         });
     }
 
     @Test
     void executeSqlStatement_shouldLogException_whenIncorrectDataSource() throws SQLException {
         when(mockDataSource.getConnection()).thenThrow(SQLException.class);
-        sqlTableCreator = new SqlTableCreator(mockDataSource);
-        sqlTableCreator.executeSqlStatement(queryList);
+        dbManager = new DbManager(mockDataSource);
+        dbManager.executeSqlBatchStatements(queryList);
         verify(mockDataSource).getConnection();
 
     }
 
     @Test
     void createTables_shouldReturnImmidiately_whenQueryListIsEmpty() throws SQLException {
-        sqlTableCreator = new SqlTableCreator(mockDataSource);
-        sqlTableCreator.executeSqlStatement(new ArrayList<String>());
+        dbManager = new DbManager(mockDataSource);
+        dbManager.executeSqlBatchStatements(new ArrayList<String>());
 
         verify(mockDataSource, times(0)).getConnection();
         verify(mockConnection, times(0)).createStatement();

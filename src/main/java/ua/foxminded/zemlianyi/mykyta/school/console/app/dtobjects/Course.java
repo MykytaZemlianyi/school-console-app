@@ -1,5 +1,7 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects;
 
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.Constants;
+
 public class Course {
     private int id;
     private int studentId;
@@ -10,7 +12,7 @@ public class Course {
         return id;
     }
 
-    public void setCourseId(int courseId) {
+    public void setId(int courseId) {
         this.id = courseId;
     }
 
@@ -33,6 +35,8 @@ public class Course {
     public void setCourseDescription(String courseDescription) {
         if (courseDescription != null) {
             this.description = courseDescription;
+        }else {
+            this.description = Constants.EMPTY_STRING;
         }
     }
 

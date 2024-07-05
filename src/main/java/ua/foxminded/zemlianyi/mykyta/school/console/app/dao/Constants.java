@@ -21,5 +21,6 @@ public class Constants {
     public static final String GROUP_NAME_FORMAT = "%c%c-%d%d";
 
     public static final int SUDENT_LIST_MAX_CAPACITY = 200;
+    public static final String EMPTY_STRING = "";
 
 }

@@ -11,15 +11,15 @@ import org.apache.logging.log4j.Logger;
 import java.sql.Connection;
 import java.sql.SQLException;
 
-public class SqlTableCreator {
+public class DbManager {
     DataSource dataSource;
-    private static Logger logger = LogManager.getLogger(SqlTableCreator.class.getName());
+    private static Logger logger = LogManager.getLogger(DbManager.class.getName());
 
-    public SqlTableCreator(DataSource dataSource) {
+    public DbManager(DataSource dataSource) {
         this.dataSource = dataSource;
     }
 
-    public void executeSqlStatement(List<String> queryList) {
+    public void executeSqlBatchStatements(List<String> queryList) {
         if (queryList == null) {
             logger.error("query list is null");
             throw new IllegalArgumentException("query list should not be null");

@@ -88,7 +88,7 @@ public class StudentGeneratorImpl implements StudentGenerator {
         List<Course> courseList = new ArrayList<>();
         for (int i = 0; i < coursesNames.size(); i++) {
             Course course = new Course();
-            course.setCourseId(i);
+            course.setId(i);
             course.setName(coursesNames.get(i));
             course.setCourseDescription(String.valueOf(course.hashCode()));
             courseList.add(course);

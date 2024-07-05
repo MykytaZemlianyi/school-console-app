@@ -8,7 +8,7 @@ import org.postgresql.ds.PGSimpleDataSource;
 
 import ua.foxminded.zemlianyi.mykyta.formula1reports.filereader.FileReaderServiceImpl;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.Constants;
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.SqlTableCreator;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.DbManager;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.filecontentbreaker.FileContentBreaker;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.filecontentbreaker.FileContentBreakerImpl;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.generatedata.StudentGeneratorImpl;
@@ -23,11 +23,11 @@ public class Main {
 
         FileReaderServiceImpl fileReaderService = new FileReaderServiceImpl();
         File sqlFile = new File(Constants.TABLE_CREATION_SQL_FILE_PATH);
-        SqlTableCreator sqlTableCreator = new SqlTableCreator(dataSource);
+        DbManager dbManager = new DbManager(dataSource);
 
         FileContentBreaker fileContentBreakerImpl = new FileContentBreakerImpl();
         List<String> sqlFileContent = fileContentBreakerImpl.breakQueryFile(fileReaderService.getFileContent(sqlFile));
-        sqlTableCreator.executeSqlStatement(sqlFileContent);
+        dbManager.executeSqlBatchStatements(sqlFileContent);
 
         Random random = new Random();
         File firstNamesFile = new File(Constants.FIRST_NAME_FILE_PATH);
