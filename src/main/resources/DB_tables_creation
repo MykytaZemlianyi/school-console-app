@@ -1,6 +1,6 @@
 CREATE SCHEMA IF NOT EXISTS school_schema;
 
-DROP TABLE IF EXISTS school_schema.students;
+DROP TABLE IF EXISTS school_schema.students CASCADE;
 DROP TABLE IF EXISTS school_schema.groups;
 DROP TABLE IF EXISTS school_schema.courses;
 
