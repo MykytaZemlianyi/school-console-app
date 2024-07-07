@@ -9,6 +9,7 @@ import org.postgresql.ds.PGSimpleDataSource;
 import ua.foxminded.zemlianyi.mykyta.formula1reports.filereader.FileReaderServiceImpl;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.Constants;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.DbManager;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Course;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Group;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Student;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.filecontentbreaker.FileContentBreaker;
@@ -46,5 +47,8 @@ public class Main {
 
         List<Student> studentList = dataGenerator.generateStudentList();
         dbManager.fillStudentTableWithGeneratedData(studentList);
+
+        List<Course> courseList = dataGenerator.generateCourseList();
+        dbManager.fillCourseTableWithGeneratedData(courseList);
     }
 }

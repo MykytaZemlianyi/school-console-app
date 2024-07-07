@@ -8,6 +8,7 @@ import javax.sql.DataSource;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Course;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Group;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Student;
 
@@ -142,6 +143,52 @@ public class DbManager {
             } catch (SQLException e) {
                 logger.error("there is an error occured - {} ,\n student id:{}, \n first name: {}, \n last name: {}", e,
                         student.getId(), student.getFirstName(), student.getLastName());
+            } finally {
+                try {
+
+                    if (preparedStatement != null) {
+                        preparedStatement.close();
+                    }
+                    if (connection != null) {
+                        connection.close();
+                    }
+
+                } catch (SQLException e) {
+                    logger.error("Unable to close connection or statement - {}: {}, {}", e, connection,
+                            preparedStatement);
+                }
+            }
+        }
+    }
+
+    public void fillCourseTableWithGeneratedData(List<Course> courseList) {
+        if (courseList == null) {
+            logger.error("Course list is null - {}", courseList);
+            throw new IllegalArgumentException("Course list is null");
+        }
+
+        for (Course course : courseList) {
+            if (course == null) {
+                logger.warn("Course object is null");
+                break;
+            }
+
+            Connection connection = null;
+            PreparedStatement preparedStatement = null;
+
+            try {
+                connection = dataSource.getConnection();
+
+                preparedStatement = connection.prepareStatement(Constants.INSERT_INTO_COURSE);
+                preparedStatement.setInt(1, course.getCourseId());
+                preparedStatement.setString(2, course.getName());
+                preparedStatement.setString(3, course.getCourseDescription());
+
+                logger.info("executing prepared statement - {}", preparedStatement);
+                preparedStatement.executeUpdate();
+            } catch (SQLException e) {
+                logger.error("there is an error occured - {} ,\n course id:{}, \n  name: {}, \n description: {}", e,
+                        course.getCourseId(), course.getName(), course.getCourseDescription());
             } finally {
                 try {
 
