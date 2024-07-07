@@ -10,6 +10,7 @@ import ua.foxminded.zemlianyi.mykyta.formula1reports.filereader.FileReaderServic
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.Constants;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.DbManager;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Group;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Student;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.filecontentbreaker.FileContentBreaker;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.filecontentbreaker.FileContentBreakerImpl;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.generatedata.StudentGeneratorImpl;
@@ -39,7 +40,11 @@ public class Main {
         List<String> coursesNamesList = fileReaderService.getFileContent(coursesNamesFile);
         StudentGeneratorImpl dataGenerator = new StudentGeneratorImpl(firstNamesList, lastNamesList, coursesNamesList,
                 random);
+
         List<Group> groupList = dataGenerator.generateGroupList();
-        dbManager.fillGroupsTableWithGeneratedData(groupList);
+        dbManager.fillGroupTableWithGeneratedData(groupList);
+
+        List<Student> studentList = dataGenerator.generateStudentList();
+        dbManager.fillStudentTableWithGeneratedData(studentList);
     }
 }

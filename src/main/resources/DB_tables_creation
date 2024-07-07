@@ -12,7 +12,7 @@ CREATE TABLE school_schema.groups (
 
 CREATE TABLE school_schema.students (
     student_id INTEGER PRIMARY KEY,
-    group_id INTEGER NOT NULL,
+    group_id INTEGER,
     first_name VARCHAR(25) NOT NULL,
     last_name VARCHAR(25) NOT NULL,
     FOREIGN KEY (group_id) REFERENCES school_schema.groups(group_id)

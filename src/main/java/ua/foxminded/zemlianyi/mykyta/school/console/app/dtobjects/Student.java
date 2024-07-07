@@ -6,11 +6,11 @@ public class Student {
     private String firstName;
     private String lastName;
 
-    public int getStudentId() {
+    public int getId() {
         return studentId;
     }
 
-    public void setStudentId(int studentId) {
+    public void setId(int studentId) {
         this.studentId = studentId;
     }
 

@@ -47,13 +47,13 @@ public class StudentGeneratorImpl implements StudentGenerator {
         List<Student> studentList = new ArrayList<>();
         for (int i = 0; i < Constants.SUDENT_LIST_MAX_CAPACITY; i++) {
             Student student = new Student();
-            student.setStudentId(i);
+            student.setId(i);
             student.setFirstName(getRandomStringFromList(firstNames));
             student.setLastName(getRandomStringFromList(lastNames));
             studentList.add(student);
 
-            logger.info("creating student - id: {} name: {}, last name: {},", student.getStudentId(),
-                    student.getFirstName(), student.getLastName());
+            logger.info("creating student - id: {} name: {}, last name: {},", student.getId(), student.getFirstName(),
+                    student.getLastName());
         }
         return studentList;
     }

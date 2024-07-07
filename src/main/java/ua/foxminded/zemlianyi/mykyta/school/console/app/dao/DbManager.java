@@ -9,6 +9,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Group;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Student;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -67,7 +68,7 @@ public class DbManager {
 
     }
 
-    public void fillGroupsTableWithGeneratedData(List<Group> groupList) {
+    public void fillGroupTableWithGeneratedData(List<Group> groupList) {
         if (groupList == null) {
             logger.error("Group list is null - {}", groupList);
             throw new IllegalArgumentException("group list is null");
@@ -95,6 +96,52 @@ public class DbManager {
             } catch (SQLException e) {
                 logger.error("there is an error occured - {} ,\n group id:{}, name: {}", e, group.getId(),
                         group.getName());
+            } finally {
+                try {
+
+                    if (preparedStatement != null) {
+                        preparedStatement.close();
+                    }
+                    if (connection != null) {
+                        connection.close();
+                    }
+
+                } catch (SQLException e) {
+                    logger.error("Unable to close connection or statement - {}: {}, {}", e, connection,
+                            preparedStatement);
+                }
+            }
+        }
+    }
+
+    public void fillStudentTableWithGeneratedData(List<Student> studentList) {
+        if (studentList == null) {
+            logger.error("Student list is null - {}", studentList);
+            throw new IllegalArgumentException("Student list is null");
+        }
+
+        for (Student student : studentList) {
+            if (student == null) {
+                logger.warn("Student object is null");
+                break;
+            }
+
+            Connection connection = null;
+            PreparedStatement preparedStatement = null;
+
+            try {
+                connection = dataSource.getConnection();
+
+                preparedStatement = connection.prepareStatement(Constants.INSERT_INTO_STUDENT);
+                preparedStatement.setInt(1, student.getId());
+                preparedStatement.setString(2, student.getFirstName());
+                preparedStatement.setString(3, student.getLastName());
+
+                logger.info("executing prepared statement - {}", preparedStatement);
+                preparedStatement.executeUpdate();
+            } catch (SQLException e) {
+                logger.error("there is an error occured - {} ,\n student id:{}, \n first name: {}, \n last name: {}", e,
+                        student.getId(), student.getFirstName(), student.getLastName());
             } finally {
                 try {
 
