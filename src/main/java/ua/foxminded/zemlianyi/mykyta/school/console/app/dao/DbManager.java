@@ -69,130 +69,142 @@ public class DbManager {
 
     }
 
-    public void fillTableWithGeneratedData(List<Object> objectList) {
-        if (objectList == null) {
-            logger.error("List is null - {}", objectList);
-            throw new IllegalArgumentException("List is null");
+    public void fillGroupTableWithGeneratedData(List<Group> groupList) {
+        if (groupList == null) {
+            logger.error("Group list is null - {}", groupList);
+            throw new IllegalArgumentException("group list is null");
         }
 
-        for (Object object : objectList) {
-
-            if (!validateObject(object)) {
+        for (Group group : groupList) {
+            if (!group.verify()) {
+                logger.warn("Group object - {} name: {}, doesn't match the regular expression - {}", group,
+                        group.getName(), Constants.GROUP_NAME_REGEX);
                 break;
             }
 
             Connection connection = null;
             PreparedStatement preparedStatement = null;
 
-            if (object.getClass().equals(Group.class)) {
-                Group group = (Group) object;
+            try {
+                connection = dataSource.getConnection();
+
+                preparedStatement = connection.prepareStatement(Constants.INSERT_INTO_GROUPS);
+                preparedStatement.setInt(1, group.getId());
+                preparedStatement.setString(2, group.getName());
+
+                logger.info("executing prepared statement - {}", preparedStatement);
+                preparedStatement.executeUpdate();
+            } catch (SQLException e) {
+                logger.error("there is an error occured - {} ,\n group id:{}, name: {}", e, group.getId(),
+                        group.getName());
+            } finally {
                 try {
-                    connection = dataSource.getConnection();
 
-                    preparedStatement = connection.prepareStatement(Constants.INSERT_INTO_GROUPS);
-                    preparedStatement.setInt(1, group.getId());
-                    preparedStatement.setString(2, group.getName());
-
-                    logger.info("executing prepared statement - {}", preparedStatement);
-                    preparedStatement.executeUpdate();
-                } catch (SQLException e) {
-                    logger.error("there is an error occured - {} ,\n group id:{}, name: {}", e, group.getId(),
-                            group.getName());
-                } finally {
-                    try {
-
-                        if (preparedStatement != null) {
-                            preparedStatement.close();
-                        }
-                        if (connection != null) {
-                            connection.close();
-                        }
-
-                    } catch (SQLException e) {
-                        logger.error("Unable to close connection or statement - {}: {}, {}", e, connection,
-                                preparedStatement);
+                    if (preparedStatement != null) {
+                        preparedStatement.close();
                     }
-                }
-            }
-
-            else if (object.getClass().equals(Course.class)) {
-                Course course = (Course) object;
-                try {
-                    connection = dataSource.getConnection();
-
-                    preparedStatement = connection.prepareStatement(Constants.INSERT_INTO_COURSE);
-                    preparedStatement.setInt(1, course.getCourseId());
-                    preparedStatement.setString(2, course.getName());
-                    preparedStatement.setString(3, course.getCourseDescription());
-
-                    logger.info("executing prepared statement - {}", preparedStatement);
-                    preparedStatement.executeUpdate();
-                } catch (SQLException e) {
-                    logger.error("there is an error occured - {} ,\n course id:{}, \n  name: {}, \n description: {}", e,
-                            course.getCourseId(), course.getName(), course.getCourseDescription());
-                } finally {
-                    try {
-
-                        if (preparedStatement != null) {
-                            preparedStatement.close();
-                        }
-                        if (connection != null) {
-                            connection.close();
-                        }
-
-                    } catch (SQLException e) {
-                        logger.error("Unable to close connection or statement - {}: {}, {}", e, connection,
-                                preparedStatement);
+                    if (connection != null) {
+                        connection.close();
                     }
-                }
-            } else if (object.getClass().equals(Student.class)) {
-                Student student = (Student) object;
 
-                try {
-                    connection = dataSource.getConnection();
-
-                    preparedStatement = connection.prepareStatement(Constants.INSERT_INTO_STUDENT);
-                    preparedStatement.setInt(1, student.getId());
-                    preparedStatement.setString(2, student.getFirstName());
-                    preparedStatement.setString(3, student.getLastName());
-
-                    logger.info("executing prepared statement - {}", preparedStatement);
-                    preparedStatement.executeUpdate();
                 } catch (SQLException e) {
-                    logger.error(
-                            "there is an error occured - {} ,\n student id:{}, \n first name: {}, \n last name: {}", e,
-                            student.getId(), student.getFirstName(), student.getLastName());
-                } finally {
-                    try {
-
-                        if (preparedStatement != null) {
-                            preparedStatement.close();
-                        }
-                        if (connection != null) {
-                            connection.close();
-                        }
-
-                    } catch (SQLException e) {
-                        logger.error("Unable to close connection or statement - {}: {}, {}", e, connection,
-                                preparedStatement);
-                    }
+                    logger.error("Unable to close connection or statement - {}: {}, {}", e, connection,
+                            preparedStatement);
                 }
             }
         }
-
     }
 
-    private boolean validateObject(Object object) {
-        if (object == null) {
-            logger.warn("object is null");
-            return false;
+    public void fillStudentTableWithGeneratedData(List<Student> studentList) {
+        if (studentList == null) {
+            logger.error("Student list is null - {}", studentList);
+            throw new IllegalArgumentException("Student list is null");
         }
-        if (!(object.getClass().equals(Course.class) || object.getClass().equals(Student.class))
-                || object.getClass().equals(Group.class)) {
-            logger.warn("Object {}, in list has unappropriate class type", object);
-            return false;
+
+        for (Student student : studentList) {
+            if (student == null) {
+                logger.warn("Student object is null");
+                break;
+            }
+
+            Connection connection = null;
+            PreparedStatement preparedStatement = null;
+
+            try {
+                connection = dataSource.getConnection();
+
+                preparedStatement = connection.prepareStatement(Constants.INSERT_INTO_STUDENT);
+                preparedStatement.setInt(1, student.getId());
+                preparedStatement.setString(2, student.getFirstName());
+                preparedStatement.setString(3, student.getLastName());
+
+                logger.info("executing prepared statement - {}", preparedStatement);
+                preparedStatement.executeUpdate();
+            } catch (SQLException e) {
+                logger.error("there is an error occured - {} ,\n student id:{}, \n first name: {}, \n last name: {}", e,
+                        student.getId(), student.getFirstName(), student.getLastName());
+            } finally {
+                try {
+
+                    if (preparedStatement != null) {
+                        preparedStatement.close();
+                    }
+                    if (connection != null) {
+                        connection.close();
+                    }
+
+                } catch (SQLException e) {
+                    logger.error("Unable to close connection or statement - {}: {}, {}", e, connection,
+                            preparedStatement);
+                }
+            }
         }
-        return true;
+    }
+
+    public void fillCourseTableWithGeneratedData(List<Course> courseList) {
+        if (courseList == null) {
+            logger.error("Course list is null - {}", courseList);
+            throw new IllegalArgumentException("Course list is null");
+        }
+
+        for (Course course : courseList) {
+            if (course == null) {
+                logger.warn("Course object is null");
+                break;
+            }
+
+            Connection connection = null;
+            PreparedStatement preparedStatement = null;
+
+            try {
+                connection = dataSource.getConnection();
+
+                preparedStatement = connection.prepareStatement(Constants.INSERT_INTO_COURSE);
+                preparedStatement.setInt(1, course.getCourseId());
+                preparedStatement.setString(2, course.getName());
+                preparedStatement.setString(3, course.getCourseDescription());
+
+                logger.info("executing prepared statement - {}", preparedStatement);
+                preparedStatement.executeUpdate();
+            } catch (SQLException e) {
+                logger.error("there is an error occured - {} ,\n course id:{}, \n  name: {}, \n description: {}", e,
+                        course.getCourseId(), course.getName(), course.getCourseDescription());
+            } finally {
+                try {
+
+                    if (preparedStatement != null) {
+                        preparedStatement.close();
+                    }
+                    if (connection != null) {
+                        connection.close();
+                    }
+
+                } catch (SQLException e) {
+                    logger.error("Unable to close connection or statement - {}: {}, {}", e, connection,
+                            preparedStatement);
+                }
+            }
+        }
     }
 
 }
