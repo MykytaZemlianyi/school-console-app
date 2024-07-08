@@ -12,40 +12,20 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Course;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Group;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Student;
 
-public class StudentGeneratorImpl implements StudentGenerator {
+public class DataGeneratorImpl implements DataGenerator {
 
-    private static Logger logger = LogManager.getLogger(StudentGeneratorImpl.class.getName());
+    private static Logger logger = LogManager.getLogger(DataGeneratorImpl.class.getName());
 
-    List<String> firstNames;
-    List<String> lastNames;
-    List<String> coursesNames;
     Random random;
 
-    public StudentGeneratorImpl(List<String> firstNames, List<String> lastNames, List<String> coursesNames,
-            Random random) {
-        if (firstNames == null || firstNames.isEmpty()) {
-            logger.error("first names list is incorrect: {}", firstNames);
-            throw new IllegalArgumentException("first names list is null or empty");
-        }
-        if (lastNames == null || lastNames.isEmpty()) {
-            logger.error("last names list is incorrect: {}", lastNames);
-            throw new IllegalArgumentException("last names list is null or empty");
-        }
-        if (coursesNames == null || coursesNames.isEmpty()) {
-            logger.error("courses names list is incorrect: {}", coursesNames);
-            throw new IllegalArgumentException("courses names list is null or empty");
-        }
-
-        this.firstNames = firstNames;
-        this.lastNames = lastNames;
-        this.coursesNames = coursesNames;
+    public DataGeneratorImpl(Random random) {
         this.random = random;
     }
 
     @Override
-    public List<Student> generateStudentList() {
+    public List<Student> generateStudentList(List<String> firstNames, List<String> lastNames) {
         List<Student> studentList = new ArrayList<>();
-        for (int i = 0; i < Constants.SUDENT_LIST_MAX_CAPACITY; i++) {
+        for (int i = 0; i < Constants.STUDENT_LIST_MAX_CAPACITY; i++) {
             Student student = new Student();
             student.setId(i);
             student.setFirstName(getRandomStringFromList(firstNames));
@@ -84,7 +64,7 @@ public class StudentGeneratorImpl implements StudentGenerator {
     }
 
     @Override
-    public List<Course> generateCourseList() {
+    public List<Course> generateCourseList(List<String> coursesNames) {
         List<Course> courseList = new ArrayList<>();
         for (int i = 0; i < coursesNames.size(); i++) {
             Course course = new Course();

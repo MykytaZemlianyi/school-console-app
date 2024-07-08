@@ -14,7 +14,7 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Group;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Student;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.filecontentbreaker.FileContentBreaker;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.filecontentbreaker.FileContentBreakerImpl;
-import ua.foxminded.zemlianyi.mykyta.school.console.app.generatedata.StudentGeneratorImpl;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.generatedata.DataGeneratorImpl;
 
 public class Main {
     public static void main(String[] args) {
@@ -39,16 +39,15 @@ public class Main {
         List<String> lastNamesList = fileReaderService.getFileContent(lastNamesFile);
         File coursesNamesFile = new File(Constants.COURSES_NAME_FILE_PATH);
         List<String> coursesNamesList = fileReaderService.getFileContent(coursesNamesFile);
-        StudentGeneratorImpl dataGenerator = new StudentGeneratorImpl(firstNamesList, lastNamesList, coursesNamesList,
-                random);
+        DataGeneratorImpl dataGenerator = new DataGeneratorImpl(random);
 
         List<Group> groupList = dataGenerator.generateGroupList();
         dbManager.fillGroupTableWithGeneratedData(groupList);
 
-        List<Student> studentList = dataGenerator.generateStudentList();
+        List<Student> studentList = dataGenerator.generateStudentList(firstNamesList, lastNamesList);
         dbManager.fillStudentTableWithGeneratedData(studentList);
 
-        List<Course> courseList = dataGenerator.generateCourseList();
+        List<Course> courseList = dataGenerator.generateCourseList(coursesNamesList);
         dbManager.fillCourseTableWithGeneratedData(courseList);
     }
 }

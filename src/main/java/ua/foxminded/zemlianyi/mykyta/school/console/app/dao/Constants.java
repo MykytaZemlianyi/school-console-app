@@ -21,7 +21,7 @@ public class Constants {
     public static final String GROUP_NAME_FORMAT = "%c%c-%d%d";
     public static final String GROUP_NAME_REGEX = "^[a-zA-Z]{2}-\\d{2}$";
 
-    public static final int SUDENT_LIST_MAX_CAPACITY = 200;
+    public static final int STUDENT_LIST_MAX_CAPACITY = 200;
     public static final String EMPTY_STRING = "";
 
     public static final String INSERT_INTO_GROUPS = "INSERT INTO school_schema.groups (group_id, group_name) VALUES (?,?);";

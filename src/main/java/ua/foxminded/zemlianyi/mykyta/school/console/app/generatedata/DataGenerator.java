@@ -6,11 +6,11 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Course;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Group;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Student;
 
-public interface StudentGenerator {
+public interface DataGenerator {
 
-    List<Student> generateStudentList();
+    List<Student> generateStudentList(List<String> firstNames, List<String> lastNames);
+
+    List<Course> generateCourseList(List<String> coursesNames);
 
     List<Group> generateGroupList();
-
-    List<Course> generateCourseList();
 }
