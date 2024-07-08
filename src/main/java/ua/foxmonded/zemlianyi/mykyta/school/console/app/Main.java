@@ -24,22 +24,25 @@ public class Main {
         dataSource.setUser(Constants.USERNAME);
         dataSource.setPassword(Constants.PASSWORD);
 
+        DbManager dbManager = new DbManager(dataSource);
+
         FileReaderServiceImpl fileReaderService = new FileReaderServiceImpl();
         File sqlFile = new File(Constants.TABLE_CREATION_SQL_FILE_PATH);
-        DbManager dbManager = new DbManager(dataSource);
 
         FileContentBreaker fileContentBreakerImpl = new FileContentBreakerImpl();
         List<String> sqlFileContent = fileContentBreakerImpl.breakQueryFile(fileReaderService.getFileContent(sqlFile));
+
         dbManager.executeSqlBatchStatements(sqlFileContent);
 
         Random random = new Random();
+        DataGeneratorImpl dataGenerator = new DataGeneratorImpl(random);
+
         File firstNamesFile = new File(Constants.FIRST_NAME_FILE_PATH);
         List<String> firstNamesList = fileReaderService.getFileContent(firstNamesFile);
         File lastNamesFile = new File(Constants.LAST_NAME_FILE_PATH);
         List<String> lastNamesList = fileReaderService.getFileContent(lastNamesFile);
         File coursesNamesFile = new File(Constants.COURSES_NAME_FILE_PATH);
         List<String> coursesNamesList = fileReaderService.getFileContent(coursesNamesFile);
-        DataGeneratorImpl dataGenerator = new DataGeneratorImpl(random);
 
         List<Group> groupList = dataGenerator.generateGroupList();
         dbManager.fillGroupTableWithGeneratedData(groupList);
