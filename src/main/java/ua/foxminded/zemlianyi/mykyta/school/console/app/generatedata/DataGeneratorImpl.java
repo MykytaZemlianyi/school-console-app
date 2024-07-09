@@ -57,9 +57,13 @@ public class DataGeneratorImpl implements DataGenerator {
     }
 
     @Override
-    public List<Group> generateGroupList() {
+    public List<Group> generateGroupList(int groupListSize) {
+        if (groupListSize < 1) {
+            logger.error("studentListSize less than 1");
+            throw new IllegalArgumentException("studentListSize less than 1");
+        }
         List<Group> groupList = new ArrayList<>();
-        for (int i = 0; i < Constants.GROUP_LIST_MAX_CAPACITY; i++) {
+        for (int i = 0; i < groupListSize; i++) {
             Group group = new Group();
 
             char char1 = (char) (Constants.GROUP_NAME_START_CHAR

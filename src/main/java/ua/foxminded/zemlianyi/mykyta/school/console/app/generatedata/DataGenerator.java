@@ -12,6 +12,6 @@ public interface DataGenerator {
 
     List<Course> generateCourseList(List<String> coursesNames);
 
-    List<Group> generateGroupList();
+    List<Group> generateGroupList(int groupListSize);
 
 }

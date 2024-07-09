@@ -23,6 +23,7 @@ import static org.mockito.Mockito.anyString;
 import static org.mockito.Mockito.anyInt;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Group;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Student;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.generatedata.DataGeneratorImpl;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.generatedata.RandomIntSupplier;
@@ -34,6 +35,7 @@ class DataGeneratorTest {
     List<String> lastNames;
     List<String> courseNames;
     int studentListSize = 3;
+    int groupListSize = 3;
 
     @Mock
     DataGeneratorImpl dataGeneratorMock;
@@ -115,6 +117,34 @@ class DataGeneratorTest {
         DataGeneratorImpl dataGenerator = new DataGeneratorImpl(new RandomIntSupplier());
         assertThrows(IllegalArgumentException.class, () -> {
             dataGenerator.generateStudentList(firstNames, lastNames, 0);
+        });
+    }
+
+    @Test
+    void generateGroupList_shouldReturnCorrectGroupList() {
+
+        Group group1 = new Group();
+        group1.setId(0);
+        group1.setName("AA-11");
+        Group group2 = new Group();
+        group2.setId(1);
+        group2.setName("BB-22");
+        Group group3 = new Group();
+        group3.setId(2);
+        group3.setName("CC-33");
+        List<Group> expectedGroupList = Arrays.asList(group1, group2, group3);
+
+        when(randomMock.getRandomValue(anyInt())).thenReturn(0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3);
+        DataGeneratorImpl dataGenerator = new DataGeneratorImpl(randomMock);
+        List<Group> actualGroupList = dataGenerator.generateGroupList(groupListSize);
+        assertArrayEquals(expectedGroupList.toArray(), actualGroupList.toArray());
+    }
+
+    @Test
+    void assetThrowsIllegalArgumentException_whenGroupListSizeLessThan1() {
+        DataGeneratorImpl dataGenerator = new DataGeneratorImpl(new RandomIntSupplier());
+        assertThrows(IllegalArgumentException.class, () -> {
+            dataGenerator.generateGroupList(0);
         });
     }
 

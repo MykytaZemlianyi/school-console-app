@@ -44,7 +44,7 @@ public class Main {
         File coursesNamesFile = new File(Constants.COURSES_NAME_FILE_PATH);
         List<String> coursesNamesList = fileReaderService.getFileContent(coursesNamesFile);
 
-        List<Group> groupList = dataGenerator.generateGroupList();
+        List<Group> groupList = dataGenerator.generateGroupList(Constants.GROUP_LIST_MAX_CAPACITY);
         dbManager.fillGroupTableWithGeneratedData(groupList);
 
         List<Student> studentList = dataGenerator.generateStudentList(firstNamesList, lastNamesList,
