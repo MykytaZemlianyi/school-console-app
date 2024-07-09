@@ -8,9 +8,10 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Student;
 
 public interface DataGenerator {
 
-    List<Student> generateStudentList(List<String> firstNames, List<String> lastNames);
+    List<Student> generateStudentList(List<String> firstNames, List<String> lastNames, int studentListSize);
 
     List<Course> generateCourseList(List<String> coursesNames);
 
     List<Group> generateGroupList();
+
 }

@@ -15,15 +15,27 @@ public class DataGeneratorImpl implements DataGenerator {
     private static Logger logger = LogManager.getLogger(DataGeneratorImpl.class.getName());
 
     RandomIntSupplier random;
-    int studentListSize;
 
-    public DataGeneratorImpl(RandomIntSupplier random, int studentListSize) {
+    public DataGeneratorImpl(RandomIntSupplier random) {
         this.random = random;
-        this.studentListSize = studentListSize;
     }
 
     @Override
-    public List<Student> generateStudentList(List<String> firstNames, List<String> lastNames) {
+    public List<Student> generateStudentList(List<String> firstNames, List<String> lastNames, int studentListSize) {
+
+        if (firstNames == null || firstNames.isEmpty()) {
+            logger.error("firstNames list is null or empty");
+            throw new IllegalArgumentException("firstNames is null or empty");
+        }
+        if (lastNames == null || lastNames.isEmpty()) {
+            logger.error("lastNames list is null or empty");
+            throw new IllegalArgumentException("lastNames is null or empty");
+        }
+        if (studentListSize < 1) {
+            logger.error("studentListSize less than 1");
+            throw new IllegalArgumentException("studentListSize less than 1");
+        }
+
         List<Student> studentList = new ArrayList<>();
         for (int i = 0; i < studentListSize; i++) {
             Student student = new Student();

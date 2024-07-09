@@ -35,7 +35,7 @@ public class Main {
         dbManager.executeSqlBatchStatements(sqlFileContent);
 
         RandomIntSupplier random = new RandomIntSupplier();
-        DataGeneratorImpl dataGenerator = new DataGeneratorImpl(random, Constants.STUDENT_LIST_MAX_CAPACITY);
+        DataGeneratorImpl dataGenerator = new DataGeneratorImpl(random);
 
         File firstNamesFile = new File(Constants.FIRST_NAME_FILE_PATH);
         List<String> firstNamesList = fileReaderService.getFileContent(firstNamesFile);
@@ -47,7 +47,8 @@ public class Main {
         List<Group> groupList = dataGenerator.generateGroupList();
         dbManager.fillGroupTableWithGeneratedData(groupList);
 
-        List<Student> studentList = dataGenerator.generateStudentList(firstNamesList, lastNamesList);
+        List<Student> studentList = dataGenerator.generateStudentList(firstNamesList, lastNamesList,
+                Constants.STUDENT_LIST_MAX_CAPACITY);
         dbManager.fillStudentTableWithGeneratedData(studentList);
 
         List<Course> courseList = dataGenerator.generateCourseList(coursesNamesList);
