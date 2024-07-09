@@ -1,5 +1,7 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects;
 
+import java.util.Objects;
+
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.Constants;
 
 public class Group {
@@ -25,5 +27,20 @@ public class Group {
 
     public boolean verify() {
         return this.name.matches(Constants.GROUP_NAME_REGEX);
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o)
+            return true;
+        if (o == null || getClass() != o.getClass())
+            return false;
+        Group group = (Group) o;
+        return id == group.id && Objects.equals(name, group.name);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, name);
     }
 }
