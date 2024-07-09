@@ -92,7 +92,7 @@ public class DbManager {
                 preparedStatement.setInt(1, group.getId());
                 preparedStatement.setString(2, group.getName());
 
-                logger.info("executing prepared statement - {}", preparedStatement);
+                logger.info(Constants.LOGGER_DB_EXECUTION_INFO_MSG, preparedStatement);
                 preparedStatement.executeUpdate();
             } catch (SQLException e) {
                 logger.error("there is an error occured - {} ,\n group id:{}, name: {}", e, group.getId(),
@@ -134,10 +134,11 @@ public class DbManager {
 
                 preparedStatement = connection.prepareStatement(Constants.INSERT_INTO_STUDENT);
                 preparedStatement.setInt(1, student.getId());
-                preparedStatement.setString(2, student.getFirstName());
-                preparedStatement.setString(3, student.getLastName());
+                preparedStatement.setInt(2, student.getGroupId());
+                preparedStatement.setString(3, student.getFirstName());
+                preparedStatement.setString(4, student.getLastName());
 
-                logger.info("executing prepared statement - {}", preparedStatement);
+                logger.info(Constants.LOGGER_DB_EXECUTION_INFO_MSG, preparedStatement);
                 preparedStatement.executeUpdate();
             } catch (SQLException e) {
                 logger.error("there is an error occured - {} ,\n student id:{}, \n first name: {}, \n last name: {}", e,
@@ -182,7 +183,7 @@ public class DbManager {
                 preparedStatement.setString(2, course.getName());
                 preparedStatement.setString(3, course.getCourseDescription());
 
-                logger.info("executing prepared statement - {}", preparedStatement);
+                logger.info(Constants.LOGGER_DB_EXECUTION_INFO_MSG, preparedStatement);
                 preparedStatement.executeUpdate();
             } catch (SQLException e) {
                 logger.error("there is an error occured - {} ,\n course id:{}, \n  name: {}, \n description: {}", e,

@@ -13,9 +13,9 @@ public class Constants {
     public static final String FIRST_NAME_FILE_PATH = "src\\main\\resources\\firstName.txt";
     public static final String LAST_NAME_FILE_PATH = "src\\main\\resources\\lastName.txt";
     public static final String COURSES_NAME_FILE_PATH = "src\\main\\resources\\coursesName.txt";
-    
-    public static final String LOGGER_DB_CLOSE_CONNECTION_ERROR_MSG ="Unable to close connection or statement - {}: {}, {}";
-    public static final String LOGGER_DB_EXECUTION_INFO_MSG ="executing prepared statement - {}";
+
+    public static final String LOGGER_DB_CLOSE_CONNECTION_ERROR_MSG = "Unable to close connection or statement - {}: {}, {}";
+    public static final String LOGGER_DB_EXECUTION_INFO_MSG = "executing prepared statement - {}";
 
     public static final int GROUP_LIST_MAX_CAPACITY = 10;
     public static final int GROUP_NAME_MAX_INT = 10;
@@ -28,6 +28,6 @@ public class Constants {
     public static final String EMPTY_STRING = "";
 
     public static final String INSERT_INTO_GROUPS = "INSERT INTO school_schema.groups (group_id, group_name) VALUES (?,?);";
-    public static final String INSERT_INTO_STUDENT = "INSERT INTO school_schema.students (student_id, first_name, last_name) VALUES (?,?,?)";
+    public static final String INSERT_INTO_STUDENT = "INSERT INTO school_schema.students (student_id, group_id, first_name, last_name) VALUES (?,?,?,?)";
     public static final String INSERT_INTO_COURSE = "INSERT INTO school_schema.courses (course_id, course_name, course_description) VALUES (?,?,?)";
 }

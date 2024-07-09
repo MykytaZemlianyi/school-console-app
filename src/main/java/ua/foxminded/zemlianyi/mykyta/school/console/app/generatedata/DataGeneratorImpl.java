@@ -2,8 +2,6 @@ package ua.foxminded.zemlianyi.mykyta.school.console.app.generatedata;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
-
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -16,18 +14,21 @@ public class DataGeneratorImpl implements DataGenerator {
 
     private static Logger logger = LogManager.getLogger(DataGeneratorImpl.class.getName());
 
-    Random random;
+    RandomIntSupplier random;
+    int studentListSize;
 
-    public DataGeneratorImpl(Random random) {
+    public DataGeneratorImpl(RandomIntSupplier random, int studentListSize) {
         this.random = random;
+        this.studentListSize = studentListSize;
     }
 
     @Override
     public List<Student> generateStudentList(List<String> firstNames, List<String> lastNames) {
         List<Student> studentList = new ArrayList<>();
-        for (int i = 0; i < Constants.STUDENT_LIST_MAX_CAPACITY; i++) {
+        for (int i = 0; i < studentListSize; i++) {
             Student student = new Student();
             student.setId(i);
+            student.setGroupId(random.getRandomValue(Constants.GROUP_LIST_MAX_CAPACITY));
             student.setFirstName(getRandomStringFromList(firstNames));
             student.setLastName(getRandomStringFromList(lastNames));
             studentList.add(student);
@@ -39,7 +40,7 @@ public class DataGeneratorImpl implements DataGenerator {
     }
 
     private String getRandomStringFromList(List<String> inputList) {
-        int randomIndex = random.nextInt(inputList.size());
+        int randomIndex = random.getRandomValue(inputList.size());
         return inputList.get(randomIndex);
     }
 
@@ -49,11 +50,13 @@ public class DataGeneratorImpl implements DataGenerator {
         for (int i = 0; i < Constants.GROUP_LIST_MAX_CAPACITY; i++) {
             Group group = new Group();
 
-            char char1 = (char) (Constants.GROUP_NAME_START_CHAR + random.nextInt(Constants.GROUP_NAME_END_ASCII_CODE));
-            char char2 = (char) (Constants.GROUP_NAME_START_CHAR + random.nextInt(Constants.GROUP_NAME_END_ASCII_CODE));
+            char char1 = (char) (Constants.GROUP_NAME_START_CHAR
+                    + random.getRandomValue(Constants.GROUP_NAME_END_ASCII_CODE));
+            char char2 = (char) (Constants.GROUP_NAME_START_CHAR
+                    + random.getRandomValue(Constants.GROUP_NAME_END_ASCII_CODE));
 
-            int num1 = random.nextInt(Constants.GROUP_NAME_MAX_INT);
-            int num2 = random.nextInt(Constants.GROUP_NAME_MAX_INT);
+            int num1 = random.getRandomValue(Constants.GROUP_NAME_MAX_INT);
+            int num2 = random.getRandomValue(Constants.GROUP_NAME_MAX_INT);
             group.setId(i);
             group.setName(String.format(Constants.GROUP_NAME_FORMAT, char1, char2, num1, num2));
             groupList.add(group);

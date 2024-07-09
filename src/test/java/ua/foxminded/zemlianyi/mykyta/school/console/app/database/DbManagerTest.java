@@ -184,4 +184,15 @@ class DbManagerTest {
         verify(mockConnection, times(0)).prepareStatement(anyString());
     }
 
+    @Test
+    void fillGroupTableWithGeneratedData_shouldLogException_whenUnableToCloseStatement() throws SQLException {
+        when(mockDataSource.getConnection()).thenReturn(mockConnection);
+        when(mockConnection.prepareStatement(anyString())).thenReturn(mockPreparedStatement);
+        when(mockGroup.verify()).thenReturn(true);
+
+        doThrow(SQLException.class).when(mockPreparedStatement).close();
+        dbManager = new DbManager(mockDataSource);
+        dbManager.fillGroupTableWithGeneratedData(Arrays.asList(mockGroup));
+        verify(mockPreparedStatement, times(1)).close();
+    }
 }

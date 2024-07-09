@@ -2,7 +2,6 @@ package ua.foxmonded.zemlianyi.mykyta.school.console.app;
 
 import java.io.File;
 import java.util.List;
-import java.util.Random;
 
 import org.postgresql.ds.PGSimpleDataSource;
 
@@ -15,6 +14,7 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Student;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.filecontentbreaker.FileContentBreaker;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.filecontentbreaker.FileContentBreakerImpl;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.generatedata.DataGeneratorImpl;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.generatedata.RandomIntSupplier;
 
 public class Main {
     public static void main(String[] args) {
@@ -34,8 +34,8 @@ public class Main {
 
         dbManager.executeSqlBatchStatements(sqlFileContent);
 
-        Random random = new Random();
-        DataGeneratorImpl dataGenerator = new DataGeneratorImpl(random);
+        RandomIntSupplier random = new RandomIntSupplier();
+        DataGeneratorImpl dataGenerator = new DataGeneratorImpl(random, Constants.STUDENT_LIST_MAX_CAPACITY);
 
         File firstNamesFile = new File(Constants.FIRST_NAME_FILE_PATH);
         List<String> firstNamesList = fileReaderService.getFileContent(firstNamesFile);
