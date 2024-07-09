@@ -63,7 +63,7 @@ public class DbManager {
                 }
 
             } catch (SQLException e) {
-                logger.error("Unable to close connection or statement - {}: {}, {}", e, connection, statement);
+                logger.error(Constants.LOGGER_DB_CLOSE_CONNECTION_ERROR_MSG, e, connection, statement);
             }
         }
 
@@ -108,8 +108,7 @@ public class DbManager {
                     }
 
                 } catch (SQLException e) {
-                    logger.error("Unable to close connection or statement - {}: {}, {}", e, connection,
-                            preparedStatement);
+                    logger.error(Constants.LOGGER_DB_CLOSE_CONNECTION_ERROR_MSG, e, connection, preparedStatement);
                 }
             }
         }
@@ -154,8 +153,7 @@ public class DbManager {
                     }
 
                 } catch (SQLException e) {
-                    logger.error("Unable to close connection or statement - {}: {}, {}", e, connection,
-                            preparedStatement);
+                    logger.error(Constants.LOGGER_DB_CLOSE_CONNECTION_ERROR_MSG, e, connection, preparedStatement);
                 }
             }
         }
@@ -200,8 +198,7 @@ public class DbManager {
                     }
 
                 } catch (SQLException e) {
-                    logger.error("Unable to close connection or statement - {}: {}, {}", e, connection,
-                            preparedStatement);
+                    logger.error(Constants.LOGGER_DB_CLOSE_CONNECTION_ERROR_MSG, e, connection, preparedStatement);
                 }
             }
         }
