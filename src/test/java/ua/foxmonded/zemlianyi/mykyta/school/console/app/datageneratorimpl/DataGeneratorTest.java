@@ -11,18 +11,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import static org.mockito.Mockito.when;
-import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.anyString;
 import static org.mockito.Mockito.anyInt;
-import org.mockito.junit.jupiter.MockitoExtension;
-
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Group;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Student;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.generatedata.DataGeneratorImpl;
@@ -141,7 +132,7 @@ class DataGeneratorTest {
     }
 
     @Test
-    void assetThrowsIllegalArgumentException_whenGroupListSizeLessThan1() {
+    void generateGroupList_shouldThrowsIllegalArgumentException_whenGroupListSizeLessThan1() {
         DataGeneratorImpl dataGenerator = new DataGeneratorImpl(new RandomIntSupplier());
         assertThrows(IllegalArgumentException.class, () -> {
             dataGenerator.generateGroupList(0);
