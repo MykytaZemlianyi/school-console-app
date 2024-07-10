@@ -51,24 +51,21 @@ class DataGeneratorTest {
     void generateStudentList_shouldReturnCorrectListSize_whenInputIsCorrect() {
         Student student1 = new Student();
         student1.setId(0);
-        student1.setGroupId(0);
         student1.setFirstName("James");
         student1.setLastName("Smith");
         Student student2 = new Student();
         student2.setId(1);
-        student2.setGroupId(1);
         student2.setFirstName("Michael");
         student2.setLastName("Johnson");
         Student student3 = new Student();
         student3.setId(2);
-        student3.setGroupId(2);
         student3.setFirstName("Robert");
         student3.setLastName("Williams");
         List<Student> expectedStudentList = new ArrayList<>();
         expectedStudentList.add(student1);
         expectedStudentList.add(student2);
         expectedStudentList.add(student3);
-        when(randomMock.getRandomValue(anyInt())).thenReturn(0, 0, 0, 1, 1, 1, 2, 2, 2);
+        when(randomMock.getRandomValue(anyInt())).thenReturn(0, 0, 1, 1, 2, 2);
         dataGenerator = new DataGeneratorImpl(randomMock);
         List<Student> actualOutput = dataGenerator.generateStudentList(firstNames, lastNames, studentListSize);
         assertArrayEquals(expectedStudentList.toArray(), actualOutput.toArray());

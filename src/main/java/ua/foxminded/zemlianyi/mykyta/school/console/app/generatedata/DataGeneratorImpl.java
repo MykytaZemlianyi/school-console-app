@@ -40,7 +40,6 @@ public class DataGeneratorImpl implements DataGenerator {
         for (int i = 0; i < studentListSize; i++) {
             Student student = new Student();
             student.setId(i);
-            student.setGroupId(random.getRandomValue(Constants.GROUP_LIST_MAX_CAPACITY));
             student.setFirstName(getRandomStringFromList(firstNames));
             student.setLastName(getRandomStringFromList(lastNames));
             studentList.add(student);

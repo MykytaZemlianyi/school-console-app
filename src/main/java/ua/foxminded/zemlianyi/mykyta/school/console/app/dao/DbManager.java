@@ -134,9 +134,8 @@ public class DbManager {
 
                 preparedStatement = connection.prepareStatement(Constants.INSERT_INTO_STUDENT);
                 preparedStatement.setInt(1, student.getId());
-                preparedStatement.setInt(2, student.getGroupId());
-                preparedStatement.setString(3, student.getFirstName());
-                preparedStatement.setString(4, student.getLastName());
+                preparedStatement.setString(2, student.getFirstName());
+                preparedStatement.setString(3, student.getLastName());
 
                 logger.info(Constants.LOGGER_DB_EXECUTION_INFO_MSG, preparedStatement);
                 preparedStatement.executeUpdate();

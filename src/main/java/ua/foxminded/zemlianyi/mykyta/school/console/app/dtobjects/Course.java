@@ -6,7 +6,6 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.Constants;
 
 public class Course {
     private int id;
-    private int studentId;
     private String name;
     private String description;
 
@@ -42,14 +41,6 @@ public class Course {
         }
     }
 
-    public int getStudentId() {
-        return studentId;
-    }
-
-    public void setStudentId(int studentId) {
-        this.studentId = studentId;
-    }
-
     public boolean verify() {
         return (this.id >= 0 && this.name != null);
     }
@@ -61,13 +52,12 @@ public class Course {
         if (o == null || getClass() != o.getClass())
             return false;
         Course course = (Course) o;
-        return id == course.id && studentId == course.studentId && Objects.equals(name, course.name)
-                && Objects.equals(description, course.description);
+        return id == course.id && Objects.equals(name, course.name) && Objects.equals(description, course.description);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, studentId, name, description);
+        return Objects.hash(id, name, description);
     }
 
 }

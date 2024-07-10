@@ -4,7 +4,6 @@ import java.util.Objects;
 
 public class Student {
     private int studentId;
-    private int groupId;
     private String firstName;
     private String lastName;
 
@@ -14,14 +13,6 @@ public class Student {
 
     public void setId(int studentId) {
         this.studentId = studentId;
-    }
-
-    public int getGroupId() {
-        return groupId;
-    }
-
-    public void setGroupId(int groupId) {
-        this.groupId = groupId;
     }
 
     public String getFirstName() {
@@ -55,13 +46,13 @@ public class Student {
         if (o == null || getClass() != o.getClass())
             return false;
         Student student = (Student) o;
-        return studentId == student.studentId && groupId == student.groupId
-                && Objects.equals(firstName, student.firstName) && Objects.equals(lastName, student.lastName);
+        return studentId == student.studentId && Objects.equals(firstName, student.firstName)
+                && Objects.equals(lastName, student.lastName);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(studentId, groupId, firstName, lastName);
+        return Objects.hash(studentId, firstName, lastName);
     }
 
 }
