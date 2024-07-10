@@ -1,5 +1,7 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects;
 
+import java.util.Objects;
+
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.Constants;
 
 public class Course {
@@ -35,7 +37,7 @@ public class Course {
     public void setCourseDescription(String courseDescription) {
         if (courseDescription != null) {
             this.description = courseDescription;
-        }else {
+        } else {
             this.description = Constants.EMPTY_STRING;
         }
     }
@@ -46,6 +48,22 @@ public class Course {
 
     public void setStudentId(int studentId) {
         this.studentId = studentId;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o)
+            return true;
+        if (o == null || getClass() != o.getClass())
+            return false;
+        Course course = (Course) o;
+        return id == course.id && studentId == course.studentId && Objects.equals(name, course.name)
+                && Objects.equals(description, course.description);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, studentId, name, description);
     }
 
 }
