@@ -79,7 +79,7 @@ public class DbManager {
             if (!group.verify()) {
                 logger.warn("Group object - {} name: {}, doesn't match the regular expression - {}", group,
                         group.getName(), Constants.GROUP_NAME_REGEX);
-                break;
+                continue;
             }
 
             Connection connection = null;
@@ -123,7 +123,7 @@ public class DbManager {
         for (Student student : studentList) {
             if (!student.verify()) {
                 logger.warn("Student object is null");
-                break;
+                continue;
             }
 
             Connection connection = null;
@@ -169,7 +169,7 @@ public class DbManager {
         for (Course course : courseList) {
             if (!course.verify()) {
                 logger.warn("Course object is null");
-                break;
+                continue;
             }
 
             Connection connection = null;

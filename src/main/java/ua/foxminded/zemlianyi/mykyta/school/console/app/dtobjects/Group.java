@@ -26,7 +26,7 @@ public class Group {
     }
 
     public boolean verify() {
-        return this.name.matches(Constants.GROUP_NAME_REGEX);
+        return (this.name.matches(Constants.GROUP_NAME_REGEX) && this.id >= 0);
     }
 
     @Override

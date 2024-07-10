@@ -45,7 +45,7 @@ public class Student {
     }
 
     public boolean verify() {
-        return (this.studentId > 0 && this.firstName != null && this.lastName != null);
+        return (this.studentId >= 0 && this.firstName != null && this.lastName != null);
     }
 
     @Override

@@ -51,7 +51,7 @@ public class Course {
     }
 
     public boolean verify() {
-        return (this.id < 0 && this.name != null);
+        return (this.id >= 0 && this.name != null);
     }
 
     @Override
