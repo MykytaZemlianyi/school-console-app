@@ -50,6 +50,10 @@ public class Course {
         this.studentId = studentId;
     }
 
+    public boolean verify() {
+        return (this.id < 0 && this.name != null);
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o)

@@ -161,13 +161,13 @@ public class DbManager {
     }
 
     public void fillCourseTableWithGeneratedData(List<Course> courseList) {
-        if (courseList == null) {
-            logger.error("Course list is null - {}", courseList);
-            throw new IllegalArgumentException("Course list is null");
+        if (courseList == null || courseList.isEmpty()) {
+            logger.error("Course list is null or empty");
+            throw new IllegalArgumentException("Course list is null or empty");
         }
 
         for (Course course : courseList) {
-            if (course == null) {
+            if (!course.verify()) {
                 logger.warn("Course object is null");
                 break;
             }
