@@ -20,6 +20,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.DbManager;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Group;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Student;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -43,6 +44,9 @@ class DbManagerTest {
 
     @Mock
     Group mockGroup;
+
+    @Mock
+    Student mockStudent;
 
     @BeforeEach
     public void setUp() {
@@ -148,6 +152,15 @@ class DbManagerTest {
     }
 
     @Test
+    void fillGroupTableWithGeneratedData_shouldThrowIllegalArgumentException_whenGroupListIsEmpty() {
+        dbManager = new DbManager(mockDataSource);
+        List<Group> emptyList = new ArrayList<>();
+        assertThrows(IllegalArgumentException.class, () -> {
+            dbManager.fillGroupTableWithGeneratedData(emptyList);
+        });
+    }
+
+    @Test
     void fillGroupTableWithGeneratedData_shouldSkipGroup_whenGroupNameIsIncorrect() throws SQLException {
         when(mockGroup.verify()).thenReturn(false);
         dbManager = new DbManager(mockDataSource);
@@ -195,4 +208,72 @@ class DbManagerTest {
         dbManager.fillGroupTableWithGeneratedData(Arrays.asList(mockGroup));
         verify(mockPreparedStatement, times(1)).close();
     }
+
+    @Test
+    void fillStudentTableWithGeneratedData_shouldThrowIllegalArgumentException_whenGroupListIsNull() {
+        dbManager = new DbManager(mockDataSource);
+        assertThrows(IllegalArgumentException.class, () -> {
+            dbManager.fillStudentTableWithGeneratedData(null);
+        });
+    }
+
+    @Test
+    void fillStudentTableWithGeneratedData_shouldThrowIllegalArgumentException_whenGroupListIsEmpty() {
+        dbManager = new DbManager(mockDataSource);
+        List<Student> emptyList = new ArrayList<>();
+        assertThrows(IllegalArgumentException.class, () -> {
+            dbManager.fillStudentTableWithGeneratedData(emptyList);
+        });
+    }
+
+    @Test
+    void fillStudentTableWithGeneratedData_shouldSkipStudent_whenStudentNameIsIncorrect() throws SQLException {
+        when(mockStudent.verify()).thenReturn(false);
+        dbManager = new DbManager(mockDataSource);
+
+        dbManager.fillStudentTableWithGeneratedData(Arrays.asList(mockStudent));
+
+        verify(mockStudent, times(1)).verify();
+        verify(mockPreparedStatement, times(0)).executeUpdate();
+    }
+
+    @Test
+    void fillStudentTableWithGeneratedData_shouldUpdateStudent_whenStudentNameIsCorrect() throws SQLException {
+        when(mockStudent.verify()).thenReturn(true);
+        when(mockDataSource.getConnection()).thenReturn(mockConnection);
+        when(mockConnection.prepareStatement(anyString())).thenReturn(mockPreparedStatement);
+        dbManager = new DbManager(mockDataSource);
+
+        dbManager.fillStudentTableWithGeneratedData(Arrays.asList(mockStudent));
+
+        verify(mockStudent, times(1)).verify();
+        verify(mockConnection, times(1)).prepareStatement(anyString());
+        verify(mockPreparedStatement, times(1)).executeUpdate();
+        verify(mockPreparedStatement, times(1)).close();
+        verify(mockConnection, times(1)).close();
+    }
+
+    @Test
+    void fillStudentTableWithGeneratedData_shouldLogException_whenGetConnectionThrowsSQLException()
+            throws SQLException {
+        when(mockStudent.verify()).thenReturn(true);
+        when(mockDataSource.getConnection()).thenThrow(SQLException.class);
+        dbManager = new DbManager(mockDataSource);
+        dbManager.fillStudentTableWithGeneratedData(Arrays.asList(mockStudent));
+
+        verify(mockConnection, times(0)).prepareStatement(anyString());
+    }
+
+    @Test
+    void fillStudentTableWithGeneratedData_shouldLogException_whenUnableToCloseStatement() throws SQLException {
+        when(mockDataSource.getConnection()).thenReturn(mockConnection);
+        when(mockConnection.prepareStatement(anyString())).thenReturn(mockPreparedStatement);
+        when(mockStudent.verify()).thenReturn(true);
+
+        doThrow(SQLException.class).when(mockPreparedStatement).close();
+        dbManager = new DbManager(mockDataSource);
+        dbManager.fillStudentTableWithGeneratedData(Arrays.asList(mockStudent));
+        verify(mockPreparedStatement, times(1)).close();
+    }
+
 }

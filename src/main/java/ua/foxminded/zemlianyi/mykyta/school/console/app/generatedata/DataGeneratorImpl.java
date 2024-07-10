@@ -84,6 +84,12 @@ public class DataGeneratorImpl implements DataGenerator {
 
     @Override
     public List<Course> generateCourseList(List<String> coursesNames) {
+
+        if (coursesNames == null || coursesNames.isEmpty()) {
+            logger.error("courses names list is null or empty");
+            throw new IllegalArgumentException("courses names list is null or empty");
+        }
+
         List<Course> courseList = new ArrayList<>();
         for (int i = 0; i < coursesNames.size(); i++) {
             Course course = new Course();

@@ -14,6 +14,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import org.mockito.Mock;
 import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.anyInt;
+
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Course;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Group;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Student;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.generatedata.DataGeneratorImpl;
@@ -21,24 +23,32 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.generatedata.RandomIntSu
 
 @ExtendWith(MockitoExtension.class)
 class DataGeneratorTest {
-    List<Student> expectedStudentList;
+
     List<String> firstNames;
     List<String> lastNames;
     List<String> courseNames;
     int studentListSize = 3;
     int groupListSize = 3;
 
-    @Mock
-    DataGeneratorImpl dataGeneratorMock;
+    DataGeneratorImpl dataGenerator;
+    RandomIntSupplier random;
+
     @Mock
     RandomIntSupplier randomMock;
 
     @BeforeEach
     void setUp() throws Exception {
+        random = new RandomIntSupplier();
+        dataGenerator = new DataGeneratorImpl(random);
+
         firstNames = Arrays.asList("James", "Michael", "Robert");
         lastNames = Arrays.asList("Smith", "Johnson", "Williams");
         courseNames = Arrays.asList("Mathematics", "Biology", "Chemistry");
 
+    }
+
+    @Test
+    void generateStudentList_shouldReturnCorrectListSize_whenInputIsCorrect() {
         Student student1 = new Student();
         student1.setId(0);
         student1.setGroupId(0);
@@ -54,24 +64,19 @@ class DataGeneratorTest {
         student3.setGroupId(2);
         student3.setFirstName("Robert");
         student3.setLastName("Williams");
-        expectedStudentList = new ArrayList<>();
+        List<Student> expectedStudentList = new ArrayList<>();
         expectedStudentList.add(student1);
         expectedStudentList.add(student2);
         expectedStudentList.add(student3);
-
-    }
-
-    @Test
-    void generateStudentList_shouldReturnCorrectListSize_whenInputIsCorrect() {
         when(randomMock.getRandomValue(anyInt())).thenReturn(0, 0, 0, 1, 1, 1, 2, 2, 2);
-        DataGeneratorImpl dataGenerator = new DataGeneratorImpl(randomMock);
+        dataGenerator = new DataGeneratorImpl(randomMock);
         List<Student> actualOutput = dataGenerator.generateStudentList(firstNames, lastNames, studentListSize);
         assertArrayEquals(expectedStudentList.toArray(), actualOutput.toArray());
     }
 
     @Test
     void generateStudentList_shouldThrowIllegalArgumentException_whenInputNullFirstNamesList() {
-        DataGeneratorImpl dataGenerator = new DataGeneratorImpl(new RandomIntSupplier());
+
         assertThrows(IllegalArgumentException.class, () -> {
             dataGenerator.generateStudentList(null, lastNames, studentListSize);
         });
@@ -79,7 +84,7 @@ class DataGeneratorTest {
 
     @Test
     void generateStudentList_shouldThrowIllegalArgumentException_whenInputEmptyFirstNamesList() {
-        DataGeneratorImpl dataGenerator = new DataGeneratorImpl(new RandomIntSupplier());
+
         List<String> emptyFirstNameList = new ArrayList<String>();
         assertThrows(IllegalArgumentException.class, () -> {
             dataGenerator.generateStudentList(emptyFirstNameList, lastNames, studentListSize);
@@ -88,7 +93,7 @@ class DataGeneratorTest {
 
     @Test
     void generateStudentList_shouldThrowIllegalArgumentException_whenInputNullLastNamesList() {
-        DataGeneratorImpl dataGenerator = new DataGeneratorImpl(new RandomIntSupplier());
+
         assertThrows(IllegalArgumentException.class, () -> {
             dataGenerator.generateStudentList(firstNames, null, studentListSize);
         });
@@ -96,7 +101,7 @@ class DataGeneratorTest {
 
     @Test
     void generateStudentList_shouldThrowIllegalArgumentException_whenInputEmptyLastNamesList() {
-        DataGeneratorImpl dataGenerator = new DataGeneratorImpl(new RandomIntSupplier());
+
         List<String> emptyLastNameList = new ArrayList<String>();
         assertThrows(IllegalArgumentException.class, () -> {
             dataGenerator.generateStudentList(firstNames, emptyLastNameList, studentListSize);
@@ -105,7 +110,7 @@ class DataGeneratorTest {
 
     @Test
     void generateStudentList_shouldThrowIllegalArgumentException_whenInputincorrectListSize() {
-        DataGeneratorImpl dataGenerator = new DataGeneratorImpl(new RandomIntSupplier());
+
         assertThrows(IllegalArgumentException.class, () -> {
             dataGenerator.generateStudentList(firstNames, lastNames, 0);
         });
@@ -126,16 +131,57 @@ class DataGeneratorTest {
         List<Group> expectedGroupList = Arrays.asList(group1, group2, group3);
 
         when(randomMock.getRandomValue(anyInt())).thenReturn(0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3);
-        DataGeneratorImpl dataGenerator = new DataGeneratorImpl(randomMock);
+        dataGenerator = new DataGeneratorImpl(randomMock);
         List<Group> actualGroupList = dataGenerator.generateGroupList(groupListSize);
         assertArrayEquals(expectedGroupList.toArray(), actualGroupList.toArray());
     }
 
     @Test
     void generateGroupList_shouldThrowsIllegalArgumentException_whenGroupListSizeLessThan1() {
-        DataGeneratorImpl dataGenerator = new DataGeneratorImpl(new RandomIntSupplier());
+
         assertThrows(IllegalArgumentException.class, () -> {
             dataGenerator.generateGroupList(0);
+        });
+    }
+
+    @Test
+    void generateCourseList_shouldReturnCorrectList_whenInputCorrect() {
+        List<String> courseNamesList = Arrays.asList("Mathematics", "Biology", "Chemistry");
+        List<Course> expectedCourseList = new ArrayList<>();
+        Course course1 = new Course();
+        course1.setId(0);
+        course1.setName("Mathematics");
+        course1.setCourseDescription(String.valueOf(course1.hashCode()));
+        Course course2 = new Course();
+        course2.setId(1);
+        course2.setName("Biology");
+        course2.setCourseDescription(String.valueOf(course2.hashCode()));
+        Course course3 = new Course();
+        course3.setId(2);
+        course3.setName("Chemistry");
+        course3.setCourseDescription(String.valueOf(course3.hashCode()));
+        expectedCourseList.add(course1);
+        expectedCourseList.add(course2);
+        expectedCourseList.add(course3);
+
+        List<Course> actualCourseList = dataGenerator.generateCourseList(courseNamesList);
+
+        assertArrayEquals(expectedCourseList.toArray(), actualCourseList.toArray());
+
+    }
+
+    @Test
+    void generateCourseList_shouldThrowsIllegalArgumentException_whenInputListIsNull() {
+        assertThrows(IllegalArgumentException.class, () -> {
+            dataGenerator.generateCourseList(null);
+        });
+    }
+
+    @Test
+    void generateCourseList_shouldThrowsIllegalArgumentException_whenInputListIsEmpty() {
+        List<String> emptyCourseNameList = new ArrayList<>();
+        assertThrows(IllegalArgumentException.class, () -> {
+            dataGenerator.generateCourseList(emptyCourseNameList);
         });
     }
 

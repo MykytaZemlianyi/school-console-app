@@ -70,7 +70,7 @@ public class DbManager {
     }
 
     public void fillGroupTableWithGeneratedData(List<Group> groupList) {
-        if (groupList == null) {
+        if (groupList == null || groupList.isEmpty()) {
             logger.error("Group list is null - {}", groupList);
             throw new IllegalArgumentException("group list is null");
         }
@@ -115,13 +115,13 @@ public class DbManager {
     }
 
     public void fillStudentTableWithGeneratedData(List<Student> studentList) {
-        if (studentList == null) {
-            logger.error("Student list is null - {}", studentList);
-            throw new IllegalArgumentException("Student list is null");
+        if (studentList == null || studentList.isEmpty()) {
+            logger.error("Student list is null or empty");
+            throw new IllegalArgumentException("Student list is null or empty");
         }
 
         for (Student student : studentList) {
-            if (student == null) {
+            if (!student.verify()) {
                 logger.warn("Student object is null");
                 break;
             }
