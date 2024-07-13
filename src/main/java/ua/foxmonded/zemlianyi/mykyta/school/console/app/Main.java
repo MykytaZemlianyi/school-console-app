@@ -45,13 +45,16 @@ public class Main {
         List<String> coursesNamesList = fileReaderService.getFileContent(coursesNamesFile);
 
         List<Group> groupList = dataGenerator.generateGroupList(Constants.GROUP_LIST_MAX_CAPACITY);
-        dbManager.fillGroupTableWithGeneratedData(groupList);
 
         List<Student> studentList = dataGenerator.generateStudentList(firstNamesList, lastNamesList,
                 Constants.STUDENT_LIST_MAX_CAPACITY);
-        dbManager.fillStudentTableWithGeneratedData(studentList);
-
+        
         List<Course> courseList = dataGenerator.generateCourseList(coursesNamesList);
+        
+        dataGenerator.assignStudentsToGroups(studentList, groupList);
+        
+        dbManager.fillGroupTableWithGeneratedData(groupList);
+        dbManager.fillStudentTableWithGeneratedData(studentList);
         dbManager.fillCourseTableWithGeneratedData(courseList);
     }
 }

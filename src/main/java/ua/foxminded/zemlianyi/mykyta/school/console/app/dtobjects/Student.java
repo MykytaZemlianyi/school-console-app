@@ -40,13 +40,12 @@ public class Student {
         if (o == null || getClass() != o.getClass())
             return false;
         Student student = (Student) o;
-        return Objects.equals(firstName, student.firstName) && Objects.equals(lastName, student.lastName)
-                && Objects.equals(group, student.group) && Objects.equals(courses, student.courses);
+        return Objects.equals(firstName, student.firstName) && Objects.equals(lastName, student.lastName);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(group, courses, firstName, lastName);
+        return Objects.hash(firstName, lastName);
     }
 
     public Group getGroup() {

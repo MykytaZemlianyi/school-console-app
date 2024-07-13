@@ -1,5 +1,6 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects;
 
+import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 
@@ -8,6 +9,10 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.Constants;
 public class Group {
     private Set<Student> students;
     private String groupName;
+
+    public Group() {
+        this.students = new HashSet<Student>();
+    }
 
     public String getName() {
         return groupName;
@@ -29,12 +34,12 @@ public class Group {
         if (o == null || getClass() != o.getClass())
             return false;
         Group group = (Group) o;
-        return Objects.equals(groupName, group.groupName) && Objects.equals(students, group.students);
+        return Objects.equals(groupName, group.groupName);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(groupName, students);
+        return Objects.hash(groupName);
     }
 
     public Set<Student> getStudents() {

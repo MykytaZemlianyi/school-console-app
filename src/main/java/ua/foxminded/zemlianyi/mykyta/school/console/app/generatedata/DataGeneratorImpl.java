@@ -53,6 +53,14 @@ public class DataGeneratorImpl implements DataGenerator {
         return inputList.get(randomIndex);
     }
 
+    private int getRandomGroupId(List<Group> inputList) {
+        int randomIndex = random.getRandomValue(inputList.size());
+        if (inputList.get(randomIndex).getStudents().size() > Constants.MAX_STUDENTS_IN_GROUP) {
+            getRandomGroupId(inputList);
+        }
+        return randomIndex;
+    }
+
     @Override
     public List<Group> generateGroupList(int groupListSize) {
         if (groupListSize < 1) {
@@ -96,6 +104,18 @@ public class DataGeneratorImpl implements DataGenerator {
             logger.info("creating course - , name: {}", course.getName());
         }
         return courseList;
+    }
+
+    public void assignStudentsToGroups(List<Student> studentList, List<Group> groupList) {
+        for (int i = 0; i < studentList.size(); i++) {
+            int randomGroupId = getRandomGroupId(groupList);
+            Student currentStudent = studentList.get(i);
+            Group currentGroup = groupList.get(randomGroupId);
+            currentStudent.setGroup(currentGroup);
+            currentGroup.addStudent(currentStudent);
+            studentList.set(i, currentStudent);
+            groupList.set(randomGroupId, currentGroup);
+        }
     }
 
 }
