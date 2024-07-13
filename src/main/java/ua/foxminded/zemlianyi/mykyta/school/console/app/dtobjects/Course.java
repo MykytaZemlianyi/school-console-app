@@ -1,21 +1,14 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects;
 
 import java.util.Objects;
+import java.util.Set;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.Constants;
 
 public class Course {
-    private int id;
     private String name;
     private String description;
-
-    public int getCourseId() {
-        return id;
-    }
-
-    public void setId(int courseId) {
-        this.id = courseId;
-    }
+    private Set<Student> students;
 
     public String getName() {
         return name;
@@ -27,6 +20,14 @@ public class Course {
         } else {
             throw new IllegalArgumentException("incorrect course name");
         }
+    }
+
+    public Set<Student> getStudents() {
+        return students;
+    }
+
+    public void setStudents(Set<Student> students) {
+        this.students = students;
     }
 
     public String getCourseDescription() {
@@ -42,7 +43,7 @@ public class Course {
     }
 
     public boolean verify() {
-        return (this.id >= 0 && this.name != null);
+        return (this.name != null);
     }
 
     @Override
@@ -52,12 +53,13 @@ public class Course {
         if (o == null || getClass() != o.getClass())
             return false;
         Course course = (Course) o;
-        return id == course.id && Objects.equals(name, course.name) && Objects.equals(description, course.description);
+        return Objects.equals(name, course.name) && Objects.equals(description, course.description)
+                && Objects.equals(students, course.students);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, name, description);
+        return Objects.hash(name, description, students);
     }
 
 }

@@ -1,19 +1,13 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects;
 
 import java.util.Objects;
+import java.util.Set;
 
 public class Student {
-    private int studentId;
+    private Group group;
+    private Set<Course> courses;
     private String firstName;
     private String lastName;
-
-    public int getId() {
-        return studentId;
-    }
-
-    public void setId(int studentId) {
-        this.studentId = studentId;
-    }
 
     public String getFirstName() {
         return firstName;
@@ -36,7 +30,7 @@ public class Student {
     }
 
     public boolean verify() {
-        return (this.studentId >= 0 && this.firstName != null && this.lastName != null);
+        return (this.firstName != null && this.lastName != null);
     }
 
     @Override
@@ -46,13 +40,33 @@ public class Student {
         if (o == null || getClass() != o.getClass())
             return false;
         Student student = (Student) o;
-        return studentId == student.studentId && Objects.equals(firstName, student.firstName)
-                && Objects.equals(lastName, student.lastName);
+        return Objects.equals(firstName, student.firstName) && Objects.equals(lastName, student.lastName)
+                && Objects.equals(group, student.group) && Objects.equals(courses, student.courses);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(studentId, firstName, lastName);
+        return Objects.hash(group, courses, firstName, lastName);
+    }
+
+    public Group getGroup() {
+        return group;
+    }
+
+    public void setGroup(Group group) {
+        this.group = group;
+    }
+
+    public Set<Course> getCourses() {
+        return courses;
+    }
+
+    public void setCourses(Set<Course> courses) {
+        this.courses = courses;
+    }
+
+    public void setCourse(Course course) {
+        this.courses.add(course);
     }
 
 }

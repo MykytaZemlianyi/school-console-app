@@ -27,7 +27,7 @@ public class Constants {
     public static final int STUDENT_LIST_MAX_CAPACITY = 200;
     public static final String EMPTY_STRING = "";
 
-    public static final String INSERT_INTO_GROUPS = "INSERT INTO school_schema.groups (group_id, group_name) VALUES (?,?);";
-    public static final String INSERT_INTO_STUDENT = "INSERT INTO school_schema.students (student_id, student_first_name, student_last_name) VALUES (?,?,?)";
-    public static final String INSERT_INTO_COURSE = "INSERT INTO school_schema.courses (course_id, course_name, course_description) VALUES (?,?,?)";
+    public static final String INSERT_INTO_GROUPS = "INSERT INTO school_schema.groups (group_name) VALUES (?);";
+    public static final String INSERT_INTO_STUDENT = "INSERT INTO school_schema.students (student_first_name, student_last_name) VALUES (?,?)";
+    public static final String INSERT_INTO_COURSE = "INSERT INTO school_schema.courses (course_name, course_description) VALUES (?,?)";
 }

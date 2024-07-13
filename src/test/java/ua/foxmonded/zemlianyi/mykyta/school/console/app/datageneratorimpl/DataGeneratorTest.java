@@ -37,7 +37,7 @@ class DataGeneratorTest {
     RandomIntSupplier randomMock;
 
     @BeforeEach
-    void setUp() throws Exception {
+    void setUp() {
         random = new RandomIntSupplier();
         dataGenerator = new DataGeneratorImpl(random);
 
@@ -50,15 +50,12 @@ class DataGeneratorTest {
     @Test
     void generateStudentList_shouldReturnCorrectListSize_whenInputIsCorrect() {
         Student student1 = new Student();
-        student1.setId(0);
         student1.setFirstName("James");
         student1.setLastName("Smith");
         Student student2 = new Student();
-        student2.setId(1);
         student2.setFirstName("Michael");
         student2.setLastName("Johnson");
         Student student3 = new Student();
-        student3.setId(2);
         student3.setFirstName("Robert");
         student3.setLastName("Williams");
         List<Student> expectedStudentList = new ArrayList<>();
@@ -117,13 +114,10 @@ class DataGeneratorTest {
     void generateGroupList_shouldReturnCorrectGroupList() {
 
         Group group1 = new Group();
-        group1.setId(0);
         group1.setName("AA-11");
         Group group2 = new Group();
-        group2.setId(1);
         group2.setName("BB-22");
         Group group3 = new Group();
-        group3.setId(2);
         group3.setName("CC-33");
         List<Group> expectedGroupList = Arrays.asList(group1, group2, group3);
 
@@ -146,15 +140,12 @@ class DataGeneratorTest {
         List<String> courseNamesList = Arrays.asList("Mathematics", "Biology", "Chemistry");
         List<Course> expectedCourseList = new ArrayList<>();
         Course course1 = new Course();
-        course1.setId(0);
         course1.setName("Mathematics");
         course1.setCourseDescription(String.valueOf(course1.hashCode()));
         Course course2 = new Course();
-        course2.setId(1);
         course2.setName("Biology");
         course2.setCourseDescription(String.valueOf(course2.hashCode()));
         Course course3 = new Course();
-        course3.setId(2);
         course3.setName("Chemistry");
         course3.setCourseDescription(String.valueOf(course3.hashCode()));
         expectedCourseList.add(course1);

@@ -89,14 +89,12 @@ public class DbManager {
                 connection = dataSource.getConnection();
 
                 preparedStatement = connection.prepareStatement(Constants.INSERT_INTO_GROUPS);
-                preparedStatement.setInt(1, group.getId());
-                preparedStatement.setString(2, group.getName());
+                preparedStatement.setString(1, group.getName());
 
                 logger.info(Constants.LOGGER_DB_EXECUTION_INFO_MSG, preparedStatement);
                 preparedStatement.executeUpdate();
             } catch (SQLException e) {
-                logger.error("there is an error occured - {} ,\n group id:{}, name: {}", e, group.getId(),
-                        group.getName());
+                logger.error("there is an error occured - {} ,\n name: {}", e, group.getName());
             } finally {
                 try {
 
@@ -133,15 +131,14 @@ public class DbManager {
                 connection = dataSource.getConnection();
 
                 preparedStatement = connection.prepareStatement(Constants.INSERT_INTO_STUDENT);
-                preparedStatement.setInt(1, student.getId());
-                preparedStatement.setString(2, student.getFirstName());
-                preparedStatement.setString(3, student.getLastName());
+                preparedStatement.setString(1, student.getFirstName());
+                preparedStatement.setString(2, student.getLastName());
 
                 logger.info(Constants.LOGGER_DB_EXECUTION_INFO_MSG, preparedStatement);
                 preparedStatement.executeUpdate();
             } catch (SQLException e) {
-                logger.error("there is an error occured - {} ,\n student id:{}, \n first name: {}, \n last name: {}", e,
-                        student.getId(), student.getFirstName(), student.getLastName());
+                logger.error("there is an error occured - {} ,\n first name: {}, \n last name: {}", e,
+                        student.getFirstName(), student.getLastName());
             } finally {
                 try {
 
@@ -178,15 +175,14 @@ public class DbManager {
                 connection = dataSource.getConnection();
 
                 preparedStatement = connection.prepareStatement(Constants.INSERT_INTO_COURSE);
-                preparedStatement.setInt(1, course.getCourseId());
-                preparedStatement.setString(2, course.getName());
-                preparedStatement.setString(3, course.getCourseDescription());
+                preparedStatement.setString(1, course.getName());
+                preparedStatement.setString(2, course.getCourseDescription());
 
                 logger.info(Constants.LOGGER_DB_EXECUTION_INFO_MSG, preparedStatement);
                 preparedStatement.executeUpdate();
             } catch (SQLException e) {
-                logger.error("there is an error occured - {} ,\n course id:{}, \n  name: {}, \n description: {}", e,
-                        course.getCourseId(), course.getName(), course.getCourseDescription());
+                logger.error("there is an error occured - {} ,\n  name: {}, \n description: {}", e, course.getName(),
+                        course.getCourseDescription());
             } finally {
                 try {
 

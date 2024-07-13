@@ -39,13 +39,11 @@ public class DataGeneratorImpl implements DataGenerator {
         List<Student> studentList = new ArrayList<>();
         for (int i = 0; i < studentListSize; i++) {
             Student student = new Student();
-            student.setId(i);
             student.setFirstName(getRandomStringFromList(firstNames));
             student.setLastName(getRandomStringFromList(lastNames));
             studentList.add(student);
 
-            logger.info("creating student - id: {} name: {}, last name: {},", student.getId(), student.getFirstName(),
-                    student.getLastName());
+            logger.info("creating student - name: {}, last name: {},", student.getFirstName(), student.getLastName());
         }
         return studentList;
     }
@@ -72,11 +70,10 @@ public class DataGeneratorImpl implements DataGenerator {
 
             int num1 = random.getRandomValue(Constants.GROUP_NAME_MAX_INT);
             int num2 = random.getRandomValue(Constants.GROUP_NAME_MAX_INT);
-            group.setId(i);
             group.setName(String.format(Constants.GROUP_NAME_FORMAT, char1, char2, num1, num2));
             groupList.add(group);
 
-            logger.info("creating group - id: {}, name: {}", group.getId(), group.getName());
+            logger.info("creating group -  name: {}", group.getName());
         }
         return groupList;
     }
@@ -92,12 +89,11 @@ public class DataGeneratorImpl implements DataGenerator {
         List<Course> courseList = new ArrayList<>();
         for (int i = 0; i < coursesNames.size(); i++) {
             Course course = new Course();
-            course.setId(i);
             course.setName(coursesNames.get(i));
             course.setCourseDescription(String.valueOf(course.hashCode()));
             courseList.add(course);
 
-            logger.info("creating course - id: {}, name: {}", course.getCourseId(), course.getName());
+            logger.info("creating course - , name: {}", course.getName());
         }
         return courseList;
     }

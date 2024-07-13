@@ -1,32 +1,25 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects;
 
 import java.util.Objects;
+import java.util.Set;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.Constants;
 
 public class Group {
-    private int id;
-    private String name;
-
-    public int getId() {
-        return id;
-    }
-
-    public void setId(int id) {
-        this.id = id;
-    }
+    private Set<Student> students;
+    private String groupName;
 
     public String getName() {
-        return name;
+        return groupName;
     }
 
     public void setName(String name) {
         if (name != null)
-            this.name = name;
+            this.groupName = name;
     }
 
     public boolean verify() {
-        return (this.name.matches(Constants.GROUP_NAME_REGEX) && this.id >= 0);
+        return (this.groupName.matches(Constants.GROUP_NAME_REGEX));
     }
 
     @Override
@@ -36,11 +29,25 @@ public class Group {
         if (o == null || getClass() != o.getClass())
             return false;
         Group group = (Group) o;
-        return id == group.id && Objects.equals(name, group.name);
+        return Objects.equals(groupName, group.groupName) && Objects.equals(students, group.students);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, name);
+        return Objects.hash(groupName, students);
+    }
+
+    public Set<Student> getStudents() {
+        return students;
+    }
+
+    public void setStudents(Set<Student> students) {
+        this.students = students;
+    }
+
+    public void addStudent(Student student) {
+        if (student.verify()) {
+            this.students.add(student);
+        }
     }
 }
