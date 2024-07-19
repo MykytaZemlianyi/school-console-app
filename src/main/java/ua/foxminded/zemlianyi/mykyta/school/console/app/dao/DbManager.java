@@ -14,6 +14,7 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Student;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 
 public class DbManager {
@@ -75,7 +76,8 @@ public class DbManager {
             throw new IllegalArgumentException("group list is null");
         }
 
-        for (Group group : groupList) {
+        for (int i = 0; i < groupList.size(); i++) {
+            Group group = groupList.get(i);
             if (!group.verify()) {
                 logger.warn("Group object - {} name: {}, doesn't match the regular expression - {}", group,
                         group.getName(), Constants.GROUP_NAME_REGEX);
@@ -84,15 +86,22 @@ public class DbManager {
 
             Connection connection = null;
             PreparedStatement preparedStatement = null;
-
+            ResultSet resultSet = null;
             try {
                 connection = dataSource.getConnection();
 
-                preparedStatement = connection.prepareStatement(Constants.INSERT_INTO_GROUPS);
+                preparedStatement = connection.prepareStatement(Constants.INSERT_INTO_GROUPS,
+                        Statement.RETURN_GENERATED_KEYS);
                 preparedStatement.setString(1, group.getName());
-
                 logger.info(Constants.LOGGER_DB_EXECUTION_INFO_MSG, preparedStatement);
                 preparedStatement.executeUpdate();
+                resultSet = preparedStatement.getGeneratedKeys();
+                if (resultSet.next()) {
+                    group.setGroupId(resultSet.getInt(1));
+                    groupList.set(i, group);
+                    logger.info("group_id: {} for group: {}", group.getGroupId(), group.getName());
+                }
+
             } catch (SQLException e) {
                 logger.error("there is an error occured - {} ,\n name: {}", e, group.getName());
             } finally {
@@ -118,7 +127,8 @@ public class DbManager {
             throw new IllegalArgumentException("Student list is null or empty");
         }
 
-        for (Student student : studentList) {
+        for (int i = 0; i < studentList.size(); i++) {
+            Student student = studentList.get(i);
             if (!student.verify()) {
                 logger.warn("Student object is null");
                 continue;
@@ -126,16 +136,25 @@ public class DbManager {
 
             Connection connection = null;
             PreparedStatement preparedStatement = null;
+            ResultSet resultSet = null;
 
             try {
                 connection = dataSource.getConnection();
 
-                preparedStatement = connection.prepareStatement(Constants.INSERT_INTO_STUDENT);
+                preparedStatement = connection.prepareStatement(Constants.INSERT_INTO_STUDENT,
+                        Statement.RETURN_GENERATED_KEYS);
                 preparedStatement.setString(1, student.getFirstName());
                 preparedStatement.setString(2, student.getLastName());
 
                 logger.info(Constants.LOGGER_DB_EXECUTION_INFO_MSG, preparedStatement);
                 preparedStatement.executeUpdate();
+
+                resultSet = preparedStatement.getGeneratedKeys();
+                if (resultSet.next()) {
+                    student.setStudentId(resultSet.getInt(1));
+                    studentList.set(i, student);
+                    logger.info("student_id: {}. for student: {}", student.getStudentId(), student.getFirstName());
+                }
             } catch (SQLException e) {
                 logger.error("there is an error occured - {} ,\n first name: {}, \n last name: {}", e,
                         student.getFirstName(), student.getLastName());

@@ -118,4 +118,10 @@ public class DataGeneratorImpl implements DataGenerator {
         }
     }
 
+    public void assignStudentsToCourses(List<Student> studentList, List<Course> coursesList) {
+        for (int i = 0; i < studentList.size(); i++) {
+            Student currentStudent = studentList.get(i);
+            // TODO complete method
+        }
+    }
 }

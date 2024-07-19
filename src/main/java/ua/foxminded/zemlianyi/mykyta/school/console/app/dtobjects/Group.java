@@ -7,11 +7,12 @@ import java.util.Set;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.Constants;
 
 public class Group {
+    private int groupId;
     private Set<Student> students;
     private String groupName;
 
     public Group() {
-        this.students = new HashSet<Student>();
+        this.students = new HashSet<>();
     }
 
     public String getName() {
@@ -54,5 +55,13 @@ public class Group {
         if (student.verify()) {
             this.students.add(student);
         }
+    }
+
+    public int getGroupId() {
+        return groupId;
+    }
+
+    public void setGroupId(int groupId) {
+        this.groupId = groupId;
     }
 }

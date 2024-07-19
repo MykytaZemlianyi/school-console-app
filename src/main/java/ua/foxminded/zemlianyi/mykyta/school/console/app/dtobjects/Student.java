@@ -4,6 +4,7 @@ import java.util.Objects;
 import java.util.Set;
 
 public class Student {
+    private int studentId;
     private Group group;
     private Set<Course> courses;
     private String firstName;
@@ -66,6 +67,16 @@ public class Student {
 
     public void setCourse(Course course) {
         this.courses.add(course);
+    }
+
+    public int getStudentId() {
+        return studentId;
+    }
+
+    public void setStudentId(int studentId) {
+        if (studentId >= 0) {
+            this.studentId = studentId;
+        }
     }
 
 }

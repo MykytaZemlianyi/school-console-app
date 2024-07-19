@@ -51,10 +51,10 @@ public class Main {
         
         List<Course> courseList = dataGenerator.generateCourseList(coursesNamesList);
         
-        dataGenerator.assignStudentsToGroups(studentList, groupList);
-        
         dbManager.fillGroupTableWithGeneratedData(groupList);
         dbManager.fillStudentTableWithGeneratedData(studentList);
         dbManager.fillCourseTableWithGeneratedData(courseList);
+
+        dataGenerator.assignStudentsToGroups(studentList, groupList);
     }
 }
