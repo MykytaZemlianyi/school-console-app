@@ -9,22 +9,17 @@ DROP TABLE IF EXISTS school_schema.courses CASCADE;
 CREATE TABLE school_schema.students (
     student_id SERIAL PRIMARY KEY,
     group_id INTEGER,
-    course_id INTEGER,
     student_first_name VARCHAR(25) NOT NULL,
     student_last_name VARCHAR(25) NOT NULL
 );
 
 CREATE TABLE school_schema.groups (
     group_id SERIAL PRIMARY KEY,
-    student_id INTEGER REFERENCES school_schema.students(student_id)
-    ON DELETE CASCADE
-    ON UPDATE CASCADE,
     group_name VARCHAR(5) NOT NULL
 );
 
 CREATE TABLE school_schema.courses (
     course_id SERIAL PRIMARY KEY,
-    student_id INTEGER REFERENCES school_schema.students(student_id),
     course_name VARCHAR(50) NOT NULL,
     course_description TEXT
 );
