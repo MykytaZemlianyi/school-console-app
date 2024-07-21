@@ -71,10 +71,7 @@ public class DbManager {
     }
 
     public void fillGroupTableWithGeneratedData(List<Group> groupList) {
-        if (groupList == null || groupList.isEmpty()) {
-            logger.error("Group list is null - {}", groupList);
-            throw new IllegalArgumentException("group list is null");
-        }
+        verifyGroupList(groupList);
 
         for (int i = 0; i < groupList.size(); i++) {
             Group group = groupList.get(i);
@@ -106,6 +103,9 @@ public class DbManager {
                 logger.error("there is an error occured - {} ,\n name: {}", e, group.getName());
             } finally {
                 try {
+                    if (resultSet != null) {
+                        resultSet.close();
+                    }
 
                     if (preparedStatement != null) {
                         preparedStatement.close();
@@ -122,10 +122,8 @@ public class DbManager {
     }
 
     public void fillStudentTableWithGeneratedData(List<Student> studentList) {
-        if (studentList == null || studentList.isEmpty()) {
-            logger.error("Student list is null or empty");
-            throw new IllegalArgumentException("Student list is null or empty");
-        }
+
+        verifyStudentList(studentList);
 
         for (int i = 0; i < studentList.size(); i++) {
             Student student = studentList.get(i);
@@ -160,6 +158,9 @@ public class DbManager {
                         student.getFirstName(), student.getLastName());
             } finally {
                 try {
+                    if (resultSet != null) {
+                        resultSet.close();
+                    }
 
                     if (preparedStatement != null) {
                         preparedStatement.close();
@@ -176,12 +177,12 @@ public class DbManager {
     }
 
     public void fillCourseTableWithGeneratedData(List<Course> courseList) {
-        if (courseList == null || courseList.isEmpty()) {
-            logger.error("Course list is null or empty");
-            throw new IllegalArgumentException("Course list is null or empty");
-        }
 
-        for (Course course : courseList) {
+        verifyCourseList(courseList);
+
+        for (int i = 0; i < courseList.size(); i++) {
+            Course course = courseList.get(i);
+
             if (!course.verify()) {
                 logger.warn("Course object is null");
                 continue;
@@ -189,21 +190,33 @@ public class DbManager {
 
             Connection connection = null;
             PreparedStatement preparedStatement = null;
+            ResultSet resultSet = null;
 
             try {
                 connection = dataSource.getConnection();
 
-                preparedStatement = connection.prepareStatement(Constants.INSERT_INTO_COURSE);
+                preparedStatement = connection.prepareStatement(Constants.INSERT_INTO_COURSE,
+                        Statement.RETURN_GENERATED_KEYS);
                 preparedStatement.setString(1, course.getName());
                 preparedStatement.setString(2, course.getCourseDescription());
 
                 logger.info(Constants.LOGGER_DB_EXECUTION_INFO_MSG, preparedStatement);
+
                 preparedStatement.executeUpdate();
+                resultSet = preparedStatement.getGeneratedKeys();
+                if (resultSet.next()) {
+                    course.setCourseId(resultSet.getInt(1));
+                }
+
+                courseList.set(i, course);
             } catch (SQLException e) {
                 logger.error("there is an error occured - {} ,\n  name: {}, \n description: {}", e, course.getName(),
                         course.getCourseDescription());
             } finally {
                 try {
+                    if (resultSet != null) {
+                        resultSet.close();
+                    }
 
                     if (preparedStatement != null) {
                         preparedStatement.close();
@@ -219,4 +232,73 @@ public class DbManager {
         }
     }
 
+    public void updateStudentGroupRelationsInDB(List<Student> studentList, List<Group> groupList) {
+        if (studentList == null || studentList.isEmpty()) {
+            logger.error("Student list is null or empty");
+            throw new IllegalArgumentException("Student list is null or empty");
+        }
+        if (groupList == null || groupList.isEmpty()) {
+            logger.error("Group list is null - {}", groupList);
+            throw new IllegalArgumentException("group list is null");
+        }
+
+        for (int i = 0; i < studentList.size(); i++) {
+            Student student = studentList.get(i);
+            if (!student.verify()) {
+                logger.warn("Student object is null");
+                continue;
+            }
+
+            Connection connection = null;
+            PreparedStatement preparedStatement = null;
+
+            try {
+                connection = dataSource.getConnection();
+
+                preparedStatement = connection.prepareStatement(Constants.UPDATE_GROUP_ID_IN_STUDENT);
+                preparedStatement.setInt(1, student.getGroup().getGroupId());
+                preparedStatement.setInt(2, student.getStudentId());
+                logger.info(Constants.LOGGER_DB_EXECUTION_INFO_MSG, preparedStatement);
+
+                preparedStatement.executeUpdate();
+            } catch (SQLException e) {
+                logger.error("error when updating student: {},{},{},{}", student, connection, preparedStatement, e);
+            } finally {
+                try {
+                    if (preparedStatement != null) {
+                        preparedStatement.close();
+                    }
+                    if (connection != null) {
+                        connection.close();
+                    }
+
+                } catch (SQLException e) {
+                    logger.error(Constants.LOGGER_DB_CLOSE_CONNECTION_ERROR_MSG, e, connection, preparedStatement);
+                }
+            }
+        }
+
+    }
+
+    private void verifyStudentList(List<Student> studentList) {
+        if (studentList == null || studentList.isEmpty()) {
+            logger.error("Student list is null or empty");
+            throw new IllegalArgumentException("Student list is null or empty");
+        }
+    }
+
+    private void verifyGroupList(List<Group> groupList) {
+        if (groupList == null || groupList.isEmpty()) {
+            logger.error("Group list is null - {}", groupList);
+            throw new IllegalArgumentException("group list is null");
+        }
+    }
+
+    private void verifyCourseList(List<Course> courseList) {
+        if (courseList == null || courseList.isEmpty()) {
+            logger.error("Course list is null or empty");
+            throw new IllegalArgumentException("Course list is null or empty");
+        }
+
+    }
 }

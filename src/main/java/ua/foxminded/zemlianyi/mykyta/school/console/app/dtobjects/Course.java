@@ -6,6 +6,7 @@ import java.util.Set;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.Constants;
 
 public class Course {
+    private int courseId;
     private String name;
     private String description;
     private Set<Student> students;
@@ -60,6 +61,16 @@ public class Course {
     @Override
     public int hashCode() {
         return Objects.hash(name, description, students);
+    }
+
+    public int getCourseId() {
+        return courseId;
+    }
+
+    public void setCourseId(int courseId) {
+        if (courseId >= 0) {
+            this.courseId = courseId;
+        }
     }
 
 }

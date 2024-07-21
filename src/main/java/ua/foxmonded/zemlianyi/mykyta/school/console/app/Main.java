@@ -48,13 +48,14 @@ public class Main {
 
         List<Student> studentList = dataGenerator.generateStudentList(firstNamesList, lastNamesList,
                 Constants.STUDENT_LIST_MAX_CAPACITY);
-        
+
         List<Course> courseList = dataGenerator.generateCourseList(coursesNamesList);
-        
+
         dbManager.fillGroupTableWithGeneratedData(groupList);
         dbManager.fillStudentTableWithGeneratedData(studentList);
         dbManager.fillCourseTableWithGeneratedData(courseList);
 
         dataGenerator.assignStudentsToGroups(studentList, groupList);
+        dbManager.updateStudentGroupRelationsInDB(studentList, groupList);
     }
 }
