@@ -1,7 +1,10 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.generatedata;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -121,7 +124,18 @@ public class DataGeneratorImpl implements DataGenerator {
     public void assignStudentsToCourses(List<Student> studentList, List<Course> coursesList) {
         for (int i = 0; i < studentList.size(); i++) {
             Student currentStudent = studentList.get(i);
-            // TODO complete method
+            for (int j = 0; j < Constants.MAX_COURSES_FOR_STUDENT; j++) {
+                int randomCourseId = random.getRandomValue(coursesList.size());
+                Course randomCourse = coursesList.get(randomCourseId);
+                if (!currentStudent.getCourses().contains(randomCourse)
+                        || currentStudent.getCourses().size() > Constants.MAX_COURSES_FOR_STUDENT) {
+                    currentStudent.setCourse(randomCourse);
+                    randomCourse.setStudent(currentStudent);
+                    studentList.set(i, currentStudent);
+                    coursesList.set(randomCourseId, randomCourse);
+                }
+            }
         }
     }
+
 }

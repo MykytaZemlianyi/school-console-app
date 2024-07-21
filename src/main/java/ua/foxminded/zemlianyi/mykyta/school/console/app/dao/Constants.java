@@ -32,4 +32,5 @@ public class Constants {
     public static final String INSERT_INTO_COURSE = "INSERT INTO school_schema.courses (course_name, course_description) VALUES (?,?)";
     public static final String UPDATE_GROUP_ID_IN_STUDENT = "UPDATE school_schema.students set group_id =? where student_id =?";
     public static final int MAX_STUDENTS_IN_GROUP = 30;
+    public static final int MAX_COURSES_FOR_STUDENT = 3;
 }

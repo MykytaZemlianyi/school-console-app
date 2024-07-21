@@ -73,4 +73,8 @@ public class Course {
         }
     }
 
+    public void setStudent(Student newStudent) {
+        this.students.add(newStudent);
+    }
+
 }
