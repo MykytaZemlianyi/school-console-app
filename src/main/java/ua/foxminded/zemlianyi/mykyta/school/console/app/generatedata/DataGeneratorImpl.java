@@ -111,8 +111,8 @@ public class DataGeneratorImpl implements DataGenerator {
             int randomGroupId = getRandomGroupId(groupList);
             Student currentStudent = studentList.get(i);
             Group currentGroup = groupList.get(randomGroupId);
-            currentStudent.setGroup(currentGroup);
-            currentGroup.addStudent(currentStudent);
+            currentStudent.setGroupId(currentGroup.getGroupId());
+            currentGroup.addStudent(currentStudent.getStudentId());
             studentList.set(i, currentStudent);
             groupList.set(randomGroupId, currentGroup);
         }
@@ -124,10 +124,10 @@ public class DataGeneratorImpl implements DataGenerator {
             for (int j = 0; j < Constants.MAX_COURSES_FOR_STUDENT; j++) {
                 int randomCourseId = random.getRandomValue(coursesList.size());
                 Course randomCourse = coursesList.get(randomCourseId);
-                if (!currentStudent.getCourses().contains(randomCourse)
-                        || currentStudent.getCourses().size() > Constants.MAX_COURSES_FOR_STUDENT) {
-                    currentStudent.setCourse(randomCourse);
-                    randomCourse.setStudent(currentStudent);
+                if (!currentStudent.getCourseIdList().contains(randomCourse.getCourseId())
+                        || currentStudent.getCourseIdList().size() > Constants.MAX_COURSES_FOR_STUDENT) {
+                    currentStudent.addCourseId(randomCourse.getCourseId());
+                    randomCourse.setStudent(currentStudent.getStudentId());
                     studentList.set(i, currentStudent);
                     coursesList.set(randomCourseId, randomCourse);
                 }

@@ -56,6 +56,8 @@ public class Main {
         dbManager.fillCourseTableWithGeneratedData(courseList);
 
         dataGenerator.assignStudentsToGroups(studentList, groupList);
-        dbManager.updateStudentGroupRelationsInDB(studentList, groupList);
+        dataGenerator.assignStudentsToCourses(studentList, courseList);
+        dbManager.updateStudentGroupRelationsInDB(studentList);
+        dbManager.updateStudentCourseRelationsInDB(studentList);
     }
 }

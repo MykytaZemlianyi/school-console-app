@@ -1,18 +1,18 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects;
 
-import java.util.HashSet;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
-import java.util.Set;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.Constants;
 
 public class Group {
     private int groupId;
-    private Set<Student> students;
+    private List<Integer> studentIdList;
     private String groupName;
 
     public Group() {
-        this.students = new HashSet<>();
+        this.studentIdList = new ArrayList<>();
     }
 
     public String getName() {
@@ -43,18 +43,16 @@ public class Group {
         return Objects.hash(groupName);
     }
 
-    public Set<Student> getStudents() {
-        return students;
+    public List<Integer> getStudents() {
+        return studentIdList;
     }
 
-    public void setStudents(Set<Student> students) {
-        this.students = students;
+    public void setStudents(List<Integer> students) {
+        this.studentIdList = students;
     }
 
-    public void addStudent(Student student) {
-        if (student.verify()) {
-            this.students.add(student);
-        }
+    public void addStudent(Integer student) {
+        this.studentIdList.add(student);
     }
 
     public int getGroupId() {

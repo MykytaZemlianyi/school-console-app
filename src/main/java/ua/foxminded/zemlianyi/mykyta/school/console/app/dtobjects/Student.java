@@ -1,14 +1,19 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
-import java.util.Set;
 
 public class Student {
     private int studentId;
-    private Group group;
-    private Set<Course> courses;
+    private int groupId;
+    private List<Integer> courseIdList;
     private String firstName;
     private String lastName;
+
+    public Student() {
+        this.courseIdList = new ArrayList<>();
+    }
 
     public String getFirstName() {
         return firstName;
@@ -49,24 +54,16 @@ public class Student {
         return Objects.hash(firstName, lastName);
     }
 
-    public Group getGroup() {
-        return group;
+    public List<Integer> getCourseIdList() {
+        return courseIdList;
     }
 
-    public void setGroup(Group group) {
-        this.group = group;
+    public void setCourseIdList(List<Integer> courseIdList) {
+        this.courseIdList = courseIdList;
     }
 
-    public Set<Course> getCourses() {
-        return courses;
-    }
-
-    public void setCourses(Set<Course> courses) {
-        this.courses = courses;
-    }
-
-    public void setCourse(Course course) {
-        this.courses.add(course);
+    public void addCourseId(Integer courseId) {
+        this.courseIdList.add(courseId);
     }
 
     public int getStudentId() {
@@ -77,6 +74,14 @@ public class Student {
         if (studentId >= 0) {
             this.studentId = studentId;
         }
+    }
+
+    public int getGroupId() {
+        return groupId;
+    }
+
+    public void setGroupId(int groupId) {
+        this.groupId = groupId;
     }
 
 }

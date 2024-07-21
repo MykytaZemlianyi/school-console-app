@@ -232,15 +232,8 @@ public class DbManager {
         }
     }
 
-    public void updateStudentGroupRelationsInDB(List<Student> studentList, List<Group> groupList) {
-        if (studentList == null || studentList.isEmpty()) {
-            logger.error("Student list is null or empty");
-            throw new IllegalArgumentException("Student list is null or empty");
-        }
-        if (groupList == null || groupList.isEmpty()) {
-            logger.error("Group list is null - {}", groupList);
-            throw new IllegalArgumentException("group list is null");
-        }
+    public void updateStudentGroupRelationsInDB(List<Student> studentList) {
+        verifyStudentList(studentList);
 
         for (int i = 0; i < studentList.size(); i++) {
             Student student = studentList.get(i);
@@ -256,7 +249,7 @@ public class DbManager {
                 connection = dataSource.getConnection();
 
                 preparedStatement = connection.prepareStatement(Constants.UPDATE_GROUP_ID_IN_STUDENT);
-                preparedStatement.setInt(1, student.getGroup().getGroupId());
+                preparedStatement.setInt(1, student.getGroupId());
                 preparedStatement.setInt(2, student.getStudentId());
                 logger.info(Constants.LOGGER_DB_EXECUTION_INFO_MSG, preparedStatement);
 
@@ -278,6 +271,48 @@ public class DbManager {
             }
         }
 
+    }
+
+    public void updateStudentCourseRelationsInDB(List<Student> studentList) {
+        verifyStudentList(studentList);
+
+        Connection connection = null;
+        PreparedStatement preparedStatement = null;
+
+        for (int i = 0; i < studentList.size(); i++) {
+            Student student = studentList.get(i);
+            List<Integer> studentCourseList = student.getCourseIdList();
+
+            for (int j = 0; j < studentCourseList.size(); j++) {
+                try {
+                    connection = dataSource.getConnection();
+
+                    preparedStatement = connection.prepareStatement(Constants.INSERT_INTO_STUDENT_COURSES);
+                    preparedStatement.setInt(1, student.getStudentId());
+                    preparedStatement.setInt(2, studentCourseList.get(j));
+                    logger.info(Constants.LOGGER_DB_EXECUTION_INFO_MSG, preparedStatement);
+
+                    preparedStatement.executeUpdate();
+                } catch (SQLException e) {
+                    logger.error("there is an error occured when updating student-course relations - {}, {}", student,
+                            e);
+                } finally {
+                    try {
+
+                        if (preparedStatement != null) {
+                            preparedStatement.close();
+                        }
+                        if (connection != null) {
+                            connection.close();
+                        }
+
+                    } catch (SQLException e) {
+                        logger.error(Constants.LOGGER_DB_CLOSE_CONNECTION_ERROR_MSG, e, connection, preparedStatement);
+                    }
+                }
+            }
+
+        }
     }
 
     private void verifyStudentList(List<Student> studentList) {
