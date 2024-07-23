@@ -1,0 +1,36 @@
+package ua.foxminded.zemlianyi.mykyta.school.console.app.generatedata;
+
+import java.util.List;
+
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.DbManager;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Course;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Group;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Student;
+
+public class DataProviderImpl {
+    DataGeneratorImpl dataGenerator;
+    DbManager dbManager;
+
+    public DataProviderImpl(DataGeneratorImpl dataGenerator, DbManager dbManager) {
+        this.dataGenerator = dataGenerator;
+        this.dbManager = dbManager;
+    }
+
+    public void generateAndPushToDB(List<String> firstNamesList, List<String> lastNamesList,
+            List<String> coursesNamesList, int groupListSize, int studentListSize) {
+        List<Group> groupList = dataGenerator.generateGroupList(groupListSize);
+
+        List<Student> studentList = dataGenerator.generateStudentList(firstNamesList, lastNamesList, studentListSize);
+
+        List<Course> courseList = dataGenerator.generateCourseList(coursesNamesList);
+
+        dbManager.fillGroupTableWithGeneratedData(groupList);
+        dbManager.fillStudentTableWithGeneratedData(studentList);
+        dbManager.fillCourseTableWithGeneratedData(courseList);
+
+        dataGenerator.assignStudentsToGroups(studentList, groupList);
+        dataGenerator.assignStudentsToCourses(studentList, courseList);
+        dbManager.updateStudentGroupRelationsInDB(studentList);
+        dbManager.updateStudentCourseRelationsInDB(studentList);
+    }
+}
