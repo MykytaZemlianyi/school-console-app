@@ -14,6 +14,7 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Student;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.filecontentbreaker.FileContentBreaker;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.filecontentbreaker.FileContentBreakerImpl;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.generatedata.DataGeneratorImpl;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.generatedata.DataProviderImpl;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.generatedata.RandomIntSupplier;
 
 public class Main {
@@ -44,20 +45,9 @@ public class Main {
         File coursesNamesFile = new File(Constants.COURSES_NAME_FILE_PATH);
         List<String> coursesNamesList = fileReaderService.getFileContent(coursesNamesFile);
 
-        List<Group> groupList = dataGenerator.generateGroupList(Constants.GROUP_LIST_MAX_CAPACITY);
+        DataProviderImpl dataProvider = new DataProviderImpl(dataGenerator, dbManager);
 
-        List<Student> studentList = dataGenerator.generateStudentList(firstNamesList, lastNamesList,
-                Constants.STUDENT_LIST_MAX_CAPACITY);
-
-        List<Course> courseList = dataGenerator.generateCourseList(coursesNamesList);
-
-        dbManager.fillGroupTableWithGeneratedData(groupList);
-        dbManager.fillStudentTableWithGeneratedData(studentList);
-        dbManager.fillCourseTableWithGeneratedData(courseList);
-
-        dataGenerator.assignStudentsToGroups(studentList, groupList);
-        dataGenerator.assignStudentsToCourses(studentList, courseList);
-        dbManager.updateStudentGroupRelationsInDB(studentList);
-        dbManager.updateStudentCourseRelationsInDB(studentList);
+        dataProvider.generateAndPushToDB(firstNamesList, lastNamesList, coursesNamesList,
+                Constants.GROUP_LIST_MAX_CAPACITY, Constants.STUDENT_LIST_MAX_CAPACITY);
     }
 }

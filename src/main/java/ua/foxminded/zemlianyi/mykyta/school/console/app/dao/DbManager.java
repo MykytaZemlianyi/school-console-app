@@ -1,6 +1,7 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.dao;
 
 import java.sql.Statement;
+import java.util.ArrayList;
 import java.util.List;
 
 import javax.sql.DataSource;
@@ -335,5 +336,48 @@ public class DbManager {
             throw new IllegalArgumentException("Course list is null or empty");
         }
 
+    }
+
+    public List<Group> findGroupsWithStudentCount(int studentCount) {
+        List<Group> groupList = new ArrayList<>();
+
+        Connection connection = null;
+        PreparedStatement preparedStatement = null;
+        ResultSet resultSet = null;
+
+        try {
+            connection = dataSource.getConnection();
+            preparedStatement = connection.prepareStatement(Constants.FIND_GROUPS_BY_STUDENT_COUNT);
+            preparedStatement.setInt(1, studentCount);
+            resultSet = preparedStatement.executeQuery();
+
+            while (resultSet.next()) {
+                Group group = new Group();
+                group.setGroupId(resultSet.getInt("group_id"));
+                group.setName(resultSet.getString("group_name"));
+                group.setStudentCount(resultSet.getInt("student_count"));
+                groupList.add(group);
+            }
+
+        } catch (SQLException e) {
+            logger.error("Error when searching for groups with {} students, {}, {}", studentCount, e, resultSet);
+        } finally {
+            try {
+                if (resultSet != null) {
+                    resultSet.close();
+                }
+
+                if (preparedStatement != null) {
+                    preparedStatement.close();
+                }
+                if (connection != null) {
+                    connection.close();
+                }
+
+            } catch (SQLException e) {
+                logger.error(Constants.LOGGER_DB_CLOSE_CONNECTION_ERROR_MSG, e, connection, preparedStatement);
+            }
+        }
+        return groupList;
     }
 }

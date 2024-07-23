@@ -8,8 +8,9 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.Constants;
 
 public class Group {
     private int groupId;
-    private List<Integer> studentIdList;
     private String groupName;
+    private List<Integer> studentIdList;
+    private int studentCount;
 
     public Group() {
         this.studentIdList = new ArrayList<>();
@@ -61,5 +62,13 @@ public class Group {
 
     public void setGroupId(int groupId) {
         this.groupId = groupId;
+    }
+
+    public int getStudentCount() {
+        return studentCount;
+    }
+
+    public void setStudentCount(int studentCount) {
+        this.studentCount = studentCount;
     }
 }

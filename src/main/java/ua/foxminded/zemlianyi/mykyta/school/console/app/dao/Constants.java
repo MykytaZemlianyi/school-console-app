@@ -32,6 +32,20 @@ public class Constants {
     public static final String INSERT_INTO_COURSE = "INSERT INTO school_schema.courses (course_name, course_description) VALUES (?,?)";
     public static final String INSERT_INTO_STUDENT_COURSES = "INSERT INTO school_schema.student_courses (student_id,course_id) VALUES (?,?)";
     public static final String UPDATE_GROUP_ID_IN_STUDENT = "UPDATE school_schema.students set group_id =? where student_id =?";
+    public static final String FIND_GROUPS_BY_STUDENT_COUNT = """
+            SELECT
+                g.group_id,
+                g.group_name,
+                COUNT(s.student_id) AS student_count
+            FROM
+                school_schema.groups g
+            LEFT JOIN
+                school_schema.students s ON g.group_id = s.group_id
+            GROUP BY
+                g.group_id, g.group_name
+            HAVING
+                COUNT(s.student_id) <= ?;
+                        """;
     public static final int MAX_STUDENTS_IN_GROUP = 30;
     public static final int MAX_COURSES_FOR_STUDENT = 3;
 }
