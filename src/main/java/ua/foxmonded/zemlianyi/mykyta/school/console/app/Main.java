@@ -49,5 +49,11 @@ public class Main {
 
         dataProvider.generateAndPushToDB(firstNamesList, lastNamesList, coursesNamesList,
                 Constants.GROUP_LIST_MAX_CAPACITY, Constants.STUDENT_LIST_MAX_CAPACITY);
+
+        List<Group> groupList = dbManager.findGroupsWithStudentCount(24);
+        for (int i = 0; i < groupList.size(); i++) {
+            Group group = groupList.get(i);
+            System.out.println(i + " | " + group.getName() + " | " + group.getStudentCount());
+        }
     }
 }
