@@ -380,4 +380,49 @@ public class DbManager {
         }
         return groupList;
     }
+
+    public List<Student> findStudentsByGroupName(String groupName) {
+        List<Student> studentList = new ArrayList<>();
+
+        Connection connection = null;
+        PreparedStatement preparedStatement = null;
+        ResultSet resultSet = null;
+
+        try {
+            connection = dataSource.getConnection();
+            preparedStatement = connection.prepareStatement(Constants.FIND_STUDENTS_IN_GROUP);
+            preparedStatement.setString(1, groupName);
+            resultSet = preparedStatement.executeQuery();
+
+            while (resultSet.next()) {
+                Student student = new Student();
+                student.setStudentId(resultSet.getInt("student_id"));
+                student.setFirstName(resultSet.getString("student_first_name"));
+                student.setLastName(resultSet.getString("student_last_name"));
+                student.setGroupId(resultSet.getInt("group_id"));
+                studentList.add(student);
+            }
+
+        } catch (SQLException e) {
+            logger.error("Error when searching for student with group name {} students, {}, {}", groupName, e,
+                    resultSet);
+        } finally {
+            try {
+                if (resultSet != null) {
+                    resultSet.close();
+                }
+
+                if (preparedStatement != null) {
+                    preparedStatement.close();
+                }
+                if (connection != null) {
+                    connection.close();
+                }
+
+            } catch (SQLException e) {
+                logger.error(Constants.LOGGER_DB_CLOSE_CONNECTION_ERROR_MSG, e, connection, preparedStatement);
+            }
+        }
+        return studentList;
+    }
 }

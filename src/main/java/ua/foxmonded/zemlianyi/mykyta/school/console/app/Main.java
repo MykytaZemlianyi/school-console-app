@@ -8,7 +8,6 @@ import org.postgresql.ds.PGSimpleDataSource;
 import ua.foxminded.zemlianyi.mykyta.formula1reports.filereader.FileReaderServiceImpl;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.Constants;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.DbManager;
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Course;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Group;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Student;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.filecontentbreaker.FileContentBreaker;
@@ -54,6 +53,12 @@ public class Main {
         for (int i = 0; i < groupList.size(); i++) {
             Group group = groupList.get(i);
             System.out.println(i + " | " + group.getName() + " | " + group.getStudentCount());
+        }
+
+        List<Student> studentList = dbManager.findStudentsByGroupName(groupList.get(0).getName());
+        for (int i = 0; i < studentList.size(); i++) {
+            Student student = studentList.get(i);
+            System.out.println(i + " | " + student.getFirstName() + " | " + student.getLastName());
         }
     }
 }

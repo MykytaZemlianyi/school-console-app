@@ -46,6 +46,11 @@ public class Constants {
             HAVING
                 COUNT(s.student_id) <= ?;
                         """;
+    public static final String FIND_STUDENTS_IN_GROUP = """
+            Select students.student_id,students.student_first_name, students.student_last_name, groups.group_name, groups.group_id From school_schema.students
+            INNER JOIN school_schema.groups ON students.group_id = groups.group_id
+            WHERE groups.group_name = ?;
+            """;
     public static final int MAX_STUDENTS_IN_GROUP = 30;
     public static final int MAX_COURSES_FOR_STUDENT = 3;
 }
