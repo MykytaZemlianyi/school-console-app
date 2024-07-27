@@ -81,13 +81,9 @@ public class DbManager {
     }
 
     public void addNewGroup(Group group) {
-        if (group == null) {
-            logger.error("grooup object is null");
-            throw new IllegalArgumentException("group object is null");
-        }
-        if (!group.verify()) {
-            logger.warn("Group object - {} name: {}, doesn't match the regular expression - {}", group, group.getName(),
-                    Constants.GROUP_NAME_REGEX);
+
+        if (group == null || !group.verify()) {
+            logger.warn("Group object is invalid");
             return;
         }
         Connection connection = null;
@@ -141,7 +137,8 @@ public class DbManager {
     }
 
     public void addNewStudent(Student student) {
-        if (!student.verify()) {
+
+        if (student == null || !student.verify()) {
             logger.warn("Student object is null");
             return;
         }
@@ -199,51 +196,55 @@ public class DbManager {
 
         for (int i = 0; i < courseList.size(); i++) {
             Course course = courseList.get(i);
+            addNewCourse(course);
 
-            if (!course.verify()) {
-                logger.warn("Course object is null");
-                continue;
+            courseList.set(i, course);
+        }
+    }
+
+    public void addNewCourse(Course course) {
+        if (course == null || !course.verify()) {
+            logger.warn("Course object is invalid");
+            return;
+        }
+
+        Connection connection = null;
+        PreparedStatement preparedStatement = null;
+        ResultSet resultSet = null;
+
+        try {
+            connection = dataSource.getConnection();
+
+            preparedStatement = connection.prepareStatement(Constants.INSERT_INTO_COURSE,
+                    Statement.RETURN_GENERATED_KEYS);
+            preparedStatement.setString(1, course.getName());
+            preparedStatement.setString(2, course.getCourseDescription());
+
+            logger.info(Constants.LOGGER_DB_EXECUTION_INFO_MSG, preparedStatement);
+
+            preparedStatement.executeUpdate();
+            resultSet = preparedStatement.getGeneratedKeys();
+            if (resultSet.next()) {
+                course.setCourseId(resultSet.getInt(1));
             }
 
-            Connection connection = null;
-            PreparedStatement preparedStatement = null;
-            ResultSet resultSet = null;
-
+        } catch (SQLException e) {
+            logger.error("there is an error occured - {} ,\n  name: {}", e, course.getName());
+        } finally {
             try {
-                connection = dataSource.getConnection();
-
-                preparedStatement = connection.prepareStatement(Constants.INSERT_INTO_COURSE,
-                        Statement.RETURN_GENERATED_KEYS);
-                preparedStatement.setString(1, course.getName());
-                preparedStatement.setString(2, course.getCourseDescription());
-
-                logger.info(Constants.LOGGER_DB_EXECUTION_INFO_MSG, preparedStatement);
-
-                preparedStatement.executeUpdate();
-                resultSet = preparedStatement.getGeneratedKeys();
-                if (resultSet.next()) {
-                    course.setCourseId(resultSet.getInt(1));
+                if (resultSet != null) {
+                    resultSet.close();
                 }
 
-                courseList.set(i, course);
+                if (preparedStatement != null) {
+                    preparedStatement.close();
+                }
+                if (connection != null) {
+                    connection.close();
+                }
+
             } catch (SQLException e) {
-                logger.error("there is an error occured - {} ,\n  name: {}", e, course.getName());
-            } finally {
-                try {
-                    if (resultSet != null) {
-                        resultSet.close();
-                    }
-
-                    if (preparedStatement != null) {
-                        preparedStatement.close();
-                    }
-                    if (connection != null) {
-                        connection.close();
-                    }
-
-                } catch (SQLException e) {
-                    logger.error(Constants.LOGGER_DB_CLOSE_CONNECTION_ERROR_MSG, e, connection, preparedStatement);
-                }
+                logger.error(Constants.LOGGER_DB_CLOSE_CONNECTION_ERROR_MSG, e, connection, preparedStatement);
             }
         }
     }
