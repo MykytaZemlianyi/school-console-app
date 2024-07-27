@@ -75,17 +75,21 @@ public class DbManager {
 
         for (int i = 0; i < groupList.size(); i++) {
             Group group = groupList.get(i);
-            if (!group.verify()) {
-                logger.warn("Group object - {} name: {}, doesn't match the regular expression - {}", group,
-                        group.getName(), Constants.GROUP_NAME_REGEX);
-                continue;
-            }
             addNewGroup(group);
             groupList.set(i, group);
         }
     }
 
     public void addNewGroup(Group group) {
+        if (group == null) {
+            logger.error("grooup object is null");
+            throw new IllegalArgumentException("group object is null");
+        }
+        if (!group.verify()) {
+            logger.warn("Group object - {} name: {}, doesn't match the regular expression - {}", group, group.getName(),
+                    Constants.GROUP_NAME_REGEX);
+            return;
+        }
         Connection connection = null;
         PreparedStatement preparedStatement = null;
         ResultSet resultSet = null;
