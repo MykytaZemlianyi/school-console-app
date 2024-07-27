@@ -6,7 +6,7 @@ import java.util.Objects;
 
 public class Student {
     private int studentId;
-    private int groupId;
+    private Integer groupId;
     private List<Integer> courseIdList;
     private String firstName;
     private String lastName;
@@ -76,11 +76,11 @@ public class Student {
         }
     }
 
-    public int getGroupId() {
+    public Integer getGroupId() {
         return groupId;
     }
 
-    public void setGroupId(int groupId) {
+    public void setGroupId(Integer groupId) {
         this.groupId = groupId;
     }
 

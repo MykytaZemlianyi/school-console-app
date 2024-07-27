@@ -28,7 +28,8 @@ public class Constants {
     public static final String EMPTY_STRING = "";
 
     public static final String INSERT_INTO_GROUPS = "INSERT INTO school_schema.groups (group_name) VALUES (?);";
-    public static final String INSERT_INTO_STUDENT = "INSERT INTO school_schema.students (student_first_name, student_last_name) VALUES (?,?)";
+    public static final String INSERT_INTO_STUDENT = "INSERT INTO school_schema.students (student_first_name, student_last_name, group_id) VALUES (?,?,?)";
+    public static final String DELETE_STUDENT = "DELETE FROM school_schema.students WHERE student_id = ?";
     public static final String INSERT_INTO_COURSE = "INSERT INTO school_schema.courses (course_name, course_description) VALUES (?,?)";
     public static final String INSERT_INTO_STUDENT_COURSES = "INSERT INTO school_schema.student_courses (student_id,course_id) VALUES (?,?)";
     public static final String UPDATE_GROUP_ID_IN_STUDENT = "UPDATE school_schema.students set group_id =? where student_id =?";

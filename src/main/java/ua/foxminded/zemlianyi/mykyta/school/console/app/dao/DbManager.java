@@ -3,6 +3,7 @@ package ua.foxminded.zemlianyi.mykyta.school.console.app.dao;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import javax.sql.DataSource;
 
@@ -128,52 +129,8 @@ public class DbManager {
 
         for (int i = 0; i < studentList.size(); i++) {
             Student student = studentList.get(i);
-            if (!student.verify()) {
-                logger.warn("Student object is null");
-                continue;
-            }
-
-            Connection connection = null;
-            PreparedStatement preparedStatement = null;
-            ResultSet resultSet = null;
-
-            try {
-                connection = dataSource.getConnection();
-
-                preparedStatement = connection.prepareStatement(Constants.INSERT_INTO_STUDENT,
-                        Statement.RETURN_GENERATED_KEYS);
-                preparedStatement.setString(1, student.getFirstName());
-                preparedStatement.setString(2, student.getLastName());
-
-                logger.info(Constants.LOGGER_DB_EXECUTION_INFO_MSG, preparedStatement);
-                preparedStatement.executeUpdate();
-
-                resultSet = preparedStatement.getGeneratedKeys();
-                if (resultSet.next()) {
-                    student.setStudentId(resultSet.getInt(1));
-                    studentList.set(i, student);
-                    logger.info("student_id: {}. for student: {}", student.getStudentId(), student.getFirstName());
-                }
-            } catch (SQLException e) {
-                logger.error("there is an error occured - {} ,\n first name: {}, \n last name: {}", e,
-                        student.getFirstName(), student.getLastName());
-            } finally {
-                try {
-                    if (resultSet != null) {
-                        resultSet.close();
-                    }
-
-                    if (preparedStatement != null) {
-                        preparedStatement.close();
-                    }
-                    if (connection != null) {
-                        connection.close();
-                    }
-
-                } catch (SQLException e) {
-                    logger.error(Constants.LOGGER_DB_CLOSE_CONNECTION_ERROR_MSG, e, connection, preparedStatement);
-                }
-            }
+            addNewStudent(student);
+            studentList.set(i, student);
         }
     }
 
@@ -424,5 +381,87 @@ public class DbManager {
             }
         }
         return studentList;
+    }
+
+    public void addNewStudent(Student student) {
+        if (!student.verify()) {
+            logger.warn("Student object is null");
+        }
+
+        Connection connection = null;
+        PreparedStatement preparedStatement = null;
+        ResultSet resultSet = null;
+
+        try {
+            connection = dataSource.getConnection();
+
+            preparedStatement = connection.prepareStatement(Constants.INSERT_INTO_STUDENT,
+                    Statement.RETURN_GENERATED_KEYS);
+            preparedStatement.setString(1, student.getFirstName());
+            preparedStatement.setString(2, student.getLastName());
+            if (student.getGroupId() != null) {
+                preparedStatement.setInt(3, student.getGroupId());
+            } else {
+                preparedStatement.setNull(3, java.sql.Types.INTEGER);
+            }
+
+            logger.info(Constants.LOGGER_DB_EXECUTION_INFO_MSG, preparedStatement);
+            preparedStatement.executeUpdate();
+
+            resultSet = preparedStatement.getGeneratedKeys();
+            if (resultSet.next()) {
+                student.setStudentId(resultSet.getInt(1));
+                logger.info("student_id: {}. for student: {}", student.getStudentId(), student.getFirstName());
+            }
+        } catch (SQLException e) {
+            logger.error("there is an error occured - {} ,\n first name: {}, \n last name: {}", e,
+                    student.getFirstName(), student.getLastName());
+        } finally {
+            try {
+                if (resultSet != null) {
+                    resultSet.close();
+                }
+
+                if (preparedStatement != null) {
+                    preparedStatement.close();
+                }
+                if (connection != null) {
+                    connection.close();
+                }
+
+            } catch (SQLException e) {
+                logger.error(Constants.LOGGER_DB_CLOSE_CONNECTION_ERROR_MSG, e, connection, preparedStatement);
+            }
+        }
+    }
+
+    public void deleteStudent(int studentId) {
+        Connection connection = null;
+        PreparedStatement preparedStatement = null;
+
+        try {
+            connection = dataSource.getConnection();
+
+            preparedStatement = connection.prepareStatement(Constants.DELETE_STUDENT);
+            preparedStatement.setInt(1, studentId);
+
+            logger.info(Constants.LOGGER_DB_EXECUTION_INFO_MSG, preparedStatement);
+            preparedStatement.executeUpdate();
+
+        } catch (SQLException e) {
+            logger.error("there is an error occured - {} ,\n student ID : {}", e, studentId);
+        } finally {
+            try {
+                if (preparedStatement != null) {
+                    preparedStatement.close();
+                }
+                if (connection != null) {
+                    connection.close();
+                }
+
+            } catch (SQLException e) {
+                logger.error(Constants.LOGGER_DB_CLOSE_CONNECTION_ERROR_MSG, e, connection, preparedStatement);
+            }
+        }
     }
 }
