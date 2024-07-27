@@ -17,22 +17,23 @@ public class Constants {
     public static final String LOGGER_DB_CLOSE_CONNECTION_ERROR_MSG = "Unable to close connection or statement - {}: {}, {}";
     public static final String LOGGER_DB_EXECUTION_INFO_MSG = "executing prepared statement - {}";
 
+    public static final int STUDENT_LIST_MAX_CAPACITY = 200;
     public static final int GROUP_LIST_MAX_CAPACITY = 10;
     public static final int GROUP_NAME_MAX_INT = 10;
-    public static final char GROUP_NAME_START_CHAR = 'A';
     public static final int GROUP_NAME_END_ASCII_CODE = 26;
+    public static final char GROUP_NAME_START_CHAR = 'A';
     public static final String GROUP_NAME_FORMAT = "%c%c-%d%d";
     public static final String GROUP_NAME_REGEX = "^[a-zA-Z]{2}-\\d{2}$";
 
-    public static final int STUDENT_LIST_MAX_CAPACITY = 200;
     public static final String EMPTY_STRING = "";
 
     public static final String INSERT_INTO_GROUPS = "INSERT INTO school_schema.groups (group_name) VALUES (?);";
     public static final String INSERT_INTO_STUDENT = "INSERT INTO school_schema.students (student_first_name, student_last_name, group_id) VALUES (?,?,?)";
-    public static final String DELETE_STUDENT = "DELETE FROM school_schema.students WHERE student_id = ?";
     public static final String INSERT_INTO_COURSE = "INSERT INTO school_schema.courses (course_name, course_description) VALUES (?,?)";
     public static final String INSERT_INTO_STUDENT_COURSES = "INSERT INTO school_schema.student_courses (student_id,course_id) VALUES (?,?)";
     public static final String UPDATE_GROUP_ID_IN_STUDENT = "UPDATE school_schema.students set group_id =? where student_id =?";
+    public static final String DELETE_STUDENT = "DELETE FROM school_schema.students WHERE student_id = ?";
+    public static final String DELETE_STUDENT_FROM_COURSE = "DELETE FROM school_schema.student_courses WHERE student_id = ? AND course_id = ?";
     public static final String FIND_GROUPS_BY_STUDENT_COUNT = """
             SELECT
                 g.group_id,

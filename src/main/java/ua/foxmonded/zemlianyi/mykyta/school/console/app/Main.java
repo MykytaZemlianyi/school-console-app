@@ -1,6 +1,7 @@
 package ua.foxmonded.zemlianyi.mykyta.school.console.app;
 
 import java.io.File;
+import java.util.Arrays;
 import java.util.List;
 
 import org.postgresql.ds.PGSimpleDataSource;
@@ -60,5 +61,16 @@ public class Main {
             Student student = studentList.get(i);
             System.out.println(i + " | " + student.getFirstName() + " | " + student.getLastName());
         }
+
+        Student newStudent = new Student();
+
+        newStudent.setFirstName("Mykyta");
+        newStudent.setLastName("Zemlianyi");
+        newStudent.setGroupId(1);
+        newStudent.setCourseIdList(Arrays.asList(2, 4, 6));
+
+        dbManager.addNewStudent(newStudent);
+        dbManager.assignStudentToCourses(newStudent);
+        dbManager.removeStudentFromCourse(201, 4);
     }
 }

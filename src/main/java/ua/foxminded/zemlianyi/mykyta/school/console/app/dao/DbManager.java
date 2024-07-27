@@ -1,9 +1,12 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.dao;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 import javax.sql.DataSource;
 
@@ -13,11 +16,6 @@ import org.apache.logging.log4j.Logger;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Course;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Group;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Student;
-
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
 
 public class DbManager {
     DataSource dataSource;
@@ -134,6 +132,58 @@ public class DbManager {
         }
     }
 
+    public void addNewStudent(Student student) {
+        if (!student.verify()) {
+            logger.warn("Student object is null");
+        }
+
+        Connection connection = null;
+        PreparedStatement preparedStatement = null;
+        ResultSet resultSet = null;
+
+        try {
+            connection = dataSource.getConnection();
+
+            preparedStatement = connection.prepareStatement(Constants.INSERT_INTO_STUDENT,
+                    Statement.RETURN_GENERATED_KEYS);
+            preparedStatement.setString(1, student.getFirstName());
+            preparedStatement.setString(2, student.getLastName());
+            if (student.getGroupId() != null) {
+                preparedStatement.setInt(3, student.getGroupId());
+            } else {
+                preparedStatement.setNull(3, java.sql.Types.INTEGER);
+            }
+
+            logger.info(Constants.LOGGER_DB_EXECUTION_INFO_MSG, preparedStatement);
+            preparedStatement.executeUpdate();
+
+            resultSet = preparedStatement.getGeneratedKeys();
+            if (resultSet.next()) {
+                student.setStudentId(resultSet.getInt(1));
+                logger.info("student_id: {}. for student: {}", student.getStudentId(), student.getFirstName());
+            }
+        } catch (SQLException e) {
+            logger.error("there is an error occured - {} ,\n first name: {}, \n last name: {}", e,
+                    student.getFirstName(), student.getLastName());
+        } finally {
+            try {
+                if (resultSet != null) {
+                    resultSet.close();
+                }
+
+                if (preparedStatement != null) {
+                    preparedStatement.close();
+                }
+                if (connection != null) {
+                    connection.close();
+                }
+
+            } catch (SQLException e) {
+                logger.error(Constants.LOGGER_DB_CLOSE_CONNECTION_ERROR_MSG, e, connection, preparedStatement);
+            }
+        }
+    }
+
     public void fillCourseTableWithGeneratedData(List<Course> courseList) {
 
         verifyCourseList(courseList);
@@ -168,8 +218,7 @@ public class DbManager {
 
                 courseList.set(i, course);
             } catch (SQLException e) {
-                logger.error("there is an error occured - {} ,\n  name: {}, \n description: {}", e, course.getName(),
-                        course.getCourseDescription());
+                logger.error("there is an error occured - {} ,\n  name: {}", e, course.getName());
             } finally {
                 try {
                     if (resultSet != null) {
@@ -196,26 +245,75 @@ public class DbManager {
         for (int i = 0; i < studentList.size(); i++) {
             Student student = studentList.get(i);
             if (!student.verify()) {
-                logger.warn("Student object is null");
+                logger.warn("Student object is invalid");
                 continue;
             }
 
-            Connection connection = null;
-            PreparedStatement preparedStatement = null;
+            assignStudentToGroup(student);
+        }
 
+    }
+
+    public void assignStudentToGroup(Student student) {
+        Connection connection = null;
+        PreparedStatement preparedStatement = null;
+
+        try {
+            connection = dataSource.getConnection();
+
+            preparedStatement = connection.prepareStatement(Constants.UPDATE_GROUP_ID_IN_STUDENT);
+            preparedStatement.setInt(1, student.getGroupId());
+            preparedStatement.setInt(2, student.getStudentId());
+            logger.info(Constants.LOGGER_DB_EXECUTION_INFO_MSG, preparedStatement);
+
+            preparedStatement.executeUpdate();
+        } catch (SQLException e) {
+            logger.error("error when updating student: {},{},{},{}", student, connection, preparedStatement, e);
+        } finally {
+            try {
+                if (preparedStatement != null) {
+                    preparedStatement.close();
+                }
+                if (connection != null) {
+                    connection.close();
+                }
+
+            } catch (SQLException e) {
+                logger.error(Constants.LOGGER_DB_CLOSE_CONNECTION_ERROR_MSG, e, connection, preparedStatement);
+            }
+        }
+    }
+
+    public void updateStudentCourseRelationsInDB(List<Student> studentList) {
+        verifyStudentList(studentList);
+
+        for (int i = 0; i < studentList.size(); i++) {
+            Student student = studentList.get(i);
+            assignStudentToCourses(student);
+        }
+    }
+
+    public void assignStudentToCourses(Student student) {
+        Connection connection = null;
+        PreparedStatement preparedStatement = null;
+
+        List<Integer> studentCourseList = student.getCourseIdList();
+
+        for (int j = 0; j < studentCourseList.size(); j++) {
             try {
                 connection = dataSource.getConnection();
 
-                preparedStatement = connection.prepareStatement(Constants.UPDATE_GROUP_ID_IN_STUDENT);
-                preparedStatement.setInt(1, student.getGroupId());
-                preparedStatement.setInt(2, student.getStudentId());
+                preparedStatement = connection.prepareStatement(Constants.INSERT_INTO_STUDENT_COURSES);
+                preparedStatement.setInt(1, student.getStudentId());
+                preparedStatement.setInt(2, studentCourseList.get(j));
                 logger.info(Constants.LOGGER_DB_EXECUTION_INFO_MSG, preparedStatement);
 
                 preparedStatement.executeUpdate();
             } catch (SQLException e) {
-                logger.error("error when updating student: {},{},{},{}", student, connection, preparedStatement, e);
+                logger.error("there is an error occured when updating student-course relations - {}, {}", student, e);
             } finally {
                 try {
+
                     if (preparedStatement != null) {
                         preparedStatement.close();
                     }
@@ -231,46 +329,44 @@ public class DbManager {
 
     }
 
-    public void updateStudentCourseRelationsInDB(List<Student> studentList) {
-        verifyStudentList(studentList);
-
+    public void removeStudentFromCourse(Integer studentId, Integer courseId) {
+        if (studentId == null) {
+            logger.error("studentId s null");
+            throw new IllegalArgumentException("studentId is null");
+        }
+        if (courseId == null) {
+            logger.error("courseId s null");
+            throw new IllegalArgumentException("courseId is null");
+        }
         Connection connection = null;
         PreparedStatement preparedStatement = null;
 
-        for (int i = 0; i < studentList.size(); i++) {
-            Student student = studentList.get(i);
-            List<Integer> studentCourseList = student.getCourseIdList();
+        try {
+            connection = dataSource.getConnection();
 
-            for (int j = 0; j < studentCourseList.size(); j++) {
-                try {
-                    connection = dataSource.getConnection();
+            preparedStatement = connection.prepareStatement(Constants.DELETE_STUDENT_FROM_COURSE);
+            preparedStatement.setInt(1, studentId);
+            preparedStatement.setInt(2, courseId);
 
-                    preparedStatement = connection.prepareStatement(Constants.INSERT_INTO_STUDENT_COURSES);
-                    preparedStatement.setInt(1, student.getStudentId());
-                    preparedStatement.setInt(2, studentCourseList.get(j));
-                    logger.info(Constants.LOGGER_DB_EXECUTION_INFO_MSG, preparedStatement);
+            logger.info(Constants.LOGGER_DB_EXECUTION_INFO_MSG, preparedStatement);
+            preparedStatement.executeUpdate();
 
-                    preparedStatement.executeUpdate();
-                } catch (SQLException e) {
-                    logger.error("there is an error occured when updating student-course relations - {}, {}", student,
-                            e);
-                } finally {
-                    try {
-
-                        if (preparedStatement != null) {
-                            preparedStatement.close();
-                        }
-                        if (connection != null) {
-                            connection.close();
-                        }
-
-                    } catch (SQLException e) {
-                        logger.error(Constants.LOGGER_DB_CLOSE_CONNECTION_ERROR_MSG, e, connection, preparedStatement);
-                    }
+        } catch (SQLException e) {
+            logger.error("there is an error occured - {} ,\n student ID : {}", e, studentId);
+        } finally {
+            try {
+                if (preparedStatement != null) {
+                    preparedStatement.close();
                 }
-            }
+                if (connection != null) {
+                    connection.close();
+                }
 
+            } catch (SQLException e) {
+                logger.error(Constants.LOGGER_DB_CLOSE_CONNECTION_ERROR_MSG, e, connection, preparedStatement);
+            }
         }
+
     }
 
     private void verifyStudentList(List<Student> studentList) {
@@ -383,59 +479,11 @@ public class DbManager {
         return studentList;
     }
 
-    public void addNewStudent(Student student) {
-        if (!student.verify()) {
-            logger.warn("Student object is null");
+    public void deleteStudent(Integer studentId) {
+        if (studentId == null) {
+            logger.error("studentId s null");
+            throw new IllegalArgumentException("studentId is null");
         }
-
-        Connection connection = null;
-        PreparedStatement preparedStatement = null;
-        ResultSet resultSet = null;
-
-        try {
-            connection = dataSource.getConnection();
-
-            preparedStatement = connection.prepareStatement(Constants.INSERT_INTO_STUDENT,
-                    Statement.RETURN_GENERATED_KEYS);
-            preparedStatement.setString(1, student.getFirstName());
-            preparedStatement.setString(2, student.getLastName());
-            if (student.getGroupId() != null) {
-                preparedStatement.setInt(3, student.getGroupId());
-            } else {
-                preparedStatement.setNull(3, java.sql.Types.INTEGER);
-            }
-
-            logger.info(Constants.LOGGER_DB_EXECUTION_INFO_MSG, preparedStatement);
-            preparedStatement.executeUpdate();
-
-            resultSet = preparedStatement.getGeneratedKeys();
-            if (resultSet.next()) {
-                student.setStudentId(resultSet.getInt(1));
-                logger.info("student_id: {}. for student: {}", student.getStudentId(), student.getFirstName());
-            }
-        } catch (SQLException e) {
-            logger.error("there is an error occured - {} ,\n first name: {}, \n last name: {}", e,
-                    student.getFirstName(), student.getLastName());
-        } finally {
-            try {
-                if (resultSet != null) {
-                    resultSet.close();
-                }
-
-                if (preparedStatement != null) {
-                    preparedStatement.close();
-                }
-                if (connection != null) {
-                    connection.close();
-                }
-
-            } catch (SQLException e) {
-                logger.error(Constants.LOGGER_DB_CLOSE_CONNECTION_ERROR_MSG, e, connection, preparedStatement);
-            }
-        }
-    }
-
-    public void deleteStudent(int studentId) {
         Connection connection = null;
         PreparedStatement preparedStatement = null;
 
@@ -464,4 +512,5 @@ public class DbManager {
             }
         }
     }
+
 }
