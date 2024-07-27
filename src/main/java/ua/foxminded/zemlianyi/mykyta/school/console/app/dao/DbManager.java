@@ -80,43 +80,47 @@ public class DbManager {
                         group.getName(), Constants.GROUP_NAME_REGEX);
                 continue;
             }
+            addNewGroup(group);
+            groupList.set(i, group);
+        }
+    }
 
-            Connection connection = null;
-            PreparedStatement preparedStatement = null;
-            ResultSet resultSet = null;
+    public void addNewGroup(Group group) {
+        Connection connection = null;
+        PreparedStatement preparedStatement = null;
+        ResultSet resultSet = null;
+        try {
+            connection = dataSource.getConnection();
+
+            preparedStatement = connection.prepareStatement(Constants.INSERT_INTO_GROUPS,
+                    Statement.RETURN_GENERATED_KEYS);
+            preparedStatement.setString(1, group.getName());
+            logger.info(Constants.LOGGER_DB_EXECUTION_INFO_MSG, preparedStatement);
+            preparedStatement.executeUpdate();
+            resultSet = preparedStatement.getGeneratedKeys();
+            if (resultSet.next()) {
+                group.setGroupId(resultSet.getInt(1));
+
+                logger.info("group_id: {} for group: {}", group.getGroupId(), group.getName());
+            }
+
+        } catch (SQLException e) {
+            logger.error("there is an error occured - {} ,\n name: {}", e, group.getName());
+        } finally {
             try {
-                connection = dataSource.getConnection();
+                if (resultSet != null) {
+                    resultSet.close();
+                }
 
-                preparedStatement = connection.prepareStatement(Constants.INSERT_INTO_GROUPS,
-                        Statement.RETURN_GENERATED_KEYS);
-                preparedStatement.setString(1, group.getName());
-                logger.info(Constants.LOGGER_DB_EXECUTION_INFO_MSG, preparedStatement);
-                preparedStatement.executeUpdate();
-                resultSet = preparedStatement.getGeneratedKeys();
-                if (resultSet.next()) {
-                    group.setGroupId(resultSet.getInt(1));
-                    groupList.set(i, group);
-                    logger.info("group_id: {} for group: {}", group.getGroupId(), group.getName());
+                if (preparedStatement != null) {
+                    preparedStatement.close();
+                }
+                if (connection != null) {
+                    connection.close();
                 }
 
             } catch (SQLException e) {
-                logger.error("there is an error occured - {} ,\n name: {}", e, group.getName());
-            } finally {
-                try {
-                    if (resultSet != null) {
-                        resultSet.close();
-                    }
-
-                    if (preparedStatement != null) {
-                        preparedStatement.close();
-                    }
-                    if (connection != null) {
-                        connection.close();
-                    }
-
-                } catch (SQLException e) {
-                    logger.error(Constants.LOGGER_DB_CLOSE_CONNECTION_ERROR_MSG, e, connection, preparedStatement);
-                }
+                logger.error(Constants.LOGGER_DB_CLOSE_CONNECTION_ERROR_MSG, e, connection, preparedStatement);
             }
         }
     }
@@ -135,6 +139,7 @@ public class DbManager {
     public void addNewStudent(Student student) {
         if (!student.verify()) {
             logger.warn("Student object is null");
+            return;
         }
 
         Connection connection = null;
