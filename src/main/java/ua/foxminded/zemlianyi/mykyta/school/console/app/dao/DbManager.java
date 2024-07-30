@@ -18,7 +18,7 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Group;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Student;
 
 public class DbManager {
-    DataSource dataSource;
+    private DataSource dataSource;
     private static Logger logger = LogManager.getLogger(DbManager.class.getName());
 
     public DbManager(DataSource dataSource) {
