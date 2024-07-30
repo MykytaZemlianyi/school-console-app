@@ -39,21 +39,6 @@ public class Student {
         return (this.firstName != null && this.lastName != null);
     }
 
-    @Override
-    public boolean equals(Object o) {
-        if (this == o)
-            return true;
-        if (o == null || getClass() != o.getClass())
-            return false;
-        Student student = (Student) o;
-        return Objects.equals(firstName, student.firstName) && Objects.equals(lastName, student.lastName);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(firstName, lastName);
-    }
-
     public List<Integer> getCourseIdList() {
         return courseIdList;
     }
@@ -66,7 +51,7 @@ public class Student {
         this.courseIdList.add(courseId);
     }
 
-    public int getStudentId() {
+    public Integer getStudentId() {
         return studentId;
     }
 
@@ -82,6 +67,21 @@ public class Student {
 
     public void setGroupId(Integer groupId) {
         this.groupId = groupId;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o)
+            return true;
+        if (o == null || getClass() != o.getClass())
+            return false;
+        Student student = (Student) o;
+        return Objects.equals(firstName, student.firstName) && Objects.equals(lastName, student.lastName);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(firstName, lastName);
     }
 
 }

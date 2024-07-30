@@ -48,14 +48,25 @@ public class Constants {
             HAVING
                 COUNT(s.student_id) <= ?;
                         """;
-    public static final String FIND_STUDENTS_IN_GROUP = """
-            Select students.student_id,students.student_first_name, students.student_last_name, groups.group_name, groups.group_id From school_schema.students
-            INNER JOIN school_schema.groups ON students.group_id = groups.group_id
-            WHERE groups.group_name = ?;
-            """;
+    public static final String FIND_STUDENTS_IN_COURSE = """
+            SELECT
+                s.student_id,
+                s.student_first_name,
+                s.student_last_name
+            FROM
+                school_schema.students s
+            INNER JOIN
+                school_schema.student_courses sc ON s.student_id = sc.student_id
+            INNER JOIN
+                school_schema.courses c ON sc.course_id = c.course_id
+            WHERE
+                c.course_name = ?;
+
+                        """;
     public static final int MAX_STUDENTS_IN_GROUP = 30;
     public static final int MAX_COURSES_FOR_STUDENT = 3;
 
     public static final String PIPE = "|";
     public static final String SPACE = " ";
+    public static final String CLEAR_CONSOLE_REGEX = "\033[H\033[2J";
 }

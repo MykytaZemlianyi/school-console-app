@@ -339,7 +339,10 @@ public class DbManager {
 
     }
 
-    public void removeStudentFromCourse(Integer studentId, Integer courseId) {
+    public void removeStudentFromCourse(Student student) {
+        Integer studentId = student.getStudentId();
+        Integer courseId = student.getCourseIdList().get(0);
+
         if (studentId == null) {
             logger.error("studentId s null");
             throw new IllegalArgumentException("studentId is null");
@@ -444,7 +447,7 @@ public class DbManager {
         return groupList;
     }
 
-    public List<Student> findStudentsByGroupName(String groupName) {
+    public List<Student> findStudentsByCourseName(String courseName) {
         List<Student> studentList = new ArrayList<>();
 
         Connection connection = null;
@@ -453,8 +456,8 @@ public class DbManager {
 
         try {
             connection = dataSource.getConnection();
-            preparedStatement = connection.prepareStatement(Constants.FIND_STUDENTS_IN_GROUP);
-            preparedStatement.setString(1, groupName);
+            preparedStatement = connection.prepareStatement(Constants.FIND_STUDENTS_IN_COURSE);
+            preparedStatement.setString(1, courseName);
             resultSet = preparedStatement.executeQuery();
 
             while (resultSet.next()) {
@@ -462,12 +465,12 @@ public class DbManager {
                 student.setStudentId(resultSet.getInt("student_id"));
                 student.setFirstName(resultSet.getString("student_first_name"));
                 student.setLastName(resultSet.getString("student_last_name"));
-                student.setGroupId(resultSet.getInt("group_id"));
+                student.setGroupId(resultSet.getInt("course_id"));
                 studentList.add(student);
             }
 
         } catch (SQLException e) {
-            logger.error("Error when searching for student with group name {} students, {}, {}", groupName, e,
+            logger.error("Error when searching for student with group name {} students, {}, {}", courseName, e,
                     resultSet);
         } finally {
             try {

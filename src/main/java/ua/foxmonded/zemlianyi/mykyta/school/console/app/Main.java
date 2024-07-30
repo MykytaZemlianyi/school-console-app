@@ -16,6 +16,8 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.filecontentbreaker.FileC
 import ua.foxminded.zemlianyi.mykyta.school.console.app.generatedata.DataGeneratorImpl;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.generatedata.DataProviderImpl;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.generatedata.RandomIntSupplier;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.logic.DataPreparator;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.ui.ConsolePrinter;
 
 public class Main {
     public static void main(String[] args) {
@@ -49,28 +51,8 @@ public class Main {
 
         dataProvider.generateAndPushToDB(firstNamesList, lastNamesList, coursesNamesList,
                 Constants.GROUP_LIST_MAX_CAPACITY, Constants.STUDENT_LIST_MAX_CAPACITY);
-
-        List<Group> groupList = dbManager.findGroupsWithStudentCount(24);
-        for (int i = 0; i < groupList.size(); i++) {
-            Group group = groupList.get(i);
-            System.out.println(i + " | " + group.getName() + " | " + group.getStudentCount());
-        }
-
-        List<Student> studentList = dbManager.findStudentsByGroupName(groupList.get(0).getName());
-        for (int i = 0; i < studentList.size(); i++) {
-            Student student = studentList.get(i);
-            System.out.println(i + " | " + student.getFirstName() + " | " + student.getLastName());
-        }
-
-        Student newStudent = new Student();
-
-        newStudent.setFirstName("Mykyta");
-        newStudent.setLastName("Zemlianyi");
-        newStudent.setGroupId(1);
-        newStudent.setCourseIdList(Arrays.asList(2, 4, 6));
-
-        dbManager.addNewStudent(newStudent);
-        dbManager.assignStudentToCourses(newStudent);
-        dbManager.removeStudentFromCourse(201, 4);
+        
+        
+        
     }
 }
