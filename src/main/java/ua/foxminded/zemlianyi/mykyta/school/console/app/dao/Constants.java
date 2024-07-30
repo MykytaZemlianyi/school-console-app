@@ -55,4 +55,7 @@ public class Constants {
             """;
     public static final int MAX_STUDENTS_IN_GROUP = 30;
     public static final int MAX_COURSES_FOR_STUDENT = 3;
+
+    public static final String PIPE = "|";
+    public static final String SPACE = " ";
 }
