@@ -9,13 +9,14 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-
+import static org.mockito.Mockito.*;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import javax.sql.DataSource;
@@ -26,6 +27,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.Constants;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.DbManager;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Course;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Group;
@@ -61,6 +63,7 @@ class DbManagerTest {
 
     @BeforeEach
     public void setUp() {
+        dbManager = new DbManager(mockDataSource);
 
         queryList = new ArrayList<>();
         queryList.add("CREATE SCHEMA IF NOT EXISTS school_schema;");
@@ -100,8 +103,6 @@ class DbManagerTest {
         when(mockDataSource.getConnection()).thenReturn(mockConnection);
         when(mockConnection.createStatement()).thenReturn(mockStatement);
 
-        dbManager = new DbManager(mockDataSource);
-
         dbManager.executeSqlBatchStatements(queryList);
 
         for (String query : queryList) {
@@ -125,7 +126,7 @@ class DbManagerTest {
     @Test
     void executeSqlBatchStatements_shouldLogException_whenIncorrectDataSource() throws SQLException {
         when(mockDataSource.getConnection()).thenThrow(SQLException.class);
-        dbManager = new DbManager(mockDataSource);
+
         dbManager.executeSqlBatchStatements(queryList);
         verify(mockDataSource).getConnection();
 
@@ -137,14 +138,14 @@ class DbManagerTest {
         when(mockConnection.createStatement()).thenReturn(mockStatement);
 
         doThrow(SQLException.class).when(mockStatement).close();
-        dbManager = new DbManager(mockDataSource);
+
         dbManager.executeSqlBatchStatements(queryList);
         verify(mockStatement, times(1)).close();
     }
 
     @Test
     void executeSqlBatchStatements_shouldReturnImmidiately_whenQueryListIsEmpty() throws SQLException {
-        dbManager = new DbManager(mockDataSource);
+
         List<String> emptyQueryList = new ArrayList<>();
         dbManager.executeSqlBatchStatements(emptyQueryList);
 
@@ -163,7 +164,6 @@ class DbManagerTest {
         when(mockPreparedStatement.getGeneratedKeys()).thenReturn(mockResultSet);
         when(mockResultSet.next()).thenReturn(true);
         when(mockResultSet.getInt(1)).thenReturn(1);
-        dbManager = new DbManager(mockDataSource);
 
         dbManager.addNewGroup(mockGroup);
 
@@ -190,7 +190,7 @@ class DbManagerTest {
         when(mockResultSet.getInt(1)).thenReturn(1);
 
         doThrow(SQLException.class).when(mockPreparedStatement).close();
-        dbManager = new DbManager(mockDataSource);
+
         dbManager.addNewGroup(mockGroup);
         verify(mockPreparedStatement, times(1)).close();
     }
@@ -198,7 +198,6 @@ class DbManagerTest {
     @Test
     void addNewGroup_shouldSkipGroup_whenGroupNameIsIncorrect() throws SQLException {
         when(mockGroup.verify()).thenReturn(false);
-        dbManager = new DbManager(mockDataSource);
 
         dbManager.addNewGroup(mockGroup);
 
@@ -209,7 +208,6 @@ class DbManagerTest {
     @Test
     void addNewGroup_shouldSkipGroup_whenGroupObjectNull() throws SQLException {
         mockGroup = null;
-        dbManager = new DbManager(mockDataSource);
 
         dbManager.addNewGroup(mockGroup);
 
@@ -220,7 +218,7 @@ class DbManagerTest {
     void addNewGroup_shouldLogException_whenSQLExceptionThrown() throws SQLException {
         when(mockGroup.verify()).thenReturn(true);
         when(mockDataSource.getConnection()).thenThrow(SQLException.class);
-        dbManager = new DbManager(mockDataSource);
+
         dbManager.addNewGroup(mockGroup);
 
         verify(mockConnection, never()).prepareStatement(anyString());
@@ -236,7 +234,6 @@ class DbManagerTest {
         when(mockPreparedStatement.getGeneratedKeys()).thenReturn(mockResultSet);
         when(mockResultSet.next()).thenReturn(true);
         when(mockResultSet.getInt(1)).thenReturn(1);
-        dbManager = new DbManager(mockDataSource);
 
         dbManager.addNewStudent(mockStudent);
 
@@ -265,7 +262,7 @@ class DbManagerTest {
         when(mockResultSet.getInt(1)).thenReturn(1);
 
         doThrow(SQLException.class).when(mockPreparedStatement).close();
-        dbManager = new DbManager(mockDataSource);
+
         dbManager.addNewStudent(mockStudent);
         verify(mockPreparedStatement, times(1)).close();
     }
@@ -273,7 +270,6 @@ class DbManagerTest {
     @Test
     void addNewStudent_shouldSkipStudent_whenStudentIsInvalid() throws SQLException {
         when(mockStudent.verify()).thenReturn(false);
-        dbManager = new DbManager(mockDataSource);
 
         dbManager.addNewStudent(mockStudent);
 
@@ -284,7 +280,6 @@ class DbManagerTest {
     @Test
     void addNewStudent_shouldSkipStudent_whenStudentObjectNull() throws SQLException {
         mockStudent = null;
-        dbManager = new DbManager(mockDataSource);
 
         dbManager.addNewStudent(mockStudent);
 
@@ -295,7 +290,7 @@ class DbManagerTest {
     void addNewStudent_shouldLogException_whenSQLExceptionThrown() throws SQLException {
         when(mockStudent.verify()).thenReturn(true);
         when(mockDataSource.getConnection()).thenThrow(SQLException.class);
-        dbManager = new DbManager(mockDataSource);
+
         dbManager.addNewStudent(mockStudent);
 
         verify(mockConnection, never()).prepareStatement(anyString());
@@ -310,7 +305,6 @@ class DbManagerTest {
         when(mockPreparedStatement.getGeneratedKeys()).thenReturn(mockResultSet);
         when(mockResultSet.next()).thenReturn(true);
         when(mockResultSet.getInt(1)).thenReturn(1);
-        dbManager = new DbManager(mockDataSource);
 
         dbManager.addNewCourse(mockCourse);
 
@@ -337,14 +331,13 @@ class DbManagerTest {
         when(mockResultSet.getInt(1)).thenReturn(1);
 
         doThrow(SQLException.class).when(mockPreparedStatement).close();
-        dbManager = new DbManager(mockDataSource);
+
         dbManager.addNewCourse(mockCourse);
         verify(mockPreparedStatement, times(1)).close();
     }
 
     @Test
     void addNewCourse_shouldSkipCourse_whenCourseIsInvalid() throws SQLException {
-        dbManager = new DbManager(mockDataSource);
 
         dbManager.addNewCourse(mockCourse);
 
@@ -355,7 +348,6 @@ class DbManagerTest {
     @Test
     void addNewCourse_shouldSkipCourse_whenCourseObjectNull() throws SQLException {
         mockCourse = null;
-        dbManager = new DbManager(mockDataSource);
 
         dbManager.addNewCourse(mockCourse);
 
@@ -366,10 +358,25 @@ class DbManagerTest {
     void addNewCourse_shouldLogException_whenSQLExceptionThrown() throws SQLException {
         when(mockCourse.verify()).thenReturn(true);
         when(mockDataSource.getConnection()).thenThrow(SQLException.class);
-        dbManager = new DbManager(mockDataSource);
+
         dbManager.addNewCourse(mockCourse);
 
         verify(mockConnection, never()).prepareStatement(anyString());
     }
 
+    @Test
+    void testUpdateStudentGroupRelationsInDB_withValidStudents() throws SQLException {
+        Student student1 = mock(Student.class);
+        Student student2 = mock(Student.class);
+
+        List<Student> studentList = Arrays.asList(student1, student2);
+
+        DbManager dbManagerSpy = spy(dbManager);
+        doNothing().when(dbManagerSpy).assignStudentToGroup(any(Student.class));
+
+        dbManagerSpy.updateStudentGroupRelationsInDB(studentList);
+
+        verify(dbManagerSpy, times(1)).assignStudentToGroup(student1);
+        verify(dbManagerSpy, times(1)).assignStudentToGroup(student2);
+    }
 }
