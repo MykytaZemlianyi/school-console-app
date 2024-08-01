@@ -69,4 +69,7 @@ public class Constants {
     public static final String PIPE = "|";
     public static final String SPACE = " ";
     public static final String CLEAR_CONSOLE_REGEX = "\033[H\033[2J";
+    public static final String STUDENT_LIST_NAME = "Student list";
+    public static final String GROUP_LIST_NAME = "Group list";
+    public static final String COURSE_LIST_NAME = "Course list";
 }

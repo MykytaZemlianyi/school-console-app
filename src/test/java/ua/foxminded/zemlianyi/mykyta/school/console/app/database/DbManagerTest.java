@@ -156,6 +156,38 @@ class DbManagerTest {
     }
 
     @Test
+    void fillGroupTableWithGeneratedData_shouldUpdadeGroupTable_whenGroupListValid() {
+        Group group1 = mock(Group.class);
+        Group group2 = mock(Group.class);
+
+        List<Group> groupList = Arrays.asList(group1, group2);
+
+        DbManager dbManagerSpy = spy(dbManager);
+        doNothing().when(dbManagerSpy).addNewGroup(any(Group.class));
+
+        dbManagerSpy.fillGroupTableWithGeneratedData(groupList);
+
+        verify(dbManagerSpy, times(1)).addNewGroup(group1);
+        verify(dbManagerSpy, times(1)).addNewGroup(group2);
+        verify(dbManagerSpy, times(2)).addNewGroup(any(Group.class));
+    }
+
+    @Test
+    void fillGroupTableWithGeneratedData_shouldThrowIllegalArgumentException_whenGroupListIsEmpty() {
+        List<Group> EmptyGroupList = new ArrayList<>();
+        assertThrows(IllegalArgumentException.class, () -> {
+            dbManager.fillGroupTableWithGeneratedData(EmptyGroupList);
+        });
+    }
+
+    @Test
+    void fillGroupTableWithGeneratedData_shouldThrowIllegalArgumentException_whenGroupListIsNull() {
+        assertThrows(IllegalArgumentException.class, () -> {
+            dbManager.fillGroupTableWithGeneratedData(null);
+        });
+    }
+
+    @Test
     void addNewGroup_shouldUpdateGroup_whenGroupNameIsCorrect() throws SQLException {
         when(mockGroup.verify()).thenReturn(true);
         when(mockDataSource.getConnection()).thenReturn(mockConnection);
@@ -225,6 +257,38 @@ class DbManagerTest {
     }
 
     @Test
+    void fillStudentTableWithGeneratedData_shouldUpdadeStudentTable_whenStudentListValid() {
+        Student student1 = mock(Student.class);
+        Student student2 = mock(Student.class);
+
+        List<Student> groupList = Arrays.asList(student1, student2);
+
+        DbManager dbManagerSpy = spy(dbManager);
+        doNothing().when(dbManagerSpy).addNewStudent(any(Student.class));
+
+        dbManagerSpy.fillStudentTableWithGeneratedData(groupList);
+
+        verify(dbManagerSpy, times(1)).addNewStudent(student1);
+        verify(dbManagerSpy, times(1)).addNewStudent(student2);
+        verify(dbManagerSpy, times(2)).addNewStudent(any(Student.class));
+    }
+
+    @Test
+    void fillStudentTableWithGeneratedData_shouldThrowIllegalArgumentException_whenGroupListIsEmpty() {
+        List<Student> emptyStudentList = new ArrayList<>();
+        assertThrows(IllegalArgumentException.class, () -> {
+            dbManager.fillStudentTableWithGeneratedData(emptyStudentList);
+        });
+    }
+
+    @Test
+    void fillStudentTableWithGeneratedData_shouldThrowIllegalArgumentException_whenGroupListIsNull() {
+        assertThrows(IllegalArgumentException.class, () -> {
+            dbManager.fillStudentTableWithGeneratedData(null);
+        });
+    }
+
+    @Test
     void addNewStudent_shouldUpdateStudent_whenStudentIsValid() throws SQLException {
         when(mockStudent.verify()).thenReturn(true);
         when(mockDataSource.getConnection()).thenReturn(mockConnection);
@@ -248,6 +312,25 @@ class DbManagerTest {
         verify(mockResultSet, times(1)).close();
         verify(mockPreparedStatement, times(1)).close();
         verify(mockConnection, times(1)).close();
+    }
+
+    @Test
+    void addNewStudent_shouldSetNull_whenGroupIdIsNull() throws SQLException {
+        when(mockStudent.verify()).thenReturn(true);
+        when(mockDataSource.getConnection()).thenReturn(mockConnection);
+        doReturn(mockPreparedStatement).when(mockConnection).prepareStatement(eq(
+                "INSERT INTO school_schema.students (student_first_name, student_last_name, group_id) VALUES (?,?,?)"),
+                eq(1));
+        when(mockPreparedStatement.getGeneratedKeys()).thenReturn(mockResultSet);
+        when(mockResultSet.next()).thenReturn(true);
+        when(mockResultSet.getInt(1)).thenReturn(1);
+
+        when(mockStudent.getGroupId()).thenReturn(null);
+
+        dbManager.addNewStudent(mockStudent);
+
+        verify(mockStudent, times(1)).getGroupId();
+        verify(mockPreparedStatement, times(1)).setNull(3, java.sql.Types.INTEGER);
     }
 
     @Test
@@ -294,6 +377,38 @@ class DbManagerTest {
         dbManager.addNewStudent(mockStudent);
 
         verify(mockConnection, never()).prepareStatement(anyString());
+    }
+
+    @Test
+    void fillCourseTableWithGeneratedData_shouldUpdadeStudentTable_whenStudentListValid() {
+        Course course1 = mock(Course.class);
+        Course course2 = mock(Course.class);
+
+        List<Course> groupList = Arrays.asList(course1, course2);
+
+        DbManager dbManagerSpy = spy(dbManager);
+        doNothing().when(dbManagerSpy).addNewCourse(any(Course.class));
+
+        dbManagerSpy.fillCourseTableWithGeneratedData(groupList);
+
+        verify(dbManagerSpy, times(1)).addNewCourse(course1);
+        verify(dbManagerSpy, times(1)).addNewCourse(course2);
+        verify(dbManagerSpy, times(2)).addNewCourse(any(Course.class));
+    }
+
+    @Test
+    void fillCourseTableWithGeneratedData_shouldThrowIllegalArgumentException_whenGroupListIsEmpty() {
+        List<Course> emptyStudentList = new ArrayList<>();
+        assertThrows(IllegalArgumentException.class, () -> {
+            dbManager.fillCourseTableWithGeneratedData(emptyStudentList);
+        });
+    }
+
+    @Test
+    void fillCourseTableWithGeneratedData_shouldThrowIllegalArgumentException_whenGroupListIsNull() {
+        assertThrows(IllegalArgumentException.class, () -> {
+            dbManager.fillCourseTableWithGeneratedData(null);
+        });
     }
 
     @Test
@@ -365,10 +480,12 @@ class DbManagerTest {
     }
 
     @Test
-    void testUpdateStudentGroupRelationsInDB_withValidStudents() throws SQLException {
+    void UpdateStudentGroupRelationsInDB_shouldAssingStudents_whenStudentValid() {
         Student student1 = mock(Student.class);
         Student student2 = mock(Student.class);
 
+        when(student1.verify()).thenReturn(true);
+        when(student2.verify()).thenReturn(true);
         List<Student> studentList = Arrays.asList(student1, student2);
 
         DbManager dbManagerSpy = spy(dbManager);
@@ -378,5 +495,22 @@ class DbManagerTest {
 
         verify(dbManagerSpy, times(1)).assignStudentToGroup(student1);
         verify(dbManagerSpy, times(1)).assignStudentToGroup(student2);
+    }
+
+    @Test
+    void UpdateStudentGroupRelationsInDB_shouldNotAssingStudents_whenStudentInvalid() {
+        Student student1 = mock(Student.class);
+        Student student2 = mock(Student.class);
+
+        when(student1.verify()).thenReturn(false);
+        when(student2.verify()).thenReturn(false);
+        List<Student> studentList = Arrays.asList(student1, student2);
+
+        DbManager dbManagerSpy = spy(dbManager);
+
+        dbManagerSpy.updateStudentGroupRelationsInDB(studentList);
+
+        verify(dbManagerSpy, never()).assignStudentToGroup(student1);
+        verify(dbManagerSpy, never()).assignStudentToGroup(student2);
     }
 }

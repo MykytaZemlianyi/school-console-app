@@ -71,7 +71,7 @@ public class DbManager {
     }
 
     public void fillGroupTableWithGeneratedData(List<Group> groupList) {
-        verifyGroupList(groupList);
+        verifyList(groupList, "Group list");
 
         for (int i = 0; i < groupList.size(); i++) {
             Group group = groupList.get(i);
@@ -127,7 +127,7 @@ public class DbManager {
 
     public void fillStudentTableWithGeneratedData(List<Student> studentList) {
 
-        verifyStudentList(studentList);
+        verifyList(studentList, Constants.STUDENT_LIST_NAME);
 
         for (int i = 0; i < studentList.size(); i++) {
             Student student = studentList.get(i);
@@ -192,7 +192,7 @@ public class DbManager {
 
     public void fillCourseTableWithGeneratedData(List<Course> courseList) {
 
-        verifyCourseList(courseList);
+        verifyList(courseList, Constants.COURSE_LIST_NAME);
 
         for (int i = 0; i < courseList.size(); i++) {
             Course course = courseList.get(i);
@@ -250,7 +250,7 @@ public class DbManager {
     }
 
     public void updateStudentGroupRelationsInDB(List<Student> studentList) {
-        verifyStudentList(studentList);
+        verifyList(studentList, Constants.COURSE_LIST_NAME);
 
         for (int i = 0; i < studentList.size(); i++) {
             Student student = studentList.get(i);
@@ -295,7 +295,7 @@ public class DbManager {
     }
 
     public void updateStudentCourseRelationsInDB(List<Student> studentList) {
-        verifyStudentList(studentList);
+        verifyList(studentList, Constants.COURSE_LIST_NAME);
 
         for (int i = 0; i < studentList.size(); i++) {
             Student student = studentList.get(i);
@@ -382,26 +382,11 @@ public class DbManager {
 
     }
 
-    private void verifyStudentList(List<Student> studentList) {
-        if (studentList == null || studentList.isEmpty()) {
-            logger.error("Student list is null or empty");
-            throw new IllegalArgumentException("Student list is null or empty");
+    private void verifyList(List<?> list, String listName) {
+        if (list == null || list.isEmpty()) {
+            logger.error("{} is null or empty", listName);
+            throw new IllegalArgumentException(listName + "list is null or empty");
         }
-    }
-
-    private void verifyGroupList(List<Group> groupList) {
-        if (groupList == null || groupList.isEmpty()) {
-            logger.error("Group list is null - {}", groupList);
-            throw new IllegalArgumentException("group list is null");
-        }
-    }
-
-    private void verifyCourseList(List<Course> courseList) {
-        if (courseList == null || courseList.isEmpty()) {
-            logger.error("Course list is null or empty");
-            throw new IllegalArgumentException("Course list is null or empty");
-        }
-
     }
 
     public List<Group> findGroupsWithStudentCount(int studentCount) {
