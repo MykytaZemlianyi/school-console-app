@@ -1,0 +1,26 @@
+package ua.foxminded.zemlianyi.mykyta.school.console.app.logic;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class MenuOptionCreator {
+    ResponseService responseService;
+
+    public MenuOptionCreator(ResponseService responseService) {
+        this.responseService = responseService;
+    }
+
+    public List<MenuOption> createStartMenu() {
+        List<MenuOption> optionList = new ArrayList<>();
+
+        MenuOption option1 = new MenuOption("Find all groups with less or equal students’ number",
+                responseService::findGroupWithLessOrEqualStudent);
+        optionList.add(option1);
+
+        MenuOption option2 = new MenuOption("Find all students related to the course with the given name",
+                responseService::findAllStudentsInCourse);
+        optionList.add(option2);
+
+        return optionList;
+    }
+}

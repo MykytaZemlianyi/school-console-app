@@ -1,26 +1,21 @@
 package ua.foxmonded.zemlianyi.mykyta.school.console.app;
 
 import java.io.File;
-import java.util.Arrays;
 import java.util.List;
 
 import org.postgresql.ds.PGSimpleDataSource;
 
 import ua.foxminded.zemlianyi.mykyta.formula1reports.filereader.FileReaderServiceImpl;
-import ua.foxminded.zemlianyi.mykyta.school.console.app.choices.ChoiceListCreator;
-import ua.foxminded.zemlianyi.mykyta.school.console.app.choices.ChoiceOptionBase;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.Constants;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.DbManager;
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Group;
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Student;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.filecontentbreaker.FileContentBreaker;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.filecontentbreaker.FileContentBreakerImpl;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.generatedata.DataGeneratorImpl;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.generatedata.DataProviderImpl;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.generatedata.RandomIntSupplier;
-import ua.foxminded.zemlianyi.mykyta.school.console.app.logic.DataPreparator;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.logic.ResponseService;
-import ua.foxminded.zemlianyi.mykyta.school.console.app.ui.ConsolePrinter;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.logic.MenuOption;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.logic.MenuOptionCreator;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.ui.InputReader;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.ui.Screen;
 
@@ -40,7 +35,7 @@ public class Main {
         FileContentBreaker fileContentBreakerImpl = new FileContentBreakerImpl();
         List<String> sqlFileContent = fileContentBreakerImpl.breakQueryFile(fileReaderService.getFileContent(sqlFile));
 
-        dbManager.executeSqlBatchStatements(sqlFileContent);
+//        dbManager.executeSqlBatchStatements(sqlFileContent);
 
         RandomIntSupplier random = new RandomIntSupplier();
         DataGeneratorImpl dataGenerator = new DataGeneratorImpl(random);
@@ -54,24 +49,33 @@ public class Main {
 
         DataProviderImpl dataProvider = new DataProviderImpl(dataGenerator, dbManager);
 
-        dataProvider.generateAndPushToDB(firstNamesList, lastNamesList, coursesNamesList,
-                Constants.GROUP_LIST_MAX_CAPACITY, Constants.STUDENT_LIST_MAX_CAPACITY);
+//        dataProvider.generateAndPushToDB(firstNamesList, lastNamesList, coursesNamesList,
+//                Constants.GROUP_LIST_MAX_CAPACITY, Constants.STUDENT_LIST_MAX_CAPACITY);
 
         InputReader inputReader = new InputReader();
-        ConsolePrinter printer = new ConsolePrinter();
         ResponseService responseService = new ResponseService(inputReader, dbManager);
-        ChoiceListCreator choiceListCreator = new ChoiceListCreator();
-        List<ChoiceOptionBase<?>> choiceList = choiceListCreator.createChoiceList(responseService);
+        MenuOptionCreator menuOptionCreator = new MenuOptionCreator(responseService);
 
-        Screen screen = new Screen(choiceList);
+        Screen screen = new Screen(menuOptionCreator.createStartMenu());
 
-        printer.printToConsole(screen.getStartScreen());
+        screen.printStartScreen();
 
-        Integer userResponse = inputReader.readUserInteger();
-        ChoiceOptionBase<?> choiceOption = screen.getChoiceList().get(userResponse);
-        List<?> output = (List<?>) choiceOption.getResponse();
+        String menuNavigation = Constants.EMPTY_STRING;
+        while (!menuNavigation.equals("q")) {
 
-        DataPreparator dataPreparator = new DataPreparator();
-        printer.printToConsole(dataPreparator.prepareGroupList((List<Group>) output));
+            if (menuNavigation.equals("b")) {
+                screen.printStartScreen();
+                menuNavigation = null;
+            }
+
+            MenuOption menuOption = null;
+            while (menuOption == null) {
+                menuOption = screen.getChoiceFromList(inputReader.readUserInteger());
+            }
+            screen.setResultScreen(menuOption.execute());
+            screen.printResultScreen();
+
+            menuNavigation = inputReader.readUserInput();
+        }
     }
 }

@@ -52,7 +52,8 @@ public class Constants {
             SELECT
                 s.student_id,
                 s.student_first_name,
-                s.student_last_name
+                s.student_last_name,
+                sc.course_id
             FROM
                 school_schema.students s
             INNER JOIN
@@ -61,7 +62,6 @@ public class Constants {
                 school_schema.courses c ON sc.course_id = c.course_id
             WHERE
                 c.course_name = ?;
-
                         """;
     public static final int MAX_STUDENTS_IN_GROUP = 30;
     public static final int MAX_COURSES_FOR_STUDENT = 3;
@@ -72,4 +72,6 @@ public class Constants {
     public static final String STUDENT_LIST_NAME = "Student list";
     public static final String GROUP_LIST_NAME = "Group list";
     public static final String COURSE_LIST_NAME = "Course list";
+
+    public static final int INDEX_COLUMN_WIDTH = 3;
 }
