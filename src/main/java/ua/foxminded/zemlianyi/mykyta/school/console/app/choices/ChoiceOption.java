@@ -1,10 +1,10 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.choices;
 
-class ChoiceOption<I, O> {
+class ChoiceOption<O> {
     private String name;
-    private ChoiceFunction<I, O> function;
+    private ChoiceFunction<O> function;
 
-    public ChoiceOption(String name, ChoiceFunction<I, O> function) {
+    public ChoiceOption(String name, ChoiceFunction<O> function) {
         this.name = name;
         this.function = function;
     }
@@ -13,7 +13,11 @@ class ChoiceOption<I, O> {
         return name;
     }
 
-    public O getResponse(I input) {
-        return function.execute(input);
+    public O getResponse() {
+        return function.execute();
+    }
+
+    public ChoiceFunction<O> getFunction() {
+        return function;
     }
 }

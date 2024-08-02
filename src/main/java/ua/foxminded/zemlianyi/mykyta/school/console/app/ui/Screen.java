@@ -7,10 +7,10 @@ import ua.foxminded.zemlianyi.mykyta.formula1reports.main.Constants;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.choices.ChoiceOptionBase;
 
 public class Screen {
-    List<ChoiceOptionBase<?, ?>> choiceList;
+    List<ChoiceOptionBase<?>> choiceList;
     List<String> startScreen;
 
-    public Screen(List<ChoiceOptionBase<?, ?>> choiceList) {
+    public Screen(List<ChoiceOptionBase<?>> choiceList) {
         this.choiceList = choiceList;
 
         this.startScreen = createStartScreen();
@@ -20,11 +20,15 @@ public class Screen {
         return startScreen;
     }
 
+    public List<ChoiceOptionBase<?>> getChoiceList() {
+        return choiceList;
+    }
+
     private List<String> createStartScreen() {
         List<String> lines = new ArrayList<>();
 
         for (int i = 0; i < choiceList.size(); i++) {
-            ChoiceOptionBase<?, ?> choice = choiceList.get(i);
+            ChoiceOptionBase<?> choice = choiceList.get(i);
             StringBuilder builder = new StringBuilder();
             builder.append(i);
             builder.append(calculateSpacesForIndexColumn(i));

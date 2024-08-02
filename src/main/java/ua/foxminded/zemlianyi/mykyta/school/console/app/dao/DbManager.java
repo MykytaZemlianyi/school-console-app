@@ -139,7 +139,7 @@ public class DbManager {
     public void addNewStudent(Student student) {
 
         if (student == null || !student.verify()) {
-            logger.warn("Student object is null");
+            logger.warn("Student object is invalid");
             return;
         }
 

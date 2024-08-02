@@ -19,7 +19,9 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.generatedata.DataGenerat
 import ua.foxminded.zemlianyi.mykyta.school.console.app.generatedata.DataProviderImpl;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.generatedata.RandomIntSupplier;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.logic.DataPreparator;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.logic.ResponseService;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.ui.ConsolePrinter;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.ui.InputReader;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.ui.Screen;
 
 public class Main {
@@ -36,32 +38,40 @@ public class Main {
         File sqlFile = new File(Constants.TABLE_CREATION_SQL_FILE_PATH);
 
         FileContentBreaker fileContentBreakerImpl = new FileContentBreakerImpl();
-//        List<String> sqlFileContent = fileContentBreakerImpl.breakQueryFile(fileReaderService.getFileContent(sqlFile));
+        List<String> sqlFileContent = fileContentBreakerImpl.breakQueryFile(fileReaderService.getFileContent(sqlFile));
 
-//        dbManager.executeSqlBatchStatements(sqlFileContent);
+        dbManager.executeSqlBatchStatements(sqlFileContent);
 
         RandomIntSupplier random = new RandomIntSupplier();
         DataGeneratorImpl dataGenerator = new DataGeneratorImpl(random);
 
-//        File firstNamesFile = new File(Constants.FIRST_NAME_FILE_PATH);
-//        List<String> firstNamesList = fileReaderService.getFileContent(firstNamesFile);
-//        File lastNamesFile = new File(Constants.LAST_NAME_FILE_PATH);
-//        List<String> lastNamesList = fileReaderService.getFileContent(lastNamesFile);
-//        File coursesNamesFile = new File(Constants.COURSES_NAME_FILE_PATH);
-//        List<String> coursesNamesList = fileReaderService.getFileContent(coursesNamesFile);
+        File firstNamesFile = new File(Constants.FIRST_NAME_FILE_PATH);
+        List<String> firstNamesList = fileReaderService.getFileContent(firstNamesFile);
+        File lastNamesFile = new File(Constants.LAST_NAME_FILE_PATH);
+        List<String> lastNamesList = fileReaderService.getFileContent(lastNamesFile);
+        File coursesNamesFile = new File(Constants.COURSES_NAME_FILE_PATH);
+        List<String> coursesNamesList = fileReaderService.getFileContent(coursesNamesFile);
 
         DataProviderImpl dataProvider = new DataProviderImpl(dataGenerator, dbManager);
 
-//        dataProvider.generateAndPushToDB(firstNamesList, lastNamesList, coursesNamesList,
-//                Constants.GROUP_LIST_MAX_CAPACITY, Constants.STUDENT_LIST_MAX_CAPACITY);
+        dataProvider.generateAndPushToDB(firstNamesList, lastNamesList, coursesNamesList,
+                Constants.GROUP_LIST_MAX_CAPACITY, Constants.STUDENT_LIST_MAX_CAPACITY);
 
+        InputReader inputReader = new InputReader();
+        ConsolePrinter printer = new ConsolePrinter();
+        ResponseService responseService = new ResponseService(inputReader, dbManager);
         ChoiceListCreator choiceListCreator = new ChoiceListCreator();
-        List<ChoiceOptionBase<?, ?>> choiceList = choiceListCreator.createChoiceList(dbManager);
+        List<ChoiceOptionBase<?>> choiceList = choiceListCreator.createChoiceList(responseService);
 
         Screen screen = new Screen(choiceList);
 
-        ConsolePrinter printer = new ConsolePrinter();
         printer.printToConsole(screen.getStartScreen());
 
+        Integer userResponse = inputReader.readUserInteger();
+        ChoiceOptionBase<?> choiceOption = screen.getChoiceList().get(userResponse);
+        List<?> output = (List<?>) choiceOption.getResponse();
+
+        DataPreparator dataPreparator = new DataPreparator();
+        printer.printToConsole(dataPreparator.prepareGroupList((List<Group>) output));
     }
 }

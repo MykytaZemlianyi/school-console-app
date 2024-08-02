@@ -19,7 +19,13 @@ public class InputReader {
 
     public Integer readUserInteger() {
         String userInput = readUserInput();
-        return convertInputStringToInt(userInput);
+        Integer convertedInput = convertInputStringToInt(userInput);
+
+        if (convertedInput == null) {
+            convertedInput = readUserInteger();
+        }
+
+        return convertedInput;
     }
 
     private Integer convertInputStringToInt(String userInput) {
