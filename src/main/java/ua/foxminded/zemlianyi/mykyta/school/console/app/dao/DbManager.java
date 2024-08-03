@@ -455,7 +455,7 @@ public class DbManager {
             }
 
         } catch (SQLException e) {
-            logger.error("Error when searching for student with group name {} students, {}, {}", courseName, e,
+            logger.error("Error when searching for student with course name {} students, {}, {}", courseName, e,
                     resultSet);
         } finally {
             try {
@@ -495,7 +495,7 @@ public class DbManager {
             preparedStatement.executeUpdate();
 
         } catch (SQLException e) {
-            logger.error("there is an error occured - {} ,\n student ID : {}", e, studentId);
+            logger.error("there is an error occured when deleting student - {} ,\n student ID : {}", e, studentId);
         } finally {
             try {
                 if (preparedStatement != null) {
@@ -511,4 +511,89 @@ public class DbManager {
         }
     }
 
+    public List<Student> findStudentsThatAreNotOnCourse(Integer courseId) {
+        List<Student> studentList = new ArrayList<>();
+
+        Connection connection = null;
+        PreparedStatement preparedStatement = null;
+        ResultSet resultSet = null;
+
+        try {
+            connection = dataSource.getConnection();
+            preparedStatement = connection.prepareStatement(Constants.FIND_STUDENTS_THAT_ARE_NOT_ON_COURSE);
+            preparedStatement.setInt(1, courseId);
+            resultSet = preparedStatement.executeQuery();
+
+            while (resultSet.next()) {
+                Student student = new Student();
+                student.setStudentId(resultSet.getInt("student_id"));
+                student.setFirstName(resultSet.getString("student_first_name"));
+                student.setLastName(resultSet.getString("student_last_name"));
+                studentList.add(student);
+            }
+
+        } catch (SQLException e) {
+            logger.error("Error when searching for student with group name {} students, {}, {}", courseId, e,
+                    resultSet);
+        } finally {
+            try {
+                if (resultSet != null) {
+                    resultSet.close();
+                }
+
+                if (preparedStatement != null) {
+                    preparedStatement.close();
+                }
+                if (connection != null) {
+                    connection.close();
+                }
+
+            } catch (SQLException e) {
+                logger.error(Constants.LOGGER_DB_CLOSE_CONNECTION_ERROR_MSG, e, connection, preparedStatement);
+            }
+        }
+        return studentList;
+    }
+
+    public List<Course> getCourses() {
+        List<Course> courseList = new ArrayList<>();
+
+        Connection connection = null;
+        PreparedStatement preparedStatement = null;
+        ResultSet resultSet = null;
+
+        try {
+            connection = dataSource.getConnection();
+            preparedStatement = connection.prepareStatement(Constants.GET_COURSE_TABLE);
+            resultSet = preparedStatement.executeQuery();
+
+            while (resultSet.next()) {
+                Course course = new Course();
+                course.setCourseId(resultSet.getInt("course_id"));
+                course.setName(resultSet.getString("course_name"));
+
+                courseList.add(course);
+            }
+
+        } catch (SQLException e) {
+            logger.error("Error when getting course list -{}, {}", e, resultSet);
+        } finally {
+            try {
+                if (resultSet != null) {
+                    resultSet.close();
+                }
+
+                if (preparedStatement != null) {
+                    preparedStatement.close();
+                }
+                if (connection != null) {
+                    connection.close();
+                }
+
+            } catch (SQLException e) {
+                logger.error(Constants.LOGGER_DB_CLOSE_CONNECTION_ERROR_MSG, e, connection, preparedStatement);
+            }
+        }
+        return courseList;
+    }
 }

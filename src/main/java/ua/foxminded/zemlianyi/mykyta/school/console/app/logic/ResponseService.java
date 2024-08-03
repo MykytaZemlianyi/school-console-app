@@ -3,13 +3,19 @@ package ua.foxminded.zemlianyi.mykyta.school.console.app.logic;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.Constants;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.DbManager;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Course;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Group;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Student;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.ui.InputReader;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.ui.Screen;
 
 public class ResponseService {
+    private static Logger logger = LogManager.getLogger(ResponseService.class.getName());
     InputReader inputReader;
     DbManager dbManager;
 
@@ -26,7 +32,7 @@ public class ResponseService {
 
     private List<String> prepareGroupList(List<Group> groupList) {
         List<String> lines = new ArrayList<>();
-        lines.add("Group | students");
+        lines.add("Group | Students");
         for (Group group : groupList) {
             StringBuilder builder = new StringBuilder();
             builder.append(group.getName());
@@ -51,8 +57,8 @@ public class ResponseService {
         for (int i = 0; i < studentList.size(); i++) {
             Student currentStudent = studentList.get(i);
             StringBuilder builder = new StringBuilder();
-            builder.append(i);
-            builder.append(calculateSpacesForIndexColumn(i));
+            builder.append(currentStudent.getStudentId());
+            builder.append(calculateSpacesForIndexColumn(currentStudent.getStudentId()));
             builder.append(Constants.PIPE);
             builder.append(Constants.SPACE);
             builder.append(currentStudent.getFirstName());
@@ -76,7 +82,7 @@ public class ResponseService {
 
         dbManager.addNewStudent(prepareStudentObject(firstName, lastName, groupId));
 
-        lines.add("Student added succesfully");
+        lines.add("Student added successfully");
         return lines;
     }
 
@@ -86,6 +92,71 @@ public class ResponseService {
         student.setLastName(lastName);
         student.setGroupId(groupId);
         return student;
+    }
+
+    public List<String> deleteStudent() {
+        List<String> lines = new ArrayList<>();
+        System.out.println("Please enter student Id you want to delete: ");
+
+        int studentId = inputReader.readUserInteger();
+
+        dbManager.deleteStudent(studentId);
+        lines.add("Student deleted successfully");
+        return lines;
+    }
+
+    public List<String> addStudentToCourse() {
+        List<String> lines = new ArrayList<>();
+        List<Course> courseList = dbManager.getCourses();
+
+        printToConsole(prepareCourseListToPrint(courseList));
+
+        System.out.print("Select course: ");
+        int courseId = inputReader.readUserInteger();
+
+        List<Student> studentList = dbManager.findStudentsThatAreNotOnCourse(courseId);
+        printToConsole(prepareStudentListForStudentInCourse(studentList));
+        System.out.print("Select student: ");
+        int studentId = inputReader.readUserInteger();
+
+        dbManager.assignStudentToCourses(prepareStudent(studentId, courseId));
+        lines.add("Student added to the course successfully");
+        return lines;
+    }
+
+    private Student prepareStudent(int studentId, int courseId) {
+        Student student = new Student();
+        student.addCourseId(courseId);
+        student.setStudentId(studentId);
+        return student;
+    }
+
+    private List<String> prepareCourseListToPrint(List<Course> courseList) {
+        List<String> lines = new ArrayList<>();
+        lines.add("Id | Course name");
+
+        for (int i = 0; i < courseList.size(); i++) {
+            Course course = courseList.get(i);
+            StringBuilder builder = new StringBuilder();
+
+            builder.append(course.getCourseId());
+            builder.append(calculateSpacesForIndexColumn(course.getCourseId()));
+            builder.append(Constants.PIPE);
+            builder.append(course.getName());
+            lines.add(builder.toString());
+        }
+
+        return lines;
+    }
+
+    private void printToConsole(List<String> lines) {
+        if (lines == null || lines.isEmpty()) {
+            logger.error("InputList is null or empty");
+            return;
+        }
+        for (String string : lines) {
+            System.out.println(string);
+        }
     }
 
     public String calculateSpacesForIndexColumn(int i) {

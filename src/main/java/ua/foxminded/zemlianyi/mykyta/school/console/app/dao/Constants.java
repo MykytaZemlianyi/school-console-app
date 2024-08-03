@@ -63,6 +63,14 @@ public class Constants {
             WHERE
                 c.course_name = ?;
                         """;
+    public static final String FIND_STUDENTS_THAT_ARE_NOT_ON_COURSE = """
+            SELECT s.student_id, s.student_first_name, s.student_last_name
+            FROM school_schema.students s
+            LEFT JOIN school_schema.student_courses sc
+            ON s.student_id = sc.student_id AND sc.course_id = ?
+            WHERE sc.course_id IS NULL;
+            """;
+    public static final String GET_COURSE_TABLE = "SELECT * FROM school_schema.courses";
     public static final int MAX_STUDENTS_IN_GROUP = 30;
     public static final int MAX_COURSES_FOR_STUDENT = 3;
 
