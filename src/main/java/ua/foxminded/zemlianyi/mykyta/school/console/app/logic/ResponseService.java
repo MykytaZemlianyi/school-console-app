@@ -12,7 +12,6 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Course;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Group;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Student;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.ui.InputReader;
-import ua.foxminded.zemlianyi.mykyta.school.console.app.ui.Screen;
 
 public class ResponseService {
     private static Logger logger = LogManager.getLogger(ResponseService.class.getName());
@@ -149,14 +148,20 @@ public class ResponseService {
         return lines;
     }
 
-    private void printToConsole(List<String> lines) {
-        if (lines == null || lines.isEmpty()) {
-            logger.error("InputList is null or empty");
-            return;
-        }
-        for (String string : lines) {
-            System.out.println(string);
-        }
+    public List<String> deleteStudentFromCourse() {
+        List<String> lines = new ArrayList<>();
+
+        System.out.println("Select student: ");
+        int studentId = inputReader.readUserInteger();
+        List<Course> courseList = dbManager.getCoursesForStudent(studentId);
+        printToConsole(prepareCourseListToPrint(courseList));
+        System.out.println("Select course you want to remove: ");
+        int courseId = inputReader.readUserInteger();
+
+        dbManager.removeStudentFromCourse(studentId, courseId);
+
+        lines.add("student removed from course successfully");
+        return lines;
     }
 
     public String calculateSpacesForIndexColumn(int i) {
@@ -166,5 +171,15 @@ public class ResponseService {
             builder.append(Constants.SPACE);
         }
         return builder.toString();
+    }
+
+    private void printToConsole(List<String> lines) {
+        if (lines == null || lines.isEmpty()) {
+            logger.error("InputList is null or empty");
+            return;
+        }
+        for (String string : lines) {
+            System.out.println(string);
+        }
     }
 }

@@ -70,6 +70,13 @@ public class Constants {
             ON s.student_id = sc.student_id AND sc.course_id = ?
             WHERE sc.course_id IS NULL;
             """;
+    public static final String FIND_COURSES_FOR_STUDENT = """
+            SELECT c.course_id, c.course_name
+            FROM school_schema.courses c
+            JOIN school_schema.student_courses sc ON c.course_id = sc.course_id
+            WHERE sc.student_id = ?;
+
+            """;
     public static final String GET_COURSE_TABLE = "SELECT * FROM school_schema.courses";
     public static final int MAX_STUDENTS_IN_GROUP = 30;
     public static final int MAX_COURSES_FOR_STUDENT = 3;

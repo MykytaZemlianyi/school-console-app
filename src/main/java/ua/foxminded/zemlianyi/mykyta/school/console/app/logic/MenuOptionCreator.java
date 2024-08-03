@@ -26,9 +26,13 @@ public class MenuOptionCreator {
 
         MenuOption option4 = new MenuOption("Delete a student by the STUDENT_ID", responseService::deleteStudent);
         optionList.add(option4);
-        
+
         MenuOption option5 = new MenuOption("Add a student to the course", responseService::addStudentToCourse);
         optionList.add(option5);
+
+        MenuOption option6 = new MenuOption("Remove the student from one of their courses",
+                responseService::deleteStudentFromCourse);
+        optionList.add(option6);
 
         return optionList;
     }

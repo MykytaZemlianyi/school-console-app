@@ -339,9 +339,7 @@ public class DbManager {
 
     }
 
-    public void removeStudentFromCourse(Student student) {
-        Integer studentId = student.getStudentId();
-        Integer courseId = student.getCourseIdList().get(0);
+    public void removeStudentFromCourse(Integer studentId, Integer courseId) {
 
         if (studentId == null) {
             logger.error("studentId s null");
@@ -565,6 +563,49 @@ public class DbManager {
         try {
             connection = dataSource.getConnection();
             preparedStatement = connection.prepareStatement(Constants.GET_COURSE_TABLE);
+            resultSet = preparedStatement.executeQuery();
+
+            while (resultSet.next()) {
+                Course course = new Course();
+                course.setCourseId(resultSet.getInt("course_id"));
+                course.setName(resultSet.getString("course_name"));
+
+                courseList.add(course);
+            }
+
+        } catch (SQLException e) {
+            logger.error("Error when getting course list -{}, {}", e, resultSet);
+        } finally {
+            try {
+                if (resultSet != null) {
+                    resultSet.close();
+                }
+
+                if (preparedStatement != null) {
+                    preparedStatement.close();
+                }
+                if (connection != null) {
+                    connection.close();
+                }
+
+            } catch (SQLException e) {
+                logger.error(Constants.LOGGER_DB_CLOSE_CONNECTION_ERROR_MSG, e, connection, preparedStatement);
+            }
+        }
+        return courseList;
+    }
+
+    public List<Course> getCoursesForStudent(Integer studentId) {
+        List<Course> courseList = new ArrayList<>();
+
+        Connection connection = null;
+        PreparedStatement preparedStatement = null;
+        ResultSet resultSet = null;
+
+        try {
+            connection = dataSource.getConnection();
+            preparedStatement = connection.prepareStatement(Constants.FIND_COURSES_FOR_STUDENT);
+            preparedStatement.setInt(1, studentId);
             resultSet = preparedStatement.executeQuery();
 
             while (resultSet.next()) {
