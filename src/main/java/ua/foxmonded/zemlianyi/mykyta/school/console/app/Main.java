@@ -65,7 +65,6 @@ public class Main {
 
             if (menuNavigation.equals("b")) {
                 screen.printStartScreen();
-                menuNavigation = null;
             }
 
             MenuOption menuOption = null;

@@ -20,6 +20,8 @@ public class MenuOptionCreator {
         MenuOption option2 = new MenuOption("Find all students related to the course with the given name",
                 responseService::findAllStudentsInCourse);
         optionList.add(option2);
+        MenuOption option3 = new MenuOption("Add a new student", responseService::addNewStudent);
+        optionList.add(option3);
 
         return optionList;
     }
