@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -16,6 +17,7 @@ import static org.mockito.Mockito.*;
 import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.anyInt;
 
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.Constants;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Course;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Group;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Student;
@@ -191,6 +193,40 @@ class DataGeneratorTest {
 
         verify(student).setGroupId(groupId);
         verify(group).addStudent(studentId);
+    }
+
+    @Test
+    void assignStudentsToGroups_shouldFindNextGroup_whenStudentsInGroupIsMax() {
+        int studentId = 123;
+        int group1Id = 5;
+        int group2Id = 6;
+
+        Student student = spy(new Student());
+        student.setStudentId(studentId);
+        List<Student> studentList = Arrays.asList(student);
+
+        Group group1 = spy(Group.class);
+        Group group2 = spy(Group.class);
+
+        List<Integer> group1Students = new ArrayList<>();
+        for (int i = 0; i < Constants.MAX_STUDENTS_IN_GROUP; i++) {
+            group1Students.add(i);
+        }
+
+        group1.setGroupId(group1Id);
+        group1.setStudents(group1Students);
+
+        group2.setGroupId(group2Id);
+
+        List<Group> groupList = Arrays.asList(group1, group2);
+
+        dataGenerator.assignStudentsToGroups(studentList, groupList);
+
+        verify(group1, never()).addStudent(studentId);
+        verify(student, never()).setGroupId(group1Id);
+
+        verify(student).setGroupId(group2Id);
+        verify(group2).addStudent(studentId);
     }
 
     @Test
