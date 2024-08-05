@@ -12,6 +12,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import org.mockito.Mock;
+import static org.mockito.Mockito.*;
 import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.anyInt;
 
@@ -170,6 +171,63 @@ class DataGeneratorTest {
         List<String> emptyCourseNameList = new ArrayList<>();
         assertThrows(IllegalArgumentException.class, () -> {
             dataGenerator.generateCourseList(emptyCourseNameList);
+        });
+    }
+
+    @Test
+    void assignStudentsToGroups_shouldAssignStudentToGroup_whenInputCorrectLists() {
+        int studentId = 123;
+        int groupId = 5;
+
+        Student student = spy(new Student());
+        student.setStudentId(studentId);
+        List<Student> studentList = Arrays.asList(student);
+
+        Group group = spy(new Group());
+        group.setGroupId(groupId);
+        List<Group> groupList = Arrays.asList(group);
+
+        dataGenerator.assignStudentsToGroups(studentList, groupList);
+
+        verify(student).setGroupId(groupId);
+        verify(group).addStudent(studentId);
+    }
+
+    @Test
+    void assignStudentsToGroups_shouldThrowIllegalArgumentException_whenInputEmptyStudentList() {
+        List<Student> emptyStudentList = new ArrayList<>();
+        List<Group> groupList = Arrays.asList(new Group());
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            dataGenerator.assignStudentsToGroups(emptyStudentList, groupList);
+        });
+    }
+
+    @Test
+    void assignStudentsToGroups_shouldThrowIllegalArgumentException_whenInputStudentListIsNull() {
+        List<Group> groupList = Arrays.asList(new Group());
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            dataGenerator.assignStudentsToGroups(null, groupList);
+        });
+    }
+
+    @Test
+    void assignStudentsToGroups_shouldThrowIllegalArgumentException_whenInputEmptyGroupList() {
+        List<Student> studentList = Arrays.asList(new Student());
+        List<Group> emptyGroupList = new ArrayList<>();
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            dataGenerator.assignStudentsToGroups(studentList, emptyGroupList);
+        });
+    }
+
+    @Test
+    void assignStudentsToGroups_shouldThrowIllegalArgumentException_whenInputGroupListIsNull() {
+        List<Student> studentList = Arrays.asList(new Student());
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            dataGenerator.assignStudentsToGroups(studentList, null);
         });
     }
 

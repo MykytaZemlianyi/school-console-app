@@ -107,6 +107,15 @@ public class DataGeneratorImpl implements DataGenerator {
     }
 
     public void assignStudentsToGroups(List<Student> studentList, List<Group> groupList) {
+        if (studentList == null || studentList.isEmpty()) {
+            logger.error("Student list is null or empty");
+            throw new IllegalArgumentException("Student list is null or empty");
+        }
+        if (groupList == null || groupList.isEmpty()) {
+            logger.error("Group list is null or empty");
+            throw new IllegalArgumentException("Group list is null or empty");
+        }
+
         for (int i = 0; i < studentList.size(); i++) {
             int randomGroupId = getRandomGroupId(groupList);
             Student currentStudent = studentList.get(i);
