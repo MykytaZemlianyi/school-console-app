@@ -12,10 +12,11 @@ import org.junit.jupiter.api.Test;
 class FileContentBreakerImplTest {
     List<String> inputList;
     List<String> expectedQueryList;
+    FileContentBreakerImpl fileContendBreakerImpl;
 
     @BeforeEach
     void setUp() {
-        inputList = new ArrayList<String>();
+        fileContendBreakerImpl = new FileContentBreakerImpl();
         inputList = Arrays.asList("CREATE SCHEMA IF NOT EXISTS school_schema;\r\n", "\r\n",
                 "DROP TABLE IF EXISTS school_schema.students;\r\n", "DROP TABLE IF EXISTS school_schema.groups;\r\n",
                 "DROP TABLE IF EXISTS school_schema.courses;\r\n", "\r\n", "CREATE TABLE school_schema.groups (\r\n",
@@ -37,7 +38,6 @@ class FileContentBreakerImplTest {
 
     @Test
     void breakQueryFile_shouldReturnExpectedList_whenInputOneLineQueries() {
-        inputList = new ArrayList<String>();
         inputList = Arrays.asList("CREATE SCHEMA IF NOT EXISTS school_schema;", "",
                 "DROP TABLE IF EXISTS school_schema.students;");
 
@@ -53,7 +53,6 @@ class FileContentBreakerImplTest {
 
     @Test
     void breakQueryFile_shouldReturnExpectedList_whenInputSeveralLinesQueries() {
-        inputList = new ArrayList<String>();
         inputList = Arrays.asList("CREATE TABLE school_schema.groups (", "    group_id INTEGER PRIMARY KEY,",
                 "    group_name VARCHAR(5) NOT NULL", ");");
 
@@ -64,7 +63,6 @@ class FileContentBreakerImplTest {
                     group_name VARCHAR(5) NOT NULL
                 );""");
 
-        FileContentBreakerImpl fileContendBreakerImpl = new FileContentBreakerImpl();
         List<String> actualQueryList = fileContendBreakerImpl.breakQueryFile(inputList);
 
         assertArrayEquals(expectedQueryList.toArray(), actualQueryList.toArray());
@@ -72,10 +70,19 @@ class FileContentBreakerImplTest {
 
     @Test
     void breakQueryFile_shouldThrowIllegalArgumentException_whenInputListIsNull() {
-        FileContentBreakerImpl fileContendBreakerImpl = new FileContentBreakerImpl();
         assertThrows(IllegalArgumentException.class, () -> {
             fileContendBreakerImpl.breakQueryFile(null);
         });
+    }
+
+    @Test
+    void breakQueryFile_shouldNotAddStringToList_whenStringIsEmpty() {
+        inputList = Arrays.asList("anyString ends with ;, anyString");
+        expectedQueryList = Arrays.asList("anyString ends with ;, anyString");
+        List<String> actualQueryList = fileContendBreakerImpl.breakQueryFile(inputList);
+
+        assertArrayEquals(expectedQueryList.toArray(), actualQueryList.toArray());
+
     }
 
 }
