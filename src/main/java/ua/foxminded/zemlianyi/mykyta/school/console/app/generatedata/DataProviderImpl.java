@@ -11,9 +11,9 @@ public class DataProviderImpl {
     DataGeneratorImpl dataGenerator;
     DbManager dbManager;
 
-    public DataProviderImpl(DataGeneratorImpl dataGenerator, DbManager dbManager) {
+    public DataProviderImpl(DataGeneratorImpl dataGenerator, DbManager dbManagerImpl) {
         this.dataGenerator = dataGenerator;
-        this.dbManager = dbManager;
+        this.dbManager = dbManagerImpl;
     }
 
     public void generateAndPushToDB(List<String> firstNamesList, List<String> lastNamesList,
@@ -30,6 +30,7 @@ public class DataProviderImpl {
 
         dataGenerator.assignStudentsToGroups(studentList, groupList);
         dataGenerator.assignStudentsToCourses(studentList, courseList);
+
         dbManager.updateStudentGroupRelationsInDB(studentList);
         dbManager.updateStudentCourseRelationsInDB(studentList);
     }

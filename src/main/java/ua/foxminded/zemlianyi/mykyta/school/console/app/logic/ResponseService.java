@@ -18,9 +18,9 @@ public class ResponseService {
     InputReader inputReader;
     DbManager dbManager;
 
-    public ResponseService(InputReader inputReader, DbManager dbManager) {
+    public ResponseService(InputReader inputReader, DbManager dbManagerImpl) {
         this.inputReader = inputReader;
-        this.dbManager = dbManager;
+        this.dbManager = dbManagerImpl;
     }
 
     public List<String> findGroupWithLessOrEqualStudent() {
