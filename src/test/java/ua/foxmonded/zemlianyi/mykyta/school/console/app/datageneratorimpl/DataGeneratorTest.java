@@ -201,6 +201,8 @@ class DataGeneratorTest {
         int group1Id = 5;
         int group2Id = 6;
 
+        lenient().when(randomMock.getRandomValue(anyInt())).thenReturn(0, 1);
+
         Student student = spy(new Student());
         student.setStudentId(studentId);
         List<Student> studentList = Arrays.asList(student);
