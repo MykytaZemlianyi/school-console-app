@@ -11,14 +11,44 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.logic.MenuOption;
 
 public class Screen {
     private static Logger logger = LogManager.getLogger(Screen.class.getName());
+    InputReader inputReader;
     List<MenuOption> optionList;
     List<String> startScreen;
     List<String> resultScreen;
 
-    public Screen(List<MenuOption> optionList) {
-        this.optionList = optionList;
+    public Screen(List<MenuOption> optionList, InputReader inputReader) {
+        if (optionList == null || optionList.isEmpty()) {
+            logger.error("option list is null or empty");
+            throw new IllegalArgumentException("option list is null or empty");
+        } else {
+            this.optionList = optionList;
+        }
+
+        this.inputReader = inputReader;
 
         this.startScreen = createStartScreen();
+    }
+
+    public void start() {
+        printStartScreen();
+
+        String menuNavigation = Constants.EMPTY_STRING;
+        while (!menuNavigation.equals("q")) {
+
+            if (menuNavigation.equals("b")) {
+                printStartScreen();
+            }
+
+            MenuOption menuOption = null;
+            while (menuOption == null) {
+                menuOption = getChoiceFromList(inputReader.readUserInteger());
+            }
+            setResultScreen(menuOption.execute());
+            printResultScreen();
+
+            menuNavigation = inputReader.readUserInput();
+        }
+
     }
 
     public List<String> getStartScreen() {
@@ -49,10 +79,6 @@ public class Screen {
 
     public void setResultScreen(List<String> resultScreen) {
         this.resultScreen = resultScreen;
-    }
-
-    public List<String> getResultScreen() {
-        return resultScreen;
     }
 
     private List<String> createStartScreen() {
@@ -96,4 +122,5 @@ public class Screen {
         System.out.print(Constants.CLEAR_CONSOLE_REGEX);
         System.out.flush();
     }
+
 }

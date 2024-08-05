@@ -13,9 +13,8 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.filecontentbreaker.FileC
 import ua.foxminded.zemlianyi.mykyta.school.console.app.generatedata.DataGeneratorImpl;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.generatedata.DataProviderImpl;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.generatedata.RandomIntSupplier;
-import ua.foxminded.zemlianyi.mykyta.school.console.app.logic.ResponseService;
-import ua.foxminded.zemlianyi.mykyta.school.console.app.logic.MenuOption;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.logic.MenuOptionCreator;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.logic.ResponseService;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.ui.InputReader;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.ui.Screen;
 
@@ -56,25 +55,8 @@ public class Main {
         ResponseService responseService = new ResponseService(inputReader, dbManager);
         MenuOptionCreator menuOptionCreator = new MenuOptionCreator(responseService);
 
-        Screen screen = new Screen(menuOptionCreator.createStartMenu());
+        Screen screen = new Screen(menuOptionCreator.createStartMenu(), inputReader);
 
-        screen.printStartScreen();
-
-        String menuNavigation = Constants.EMPTY_STRING;
-        while (!menuNavigation.equals("q")) {
-
-            if (menuNavigation.equals("b")) {
-                screen.printStartScreen();
-            }
-
-            MenuOption menuOption = null;
-            while (menuOption == null) {
-                menuOption = screen.getChoiceFromList(inputReader.readUserInteger());
-            }
-            screen.setResultScreen(menuOption.execute());
-            screen.printResultScreen();
-
-            menuNavigation = inputReader.readUserInput();
-        }
+        screen.start();
     }
 }
