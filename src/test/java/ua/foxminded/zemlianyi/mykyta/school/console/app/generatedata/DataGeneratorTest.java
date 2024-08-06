@@ -1,4 +1,4 @@
-package ua.foxmonded.zemlianyi.mykyta.school.console.app.datageneratorimpl;
+package ua.foxminded.zemlianyi.mykyta.school.console.app.generatedata;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -23,8 +23,6 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.Constants;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Course;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Group;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Student;
-import ua.foxminded.zemlianyi.mykyta.school.console.app.generatedata.DataGeneratorImpl;
-import ua.foxminded.zemlianyi.mykyta.school.console.app.generatedata.RandomIntSupplier;
 
 @ExtendWith(MockitoExtension.class)
 class DataGeneratorTest {
