@@ -16,6 +16,10 @@ public class MenuOption {
         return name;
     }
 
+    public Supplier<List<String>> getFunction() {
+        return function;
+    }
+
     public List<String> execute() {
         return function.get();
     }
