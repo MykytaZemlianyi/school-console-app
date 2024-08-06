@@ -128,17 +128,26 @@ public class DataGeneratorImpl implements DataGenerator {
     }
 
     public void assignStudentsToCourses(List<Student> studentList, List<Course> coursesList) {
+        if (studentList == null || studentList.isEmpty()) {
+            logger.error("Student list is null or empty");
+            throw new IllegalArgumentException("Student list is null or empty");
+        }
+        if (coursesList == null || coursesList.isEmpty()) {
+            logger.error("Course list is null or empty");
+            throw new IllegalArgumentException("Course list is null or empty");
+        }
+
         for (int i = 0; i < studentList.size(); i++) {
             Student currentStudent = studentList.get(i);
             for (int j = 0; j < Constants.MAX_COURSES_FOR_STUDENT; j++) {
-                int randomCourseId = random.getRandomValue(coursesList.size());
-                Course randomCourse = coursesList.get(randomCourseId);
+                int randomCourseIndex = random.getRandomValue(coursesList.size());
+                Course randomCourse = coursesList.get(randomCourseIndex);
                 if (!currentStudent.getCourseIdList().contains(randomCourse.getCourseId())
                         || currentStudent.getCourseIdList().size() > Constants.MAX_COURSES_FOR_STUDENT) {
                     currentStudent.addCourseId(randomCourse.getCourseId());
                     randomCourse.setStudent(currentStudent.getStudentId());
                     studentList.set(i, currentStudent);
-                    coursesList.set(randomCourseId, randomCourse);
+                    coursesList.set(randomCourseIndex, randomCourse);
                 }
             }
         }

@@ -1,21 +1,23 @@
 package ua.foxmonded.zemlianyi.mykyta.school.console.app.datageneratorimpl;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.junit.jupiter.MockitoExtension;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import org.mockito.Mock;
-import static org.mockito.Mockito.*;
-import static org.mockito.Mockito.when;
-import static org.mockito.Mockito.anyInt;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.Constants;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Course;
@@ -266,6 +268,86 @@ class DataGeneratorTest {
 
         assertThrows(IllegalArgumentException.class, () -> {
             dataGenerator.assignStudentsToGroups(studentList, null);
+        });
+    }
+
+    @Test
+    void assignStudentToCourses_shouldAssignStudentIfStudentNotOnCourse() {
+        Student student = spy(new Student());
+        List<Student> studentList = Arrays.asList(student);
+
+        Course course1 = spy(new Course());
+        course1.setCourseId(1);
+        List<Course> courseList = Arrays.asList(course1);
+
+        dataGenerator.assignStudentsToCourses(studentList, courseList);
+
+        verify(student).addCourseId(course1.getCourseId());
+        verify(course1).setStudent(student.getStudentId());
+    }
+
+    @Test
+    void assignStudentToCourses_shouldAssignStudentOnSecondCourseIfStudentAlreadyOnFirstCourseCourse() {
+
+        lenient().when(randomMock.getRandomValue(anyInt())).thenReturn(0, 1);
+
+        List<Integer> courseIdList = new ArrayList<>();
+        courseIdList.add(1);
+
+        Student student = spy(new Student());
+        student.setCourseIdList(courseIdList);
+
+        List<Student> studentList = Arrays.asList(student);
+
+        Course course1 = spy(new Course());
+        course1.setCourseId(1);
+
+        Course course2 = spy(new Course());
+        course1.setCourseId(1);
+
+        List<Course> courseList = Arrays.asList(course1, course2);
+
+        dataGenerator.assignStudentsToCourses(studentList, courseList);
+
+        verify(student, never()).addCourseId(course1.getCourseId());
+        verify(course1, never()).setStudent(student.getStudentId());
+
+        verify(student).addCourseId(course2.getCourseId());
+        verify(course2).setStudent(student.getStudentId());
+
+    }
+
+    @Test
+    void assignStudentToCourses_shouldThrowIllegalArgumentException_whenInputStudentListIsNull() {
+        List<Course> courseList = Arrays.asList(new Course());
+        assertThrows(IllegalArgumentException.class, () -> {
+            dataGenerator.assignStudentsToCourses(null, courseList);
+        });
+    }
+
+    @Test
+    void assignStudentToCourses_shouldThrowIllegalArgumentException_whenInputStudentListIsEmpty() {
+        List<Course> courseList = Arrays.asList(new Course());
+        List<Student> emptyStudentList = new ArrayList<>();
+        assertThrows(IllegalArgumentException.class, () -> {
+            dataGenerator.assignStudentsToCourses(emptyStudentList, courseList);
+        });
+    }
+
+    @Test
+    void assignStudentToCourses_shouldThrowIllegalArgumentException_whenInputCourseListIsNull() {
+        List<Student> studentList = Arrays.asList(new Student());
+        assertThrows(IllegalArgumentException.class, () -> {
+            dataGenerator.assignStudentsToCourses(studentList, null);
+        });
+    }
+
+    @Test
+    void assignStudentToCourses_shouldThrowIllegalArgumentException_whenInputCoursetListIsEmpty() {
+        List<Student> studentList = Arrays.asList(new Student());
+        List<Course> emptyCourseList = new ArrayList<>();
+        assertThrows(IllegalArgumentException.class, () -> {
+            dataGenerator.assignStudentsToCourses(studentList, emptyCourseList);
         });
     }
 
