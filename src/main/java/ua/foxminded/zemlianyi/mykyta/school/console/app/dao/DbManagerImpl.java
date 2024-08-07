@@ -45,7 +45,7 @@ public class DbManagerImpl implements DbManager {
             statement = connection.createStatement();
 
             for (String query : queryList) {
-                logger.info("executing statement - {}", query);
+                logger.debug("executing statement - {}", query);
                 statement.addBatch(query);
             }
             statement.executeBatch();
@@ -95,13 +95,13 @@ public class DbManagerImpl implements DbManager {
             preparedStatement = connection.prepareStatement(Constants.INSERT_INTO_GROUPS,
                     Statement.RETURN_GENERATED_KEYS);
             preparedStatement.setString(1, group.getName());
-            logger.info(Constants.LOGGER_DB_EXECUTION_INFO_MSG, preparedStatement);
+            logger.debug(Constants.LOGGER_DB_EXECUTION_INFO_MSG, preparedStatement);
             preparedStatement.executeUpdate();
             resultSet = preparedStatement.getGeneratedKeys();
             if (resultSet.next()) {
                 group.setGroupId(resultSet.getInt(1));
 
-                logger.info("group_id: {} for group: {}", group.getGroupId(), group.getName());
+                logger.debug("group_id: {} for group: {}", group.getGroupId(), group.getName());
             }
 
         } catch (SQLException e) {
@@ -160,13 +160,13 @@ public class DbManagerImpl implements DbManager {
                 preparedStatement.setNull(3, java.sql.Types.INTEGER);
             }
 
-            logger.info(Constants.LOGGER_DB_EXECUTION_INFO_MSG, preparedStatement);
+            logger.debug(Constants.LOGGER_DB_EXECUTION_INFO_MSG, preparedStatement);
             preparedStatement.executeUpdate();
 
             resultSet = preparedStatement.getGeneratedKeys();
             if (resultSet.next()) {
                 student.setStudentId(resultSet.getInt(1));
-                logger.info("student_id: {}. for student: {}", student.getStudentId(), student.getFirstName());
+                logger.debug("student_id: {}. for student: {}", student.getStudentId(), student.getFirstName());
             }
         } catch (SQLException e) {
             logger.error("there is an error occured - {} ,\n first name: {}, \n last name: {}", e,
@@ -220,7 +220,7 @@ public class DbManagerImpl implements DbManager {
             preparedStatement.setString(1, course.getName());
             preparedStatement.setString(2, course.getCourseDescription());
 
-            logger.info(Constants.LOGGER_DB_EXECUTION_INFO_MSG, preparedStatement);
+            logger.debug(Constants.LOGGER_DB_EXECUTION_INFO_MSG, preparedStatement);
 
             preparedStatement.executeUpdate();
             resultSet = preparedStatement.getGeneratedKeys();
@@ -265,6 +265,11 @@ public class DbManagerImpl implements DbManager {
     }
 
     public void assignStudentToGroup(Student student) {
+
+        if (student == null || student.getStudentId() == null || student.getGroupId() == null) {
+            logger.error("student object is invalid");
+            throw new IllegalArgumentException("student object is invalid");
+        }
         Connection connection = null;
         PreparedStatement preparedStatement = null;
 
@@ -274,7 +279,7 @@ public class DbManagerImpl implements DbManager {
             preparedStatement = connection.prepareStatement(Constants.UPDATE_GROUP_ID_IN_STUDENT);
             preparedStatement.setInt(1, student.getGroupId());
             preparedStatement.setInt(2, student.getStudentId());
-            logger.info(Constants.LOGGER_DB_EXECUTION_INFO_MSG, preparedStatement);
+            logger.debug(Constants.LOGGER_DB_EXECUTION_INFO_MSG, preparedStatement);
 
             preparedStatement.executeUpdate();
         } catch (SQLException e) {
@@ -316,7 +321,7 @@ public class DbManagerImpl implements DbManager {
                 preparedStatement = connection.prepareStatement(Constants.INSERT_INTO_STUDENT_COURSES);
                 preparedStatement.setInt(1, student.getStudentId());
                 preparedStatement.setInt(2, studentCourseList.get(j));
-                logger.info(Constants.LOGGER_DB_EXECUTION_INFO_MSG, preparedStatement);
+                logger.debug(Constants.LOGGER_DB_EXECUTION_INFO_MSG, preparedStatement);
 
                 preparedStatement.executeUpdate();
             } catch (SQLException e) {
@@ -359,7 +364,7 @@ public class DbManagerImpl implements DbManager {
             preparedStatement.setInt(1, studentId);
             preparedStatement.setInt(2, courseId);
 
-            logger.info(Constants.LOGGER_DB_EXECUTION_INFO_MSG, preparedStatement);
+            logger.debug(Constants.LOGGER_DB_EXECUTION_INFO_MSG, preparedStatement);
             preparedStatement.executeUpdate();
 
         } catch (SQLException e) {
@@ -489,7 +494,7 @@ public class DbManagerImpl implements DbManager {
             preparedStatement = connection.prepareStatement(Constants.DELETE_STUDENT);
             preparedStatement.setInt(1, studentId);
 
-            logger.info(Constants.LOGGER_DB_EXECUTION_INFO_MSG, preparedStatement);
+            logger.debug(Constants.LOGGER_DB_EXECUTION_INFO_MSG, preparedStatement);
             preparedStatement.executeUpdate();
 
         } catch (SQLException e) {

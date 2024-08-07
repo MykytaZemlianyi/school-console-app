@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Objects;
 
 public class Student {
-    private int studentId;
+    private Integer studentId;
     private Integer groupId;
     private List<Integer> courseIdList;
     private String firstName;
@@ -55,7 +55,7 @@ public class Student {
         return studentId;
     }
 
-    public void setStudentId(int studentId) {
+    public void setStudentId(Integer studentId) {
         if (studentId >= 0) {
             this.studentId = studentId;
         }

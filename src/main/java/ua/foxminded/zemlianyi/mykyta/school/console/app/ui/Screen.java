@@ -63,6 +63,7 @@ public class Screen {
     public void printResultScreen() {
         clearConsole();
         printToConsole(resultScreen);
+        printToConsole(createMenuOperations());
     }
 
     public List<MenuOption> getChoiceList() {
@@ -116,6 +117,13 @@ public class Screen {
         for (String string : lines) {
             System.out.println(string);
         }
+    }
+
+    private List<String> createMenuOperations() {
+        List<String> menuOperations = new ArrayList<>();
+        menuOperations.add("\'q\' - to quit");
+        menuOperations.add("\'b\' - to retunt to start menu");
+        return menuOperations;
     }
 
     private void clearConsole() {

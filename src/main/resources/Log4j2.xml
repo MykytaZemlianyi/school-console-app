@@ -7,10 +7,10 @@
         </Console>
     </Appenders>
     <Loggers>
-        <Logger name="ua.foxminded " level="trace">
+        <Logger name="ua.foxminded " level="warn">
             <AppenderRef ref="Console" />
         </Logger>
-        <Root level="trace">
+        <Root level="warn">
             <AppenderRef ref="Console" />
         </Root>
     </Loggers>
