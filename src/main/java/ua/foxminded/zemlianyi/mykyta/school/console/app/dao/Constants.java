@@ -44,7 +44,7 @@ public class Constants {
             LEFT JOIN
                 school_schema.students s ON g.group_id = s.group_id
             GROUP BY
-                g.group_id, g.group_name
+                g.group_id
             HAVING
                 COUNT(s.student_id) <= ?;
                         """;

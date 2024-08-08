@@ -1,6 +1,6 @@
 --DROP DATABASE IF EXISTS school;
 
-CREATE DATABASE school
+CREATE DATABASE IF NOT EXIST school
     WITH
     OWNER = postgres
     ENCODING = 'UTF8'

@@ -119,6 +119,7 @@ public class DataGeneratorImpl implements DataGenerator {
         }
     }
 
+    // TODO refactor this method
     private int getRandomGroupId(List<Group> inputList) {
         int randomIndex = random.getRandomValue(inputList.size());
         if (inputList.get(randomIndex).getStudents().size() >= Constants.MAX_STUDENTS_IN_GROUP) {
