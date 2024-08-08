@@ -60,22 +60,31 @@ public class DataGeneratorImpl implements DataGenerator {
             throw new IllegalArgumentException("groupListSize less than 1");
         }
         List<Group> groupList = new ArrayList<>();
-        for (int i = 0; i < groupListSize; i++) {
-            Group group = new Group();
 
-            char char1 = (char) (Constants.GROUP_NAME_START_CHAR
-                    + random.getRandomValue(Constants.GROUP_NAME_END_ASCII_CODE));
-            char char2 = (char) (Constants.GROUP_NAME_START_CHAR
-                    + random.getRandomValue(Constants.GROUP_NAME_END_ASCII_CODE));
+        while (groupList.size() != groupListSize) {
 
-            int num1 = random.getRandomValue(Constants.GROUP_NAME_MAX_INT);
-            int num2 = random.getRandomValue(Constants.GROUP_NAME_MAX_INT);
-            group.setGroupName(String.format(Constants.GROUP_NAME_FORMAT, char1, char2, num1, num2));
-            groupList.add(group);
-
-            logger.info("creating group -  name: {}", group.getGroupName());
+            Group group = generateGroup();
+            if (!groupList.contains(group)) {
+                groupList.add(group);
+            }
         }
         return groupList;
+    }
+
+    private Group generateGroup() {
+        Group group = new Group();
+
+        char char1 = (char) (Constants.GROUP_NAME_START_CHAR
+                + random.getRandomValue(Constants.GROUP_NAME_END_ASCII_CODE));
+        char char2 = (char) (Constants.GROUP_NAME_START_CHAR
+                + random.getRandomValue(Constants.GROUP_NAME_END_ASCII_CODE));
+
+        int num = 10 + random.getRandomValue(Constants.GROUP_NAME_MAX_INT);
+        group.setGroupName(String.format(Constants.GROUP_NAME_FORMAT, char1, char2, num));
+
+        logger.info("creating group -  name: {}", group.getGroupName());
+
+        return group;
     }
 
     @Override

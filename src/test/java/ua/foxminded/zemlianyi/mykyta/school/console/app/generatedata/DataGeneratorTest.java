@@ -119,12 +119,12 @@ class DataGeneratorTest {
         Group group1 = new Group();
         group1.setGroupName("AA-11");
         Group group2 = new Group();
-        group2.setGroupName("BB-22");
+        group2.setGroupName("BB-12");
         Group group3 = new Group();
-        group3.setGroupName("CC-33");
+        group3.setGroupName("CC-13");
         List<Group> expectedGroupList = Arrays.asList(group1, group2, group3);
 
-        when(randomMock.getRandomValue(anyInt())).thenReturn(0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3);
+        when(randomMock.getRandomValue(anyInt())).thenReturn(0, 0, 1).thenReturn(1, 1, 2).thenReturn(2, 2, 3);
         dataGenerator = new DataGeneratorImpl(randomMock);
         List<Group> actualGroupList = dataGenerator.generateGroupList(groupListSize);
         assertArrayEquals(expectedGroupList.toArray(), actualGroupList.toArray());

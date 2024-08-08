@@ -19,10 +19,10 @@ public class Constants {
 
     public static final int STUDENT_LIST_MAX_CAPACITY = 200;
     public static final int GROUP_LIST_MAX_CAPACITY = 10;
-    public static final int GROUP_NAME_MAX_INT = 10;
+    public static final int GROUP_NAME_MAX_INT = 89;
     public static final int GROUP_NAME_END_ASCII_CODE = 26;
     public static final char GROUP_NAME_START_CHAR = 'A';
-    public static final String GROUP_NAME_FORMAT = "%c%c-%d%d";
+    public static final String GROUP_NAME_FORMAT = "%c%c-%d";
     public static final String GROUP_NAME_REGEX = "^[a-zA-Z]{2}-\\d{2}$";
 
     public static final String EMPTY_STRING = "";

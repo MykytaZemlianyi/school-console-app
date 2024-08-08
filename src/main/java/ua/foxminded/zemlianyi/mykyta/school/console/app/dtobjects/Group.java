@@ -17,11 +17,10 @@ public class Group {
     }
 
     public void setGroupName(String name) {
-        if (name != null && verifyName()) {
-
-            this.groupName = name;
-        } else {
+        if (name == null || name.equals(Constants.EMPTY_STRING) || !verifyName(name)) {
             throw new IllegalArgumentException("group name is invalid");
+        } else {
+            this.groupName = name;
         }
     }
 
@@ -54,8 +53,8 @@ public class Group {
         this.studentIdList.add(studentId);
     }
 
-    public boolean verifyName() {
-        return (this.groupName.matches(Constants.GROUP_NAME_REGEX));
+    public boolean verifyName(String name) {
+        return (name.matches(Constants.GROUP_NAME_REGEX));
     }
 
     @Override
@@ -65,11 +64,12 @@ public class Group {
         if (o == null || getClass() != o.getClass())
             return false;
         Group group = (Group) o;
-        return Objects.equals(groupName, group.groupName);
+        return Objects.equals(groupName, group.groupName) && Objects.equals(groupId, group.groupId)
+                && Objects.equals(studentCount, group.studentCount);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(groupName);
+        return Objects.hash(groupName, groupId, studentCount);
     }
 }
