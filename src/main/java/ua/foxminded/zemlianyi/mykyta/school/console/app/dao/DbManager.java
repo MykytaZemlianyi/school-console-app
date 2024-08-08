@@ -9,15 +9,15 @@ import java.util.List;
 public interface DbManager {
     void executeSqlBatchStatements(List<String> queryList);
 
-    void fillGroupTableWithGeneratedData(List<Group> groupList);
+    void fillGroupTableFromList(List<Group> groupList);
 
     void addNewGroup(Group group);
 
-    void fillStudentTableWithGeneratedData(List<Student> studentList);
+    void fillStudentTableFromStudentList(List<Student> studentList);
 
     void addNewStudent(Student student);
 
-    void fillCourseTableWithGeneratedData(List<Course> courseList);
+    void fillCourseTableFromCourseList(List<Course> courseList);
 
     void addNewCourse(Course course);
 

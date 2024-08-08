@@ -70,7 +70,7 @@ public class DbManagerImpl implements DbManager {
 
     }
 
-    public void fillGroupTableWithGeneratedData(List<Group> groupList) {
+    public void fillGroupTableFromList(List<Group> groupList) {
         verifyList(groupList, "Group list");
 
         for (int i = 0; i < groupList.size(); i++) {
@@ -125,7 +125,7 @@ public class DbManagerImpl implements DbManager {
         }
     }
 
-    public void fillStudentTableWithGeneratedData(List<Student> studentList) {
+    public void fillStudentTableFromStudentList(List<Student> studentList) {
 
         verifyList(studentList, Constants.STUDENT_LIST_NAME);
 
@@ -190,7 +190,7 @@ public class DbManagerImpl implements DbManager {
         }
     }
 
-    public void fillCourseTableWithGeneratedData(List<Course> courseList) {
+    public void fillCourseTableFromCourseList(List<Course> courseList) {
 
         verifyList(courseList, Constants.COURSE_LIST_NAME);
 

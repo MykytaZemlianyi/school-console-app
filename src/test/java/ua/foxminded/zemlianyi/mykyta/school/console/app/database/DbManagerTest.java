@@ -165,7 +165,7 @@ class DbManagerTest {
     }
 
     @Test
-    void fillGroupTableWithGeneratedData_shouldUpdadeGroupTable_whenGroupListValid() {
+    void fillGroupTableFromList_shouldUpdadeGroupTable_whenGroupListValid() {
         Group group1 = mock(Group.class);
         Group group2 = mock(Group.class);
 
@@ -174,7 +174,7 @@ class DbManagerTest {
         DbManagerImpl dbManagerSpy = spy(dbManagerImpl);
         doNothing().when(dbManagerSpy).addNewGroup(any(Group.class));
 
-        dbManagerSpy.fillGroupTableWithGeneratedData(groupList);
+        dbManagerSpy.fillGroupTableFromList(groupList);
 
         verify(dbManagerSpy, times(1)).addNewGroup(group1);
         verify(dbManagerSpy, times(1)).addNewGroup(group2);
@@ -182,17 +182,17 @@ class DbManagerTest {
     }
 
     @Test
-    void fillGroupTableWithGeneratedData_shouldThrowIllegalArgumentException_whenGroupListIsEmpty() {
+    void fillGroupTableFromList_shouldThrowIllegalArgumentException_whenGroupListIsEmpty() {
         List<Group> emptyGroupList = new ArrayList<>();
         assertThrows(IllegalArgumentException.class, () -> {
-            dbManagerImpl.fillGroupTableWithGeneratedData(emptyGroupList);
+            dbManagerImpl.fillGroupTableFromList(emptyGroupList);
         });
     }
 
     @Test
-    void fillGroupTableWithGeneratedData_shouldThrowIllegalArgumentException_whenGroupListIsNull() {
+    void fillGroupTableFromList_shouldThrowIllegalArgumentException_whenGroupListIsNull() {
         assertThrows(IllegalArgumentException.class, () -> {
-            dbManagerImpl.fillGroupTableWithGeneratedData(null);
+            dbManagerImpl.fillGroupTableFromList(null);
         });
     }
 
@@ -263,7 +263,7 @@ class DbManagerTest {
     }
 
     @Test
-    void fillStudentTableWithGeneratedData_shouldUpdadeStudentTable_whenStudentListValid() {
+    void fillStudentTableFromStudentList_shouldUpdadeStudentTable_whenStudentListValid() {
         Student student1 = mock(Student.class);
         Student student2 = mock(Student.class);
 
@@ -272,7 +272,7 @@ class DbManagerTest {
         DbManagerImpl dbManagerSpy = spy(dbManagerImpl);
         doNothing().when(dbManagerSpy).addNewStudent(any(Student.class));
 
-        dbManagerSpy.fillStudentTableWithGeneratedData(groupList);
+        dbManagerSpy.fillStudentTableFromStudentList(groupList);
 
         verify(dbManagerSpy, times(1)).addNewStudent(student1);
         verify(dbManagerSpy, times(1)).addNewStudent(student2);
@@ -280,17 +280,17 @@ class DbManagerTest {
     }
 
     @Test
-    void fillStudentTableWithGeneratedData_shouldThrowIllegalArgumentException_whenGroupListIsEmpty() {
+    void fillStudentTableFromStudentList_shouldThrowIllegalArgumentException_whenStudentListIsEmpty() {
         List<Student> emptyStudentList = new ArrayList<>();
         assertThrows(IllegalArgumentException.class, () -> {
-            dbManagerImpl.fillStudentTableWithGeneratedData(emptyStudentList);
+            dbManagerImpl.fillStudentTableFromStudentList(emptyStudentList);
         });
     }
 
     @Test
-    void fillStudentTableWithGeneratedData_shouldThrowIllegalArgumentException_whenGroupListIsNull() {
+    void fillStudentTableFromStudentList_shouldThrowIllegalArgumentException_whenStudentListIsNull() {
         assertThrows(IllegalArgumentException.class, () -> {
-            dbManagerImpl.fillStudentTableWithGeneratedData(null);
+            dbManagerImpl.fillStudentTableFromStudentList(null);
         });
     }
 
@@ -377,7 +377,7 @@ class DbManagerTest {
     }
 
     @Test
-    void fillCourseTableWithGeneratedData_shouldUpdadeStudentTable_whenStudentListValid() {
+    void fillCourseTableFromCourseList_shouldUpdadeStudentTable_whenStudentListValid() {
         Course course1 = mock(Course.class);
         Course course2 = mock(Course.class);
 
@@ -386,7 +386,7 @@ class DbManagerTest {
         DbManagerImpl dbManagerSpy = spy(dbManagerImpl);
         doNothing().when(dbManagerSpy).addNewCourse(any(Course.class));
 
-        dbManagerSpy.fillCourseTableWithGeneratedData(groupList);
+        dbManagerSpy.fillCourseTableFromCourseList(groupList);
 
         verify(dbManagerSpy, times(1)).addNewCourse(course1);
         verify(dbManagerSpy, times(1)).addNewCourse(course2);
@@ -394,17 +394,17 @@ class DbManagerTest {
     }
 
     @Test
-    void fillCourseTableWithGeneratedData_shouldThrowIllegalArgumentException_whenGroupListIsEmpty() {
+    void fillCourseTableFromCourseList_shouldThrowIllegalArgumentException_whenGroupListIsEmpty() {
         List<Course> emptyStudentList = new ArrayList<>();
         assertThrows(IllegalArgumentException.class, () -> {
-            dbManagerImpl.fillCourseTableWithGeneratedData(emptyStudentList);
+            dbManagerImpl.fillCourseTableFromCourseList(emptyStudentList);
         });
     }
 
     @Test
-    void fillCourseTableWithGeneratedData_shouldThrowIllegalArgumentException_whenGroupListIsNull() {
+    void fillCourseTableFromCourseList_shouldThrowIllegalArgumentException_whenGroupListIsNull() {
         assertThrows(IllegalArgumentException.class, () -> {
-            dbManagerImpl.fillCourseTableWithGeneratedData(null);
+            dbManagerImpl.fillCourseTableFromCourseList(null);
         });
     }
 

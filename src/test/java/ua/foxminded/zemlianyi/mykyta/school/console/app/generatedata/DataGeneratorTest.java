@@ -192,7 +192,7 @@ class DataGeneratorTest {
         dataGenerator.assignStudentsToGroups(studentList, groupList);
 
         verify(student).setGroupId(groupId);
-        verify(group).addStudenId(studentId);
+        verify(group).addStudentId(studentId);
     }
 
     @Test
@@ -224,11 +224,11 @@ class DataGeneratorTest {
 
         dataGenerator.assignStudentsToGroups(studentList, groupList);
 
-        verify(group1, never()).addStudenId(studentId);
+        verify(group1, never()).addStudentId(studentId);
         verify(student, never()).setGroupId(group1Id);
 
         verify(student).setGroupId(group2Id);
-        verify(group2).addStudenId(studentId);
+        verify(group2).addStudentId(studentId);
     }
 
     @Test

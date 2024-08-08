@@ -50,9 +50,9 @@ class DataProviderImplTest {
         verify(dataGenerator).generateStudentList(firstNamesList, lastNamesList, studentListSize);
         verify(dataGenerator).generateCourseList(coursesNamesList);
 
-        verify(dbManager).fillGroupTableWithGeneratedData(mockGroupList);
-        verify(dbManager).fillStudentTableWithGeneratedData(mockStudentList);
-        verify(dbManager).fillCourseTableWithGeneratedData(mockCourseList);
+        verify(dbManager).fillGroupTableFromList(mockGroupList);
+        verify(dbManager).fillStudentTableFromStudentList(mockStudentList);
+        verify(dbManager).fillCourseTableFromCourseList(mockCourseList);
 
         verify(dataGenerator).assignStudentsToGroups(mockStudentList, mockGroupList);
         verify(dataGenerator).assignStudentsToCourses(mockStudentList, mockCourseList);
