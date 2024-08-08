@@ -17,7 +17,7 @@ public class Group {
     }
 
     public void setGroupName(String name) {
-        if (name == null || name.equals(Constants.EMPTY_STRING) || !verifyName(name)) {
+        if (name == null || name.equals(Constants.EMPTY_STRING) || !verifyInputNameString(name)) {
             throw new IllegalArgumentException("group name is invalid");
         } else {
             this.groupName = name;
@@ -53,8 +53,12 @@ public class Group {
         this.studentIdList.add(studentId);
     }
 
-    public boolean verifyName(String name) {
-        return (name.matches(Constants.GROUP_NAME_REGEX));
+    public boolean verifyName() {
+        return (this.groupName.matches(Constants.GROUP_NAME_REGEX));
+    }
+
+    private boolean verifyInputNameString(String inputNameString) {
+        return (inputNameString.matches(Constants.GROUP_NAME_REGEX));
     }
 
     @Override
