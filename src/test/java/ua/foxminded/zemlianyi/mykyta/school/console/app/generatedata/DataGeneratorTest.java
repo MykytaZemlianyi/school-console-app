@@ -124,7 +124,8 @@ class DataGeneratorTest {
         group3.setGroupName("CC-13");
         List<Group> expectedGroupList = Arrays.asList(group1, group2, group3);
 
-        when(randomMock.getRandomValue(anyInt())).thenReturn(0, 0, 1).thenReturn(1, 1, 2).thenReturn(2, 2, 3);
+        when(randomMock.getRandomValue(anyInt(), anyInt())).thenReturn(65, 65).thenReturn(66, 66).thenReturn(67, 67);
+        when(randomMock.getRandomValue(anyInt())).thenReturn(1).thenReturn(2).thenReturn(3);
         dataGenerator = new DataGeneratorImpl(randomMock);
         List<Group> actualGroupList = dataGenerator.generateGroupList(groupListSize);
         assertArrayEquals(expectedGroupList.toArray(), actualGroupList.toArray());

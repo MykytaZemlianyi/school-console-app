@@ -9,8 +9,12 @@ public class RandomIntSupplier {
         this.random = new Random();
     }
 
-    public int getRandomValue(int maxRandomInt) {
-        return random.nextInt(maxRandomInt);
+    public int getRandomValue(int maxInt) {
+        return random.nextInt(maxInt);
+    }
+
+    public int getRandomValue(int minInt, int maxInt) {
+        return random.nextInt(minInt, maxInt);
     }
 
 }
