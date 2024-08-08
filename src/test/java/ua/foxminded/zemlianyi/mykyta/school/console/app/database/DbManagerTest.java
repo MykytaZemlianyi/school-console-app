@@ -198,7 +198,7 @@ class DbManagerTest {
 
     @Test
     void addNewGroup_shouldUpdateGroup_whenGroupNameIsCorrect() throws SQLException {
-        when(mockGroup.verify()).thenReturn(true);
+        when(mockGroup.verifyName()).thenReturn(true);
 
         when(mockPreparedStatement.getGeneratedKeys()).thenReturn(mockResultSet);
         when(mockResultSet.next()).thenReturn(true);
@@ -206,7 +206,7 @@ class DbManagerTest {
         doReturn(mockPreparedStatement).when(mockConnection).prepareStatement(anyString(), anyInt());
         dbManagerImpl.addNewGroup(mockGroup);
 
-        verify(mockGroup, times(1)).verify();
+        verify(mockGroup, times(1)).verifyName();
         verify(mockConnection, times(1))
                 .prepareStatement(eq("INSERT INTO school_schema.groups (group_name) VALUES (?);"), eq(1));
         verify(mockPreparedStatement, times(1)).executeUpdate();
@@ -221,7 +221,7 @@ class DbManagerTest {
     @Test
     void addNewGroup_shouldLogException_whenUnableToCloseStatement() throws SQLException {
 
-        when(mockGroup.verify()).thenReturn(true);
+        when(mockGroup.verifyName()).thenReturn(true);
 
         when(mockPreparedStatement.getGeneratedKeys()).thenReturn(mockResultSet);
         when(mockResultSet.next()).thenReturn(true);
@@ -235,11 +235,11 @@ class DbManagerTest {
 
     @Test
     void addNewGroup_shouldSkipGroup_whenGroupNameIsIncorrect() throws SQLException {
-        when(mockGroup.verify()).thenReturn(false);
+        when(mockGroup.verifyName()).thenReturn(false);
 
         dbManagerImpl.addNewGroup(mockGroup);
 
-        verify(mockGroup, times(1)).verify();
+        verify(mockGroup, times(1)).verifyName();
         verify(mockDataSource, never()).getConnection();
     }
 
@@ -254,7 +254,7 @@ class DbManagerTest {
 
     @Test
     void addNewGroup_shouldLogException_whenSQLExceptionThrown() throws SQLException {
-        when(mockGroup.verify()).thenReturn(true);
+        when(mockGroup.verifyName()).thenReturn(true);
         when(mockDataSource.getConnection()).thenThrow(SQLException.class);
 
         dbManagerImpl.addNewGroup(mockGroup);

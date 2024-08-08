@@ -70,10 +70,10 @@ public class DataGeneratorImpl implements DataGenerator {
 
             int num1 = random.getRandomValue(Constants.GROUP_NAME_MAX_INT);
             int num2 = random.getRandomValue(Constants.GROUP_NAME_MAX_INT);
-            group.setName(String.format(Constants.GROUP_NAME_FORMAT, char1, char2, num1, num2));
+            group.setGroupName(String.format(Constants.GROUP_NAME_FORMAT, char1, char2, num1, num2));
             groupList.add(group);
 
-            logger.info("creating group -  name: {}", group.getName());
+            logger.info("creating group -  name: {}", group.getGroupName());
         }
         return groupList;
     }
@@ -113,7 +113,7 @@ public class DataGeneratorImpl implements DataGenerator {
             Student currentStudent = studentList.get(i);
             Group currentGroup = groupList.get(randomGroupId);
             currentStudent.setGroupId(currentGroup.getGroupId());
-            currentGroup.addStudent(currentStudent.getStudentId());
+            currentGroup.addStudenId(currentStudent.getStudentId());
             studentList.set(i, currentStudent);
             groupList.set(randomGroupId, currentGroup);
         }
@@ -122,7 +122,7 @@ public class DataGeneratorImpl implements DataGenerator {
     // TODO refactor this method
     private int getRandomGroupId(List<Group> inputList) {
         int randomIndex = random.getRandomValue(inputList.size());
-        if (inputList.get(randomIndex).getStudents().size() >= Constants.MAX_STUDENTS_IN_GROUP) {
+        if (inputList.get(randomIndex).getStudentIdList().size() >= Constants.MAX_STUDENTS_IN_GROUP) {
             randomIndex = getRandomGroupId(inputList);
         }
         return randomIndex;

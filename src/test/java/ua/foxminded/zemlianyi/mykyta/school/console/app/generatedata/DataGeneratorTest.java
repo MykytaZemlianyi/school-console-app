@@ -117,11 +117,11 @@ class DataGeneratorTest {
     void generateGroupList_shouldReturnCorrectGroupList() {
 
         Group group1 = new Group();
-        group1.setName("AA-11");
+        group1.setGroupName("AA-11");
         Group group2 = new Group();
-        group2.setName("BB-22");
+        group2.setGroupName("BB-22");
         Group group3 = new Group();
-        group3.setName("CC-33");
+        group3.setGroupName("CC-33");
         List<Group> expectedGroupList = Arrays.asList(group1, group2, group3);
 
         when(randomMock.getRandomValue(anyInt())).thenReturn(0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3);
@@ -192,7 +192,7 @@ class DataGeneratorTest {
         dataGenerator.assignStudentsToGroups(studentList, groupList);
 
         verify(student).setGroupId(groupId);
-        verify(group).addStudent(studentId);
+        verify(group).addStudenId(studentId);
     }
 
     @Test
@@ -216,7 +216,7 @@ class DataGeneratorTest {
         }
 
         group1.setGroupId(group1Id);
-        group1.setStudents(group1Students);
+        group1.setStudentIdList(group1Students);
 
         group2.setGroupId(group2Id);
 
@@ -224,11 +224,11 @@ class DataGeneratorTest {
 
         dataGenerator.assignStudentsToGroups(studentList, groupList);
 
-        verify(group1, never()).addStudent(studentId);
+        verify(group1, never()).addStudenId(studentId);
         verify(student, never()).setGroupId(group1Id);
 
         verify(student).setGroupId(group2Id);
-        verify(group2).addStudent(studentId);
+        verify(group2).addStudenId(studentId);
     }
 
     @Test

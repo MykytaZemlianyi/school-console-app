@@ -34,7 +34,7 @@ public class ResponseService {
         lines.add("Group | Students");
         for (Group group : groupList) {
             StringBuilder builder = new StringBuilder();
-            builder.append(group.getName());
+            builder.append(group.getGroupName());
             builder.append(Constants.SPACE);
             builder.append(Constants.PIPE);
             builder.append(Constants.SPACE);

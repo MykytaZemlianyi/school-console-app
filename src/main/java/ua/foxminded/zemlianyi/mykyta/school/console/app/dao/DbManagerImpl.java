@@ -82,7 +82,7 @@ public class DbManagerImpl implements DbManager {
 
     public void addNewGroup(Group group) {
 
-        if (group == null || !group.verify()) {
+        if (group == null || !group.verifyName()) {
             logger.warn("Group object is invalid");
             return;
         }
@@ -94,18 +94,18 @@ public class DbManagerImpl implements DbManager {
 
             preparedStatement = connection.prepareStatement(Constants.INSERT_INTO_GROUPS,
                     Statement.RETURN_GENERATED_KEYS);
-            preparedStatement.setString(1, group.getName());
+            preparedStatement.setString(1, group.getGroupName());
             logger.debug(Constants.LOGGER_DB_EXECUTION_INFO_MSG, preparedStatement);
             preparedStatement.executeUpdate();
             resultSet = preparedStatement.getGeneratedKeys();
             if (resultSet.next()) {
                 group.setGroupId(resultSet.getInt(1));
 
-                logger.debug("group_id: {} for group: {}", group.getGroupId(), group.getName());
+                logger.debug("group_id: {} for group: {}", group.getGroupId(), group.getGroupName());
             }
 
         } catch (SQLException e) {
-            logger.error("there is an error occured - {} ,\n name: {}", e, group.getName());
+            logger.error("there is an error occured - {} ,\n name: {}", e, group.getGroupName());
         } finally {
             try {
                 if (resultSet != null) {
@@ -408,7 +408,7 @@ public class DbManagerImpl implements DbManager {
             while (resultSet.next()) {
                 Group group = new Group();
                 group.setGroupId(resultSet.getInt("group_id"));
-                group.setName(resultSet.getString("group_name"));
+                group.setGroupName(resultSet.getString("group_name"));
                 group.setStudentCount(resultSet.getInt("student_count"));
                 groupList.add(group);
             }

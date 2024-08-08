@@ -16,43 +16,28 @@ public class Group {
         this.studentIdList = new ArrayList<>();
     }
 
-    public String getName() {
+    public String getGroupName() {
         return groupName;
     }
 
-    public void setName(String name) {
-        if (name != null)
+    public void setGroupName(String name) {
+        if (name != null && verifyName()) {
+
             this.groupName = name;
+        } else {
+            throw new IllegalArgumentException("group name is invalid");
+        }
     }
 
-    public boolean verify() {
-        return (this.groupName.matches(Constants.GROUP_NAME_REGEX));
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o)
-            return true;
-        if (o == null || getClass() != o.getClass())
-            return false;
-        Group group = (Group) o;
-        return Objects.equals(groupName, group.groupName);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(groupName);
-    }
-
-    public List<Integer> getStudents() {
+    public List<Integer> getStudentIdList() {
         return studentIdList;
     }
 
-    public void setStudents(List<Integer> students) {
+    public void setStudentIdList(List<Integer> students) {
         this.studentIdList = students;
     }
 
-    public void addStudent(Integer student) {
+    public void addStudenId(Integer student) {
         this.studentIdList.add(student);
     }
 
@@ -70,5 +55,24 @@ public class Group {
 
     public void setStudentCount(int studentCount) {
         this.studentCount = studentCount;
+    }
+
+    public boolean verifyName() {
+        return (this.groupName.matches(Constants.GROUP_NAME_REGEX));
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o)
+            return true;
+        if (o == null || getClass() != o.getClass())
+            return false;
+        Group group = (Group) o;
+        return Objects.equals(groupName, group.groupName);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(groupName);
     }
 }

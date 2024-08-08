@@ -27,11 +27,11 @@ public class Course {
         }
     }
 
-    public List<Integer> getStudents() {
+    public List<Integer> getStudentIdList() {
         return studentIdList;
     }
 
-    public void setStudents(List<Integer> students) {
+    public void setStudentIdList(List<Integer> students) {
         this.studentIdList = students;
     }
 
