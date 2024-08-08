@@ -1,5 +1,7 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.Constants;
@@ -8,6 +10,7 @@ public class Group {
     private int groupId;
     private String groupName;
     private int studentCount;
+    private List<Integer> studentIdList = new ArrayList<>();
 
     public String getGroupName() {
         return groupName;
@@ -36,6 +39,19 @@ public class Group {
 
     public void setStudentCount(int studentCount) {
         this.studentCount = studentCount;
+    }
+
+    public List<Integer> getStudentIdList() {
+        return studentIdList;
+    }
+
+    public void setStudentIdList(List<Integer> stidentIdList) {
+        this.studentIdList = stidentIdList;
+    }
+
+    public void addStudentId(Integer studentId) {
+
+        this.studentIdList.add(studentId);
     }
 
     public boolean verifyName() {

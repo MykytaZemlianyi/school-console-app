@@ -113,7 +113,7 @@ public class DataGeneratorImpl implements DataGenerator {
             Student currentStudent = studentList.get(i);
             Group currentGroup = groupList.get(randomGroupId);
             currentStudent.setGroupId(currentGroup.getGroupId());
-            currentGroup.addStudenId(currentStudent.getStudentId());
+            currentGroup.addStudentId(currentStudent.getStudentId());
             studentList.set(i, currentStudent);
             groupList.set(randomGroupId, currentGroup);
         }

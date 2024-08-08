@@ -4,15 +4,23 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.Constants;
+
 public class Student {
     private Integer studentId;
     private Integer groupId;
-    private List<Integer> courseIdList;
+    private List<Integer> courseIdList = new ArrayList<>();
     private String firstName;
     private String lastName;
 
-    public Student() {
-        this.courseIdList = new ArrayList<>();
+    public Integer getStudentId() {
+        return studentId;
+    }
+
+    public void setStudentId(Integer studentId) {
+        if (studentId >= 0) {
+            this.studentId = studentId;
+        }
     }
 
     public String getFirstName() {
@@ -20,9 +28,10 @@ public class Student {
     }
 
     public void setFirstName(String firstName) {
-        if (firstName.length() < 25 && !firstName.isBlank()) {
-            this.firstName = firstName;
+        if (firstName == null || firstName.equals(Constants.EMPTY_STRING)) {
+            throw new IllegalArgumentException("first name is invalid");
         }
+        this.firstName = firstName;
     }
 
     public String getLastName() {
@@ -30,9 +39,10 @@ public class Student {
     }
 
     public void setLastName(String lastName) {
-        if (lastName.length() < 25 && !lastName.isBlank()) {
-            this.lastName = lastName;
+        if (lastName == null || lastName.equals(Constants.EMPTY_STRING)) {
+            throw new IllegalArgumentException("last name is invalid");
         }
+        this.lastName = lastName;
     }
 
     public boolean verify() {
@@ -49,16 +59,6 @@ public class Student {
 
     public void addCourseId(Integer courseId) {
         this.courseIdList.add(courseId);
-    }
-
-    public Integer getStudentId() {
-        return studentId;
-    }
-
-    public void setStudentId(Integer studentId) {
-        if (studentId >= 0) {
-            this.studentId = studentId;
-        }
     }
 
     public Integer getGroupId() {
