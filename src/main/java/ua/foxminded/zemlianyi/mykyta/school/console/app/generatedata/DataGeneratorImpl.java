@@ -118,23 +118,36 @@ public class DataGeneratorImpl implements DataGenerator {
         }
 
         for (int i = 0; i < studentList.size(); i++) {
-            int randomGroupId = getRandomGroupId(groupList);
             Student currentStudent = studentList.get(i);
-            Group currentGroup = groupList.get(randomGroupId);
+
+            Integer randomGroupIndex = getRandomGroupId(groupList, currentStudent);
+
+            Group currentGroup = groupList.get(randomGroupIndex);
             currentStudent.setGroupId(currentGroup.getGroupId());
             currentGroup.addStudentId(currentStudent.getStudentId());
             studentList.set(i, currentStudent);
-            groupList.set(randomGroupId, currentGroup);
+            groupList.set(randomGroupIndex, currentGroup);
         }
     }
 
-    // TODO refactor this method
-    private int getRandomGroupId(List<Group> inputList) {
-        int randomIndex = random.getRandomValue(inputList.size());
-        if (inputList.get(randomIndex).getStudentIdList().size() >= Constants.MAX_STUDENTS_IN_GROUP) {
-            randomIndex = getRandomGroupId(inputList);
+    private Integer getRandomGroupId(List<Group> inputList, Student student) {
+        Integer chosenGroupIndex = null;
+
+        while (chosenGroupIndex == null) {
+            int randomIndex = random.getRandomValue(inputList.size());
+
+            Group currentGroup = inputList.get(randomIndex);
+
+            if (currentGroup.getStudentIdList().size() < Constants.MAX_STUDENTS_IN_GROUP
+                    && !(currentGroup.getStudentIdList().contains(student.getStudentId()))) {
+                chosenGroupIndex = randomIndex;
+            } else {
+                logger.warn("cannot assign student with id: {} to group with id: {}. \n studentIdList size - {}",
+                        student.getStudentId(), currentGroup.getGroupId(), currentGroup.getStudentIdList().size());
+            }
         }
-        return randomIndex;
+
+        return chosenGroupIndex;
     }
 
     public void assignStudentsToCourses(List<Student> studentList, List<Course> coursesList) {

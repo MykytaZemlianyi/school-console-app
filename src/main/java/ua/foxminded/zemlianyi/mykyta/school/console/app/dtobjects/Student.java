@@ -76,12 +76,13 @@ public class Student {
         if (o == null || getClass() != o.getClass())
             return false;
         Student student = (Student) o;
-        return Objects.equals(firstName, student.firstName) && Objects.equals(lastName, student.lastName);
+        return Objects.equals(firstName, student.firstName) && Objects.equals(lastName, student.lastName)
+                && Objects.equals(studentId, student.studentId) && Objects.equals(groupId, student.groupId);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(firstName, lastName);
+        return Objects.hash(firstName, lastName, studentId, groupId);
     }
 
 }
