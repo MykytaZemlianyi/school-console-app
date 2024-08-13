@@ -1,13 +1,10 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.ui;
 
+import java.util.InputMismatchException;
 import java.util.Scanner;
-
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 
 public class InputReader {
     private Scanner scanner;
-    private static Logger logger = LogManager.getLogger(InputReader.class.getName());
 
     public InputReader() {
         this.scanner = new Scanner(System.in);
@@ -18,24 +15,15 @@ public class InputReader {
     }
 
     public Integer readUserInteger() {
-        String userInput = readUserInput();
-        Integer convertedInput = convertInputStringToInt(userInput);
-
-        if (convertedInput == null) {
-            convertedInput = readUserInteger();
+        Integer userInteger = null;
+        while (userInteger == null) {
+            try {
+                userInteger = scanner.nextInt();
+                scanner.nextLine();
+            } catch (InputMismatchException e) {
+                scanner.nextLine();
+            }
         }
-
-        return convertedInput;
+        return userInteger;
     }
-
-    private Integer convertInputStringToInt(String userInput) {
-        Integer convertToInt = null;
-        try {
-            convertToInt = Integer.parseInt(userInput);
-        } catch (NumberFormatException e) {
-            logger.error("unable to convert {} to integer: {}", userInput, e);
-        }
-        return convertToInt;
-    }
-
 }

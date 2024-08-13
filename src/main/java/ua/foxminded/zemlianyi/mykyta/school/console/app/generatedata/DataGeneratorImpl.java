@@ -165,8 +165,7 @@ public class DataGeneratorImpl implements DataGenerator {
             for (int j = 0; j < Constants.MAX_COURSES_FOR_STUDENT; j++) {
                 int randomCourseIndex = random.getRandomValue(coursesList.size());
                 Course randomCourse = coursesList.get(randomCourseIndex);
-                if (!currentStudent.getCourseIdList().contains(randomCourse.getCourseId())
-                        || currentStudent.getCourseIdList().size() > Constants.MAX_COURSES_FOR_STUDENT) {
+                if (!currentStudent.getCourseIdList().contains(randomCourse.getCourseId())) {
                     currentStudent.addCourseId(randomCourse.getCourseId());
                     randomCourse.setStudent(currentStudent.getStudentId());
                     studentList.set(i, currentStudent);
