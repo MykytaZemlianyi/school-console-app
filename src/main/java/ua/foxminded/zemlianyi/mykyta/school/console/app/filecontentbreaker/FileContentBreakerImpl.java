@@ -6,6 +6,8 @@ import java.util.List;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.Constants;
+
 public class FileContentBreakerImpl implements FileContentBreaker {
     private static Logger logger = LogManager.getLogger(FileContentBreakerImpl.class);
 
@@ -20,9 +22,9 @@ public class FileContentBreakerImpl implements FileContentBreaker {
         StringBuilder queryBuilder = new StringBuilder();
 
         for (String line : queryFileContent) {
-            queryBuilder.append(line).append("\n");
+            queryBuilder.append(line).append(Constants.NEXT_LINE_SYMBOL);
 
-            if (line.trim().endsWith(";")) {
+            if (line.trim().endsWith(Constants.SEMICOLON)) {
                 queryList.add(queryBuilder.toString().trim());
                 queryBuilder.setLength(0);
             }
