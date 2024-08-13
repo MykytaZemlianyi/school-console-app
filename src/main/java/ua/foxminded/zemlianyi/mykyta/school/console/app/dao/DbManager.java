@@ -9,17 +9,17 @@ import java.util.List;
 public interface DbManager {
     void executeSqlBatchStatements(List<String> queryList);
 
-    void fillGroupTableFromList(List<Group> groupList);
+    List<Group> fillGroupTableFromList(List<Group> groupList);
 
-    void addNewGroup(Group group);
+    Group addNewGroup(Group group);
 
-    void fillStudentTableFromStudentList(List<Student> studentList);
+    List<Student> fillStudentTableFromStudentList(List<Student> studentList);
 
-    void addNewStudent(Student student);
+    Student addNewStudent(Student student);
 
-    void fillCourseTableFromCourseList(List<Course> courseList);
+    List<Course> fillCourseTableFromCourseList(List<Course> courseList);
 
-    void addNewCourse(Course course);
+    Course addNewCourse(Course course);
 
     void updateStudentGroupRelationsInDB(List<Student> studentList);
 

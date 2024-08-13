@@ -35,7 +35,7 @@ public class Main {
         FileContentBreaker fileContentBreakerImpl = new FileContentBreakerImpl();
         List<String> sqlFileContent = fileContentBreakerImpl.breakQueryFile(fileReaderService.getFileContent(sqlFile));
 
-//        dbManagerImpl.executeSqlBatchStatements(sqlFileContent);
+        dbManagerImpl.executeSqlBatchStatements(sqlFileContent);
 
         File firstNamesFile = new File(Constants.FIRST_NAME_FILE_PATH);
         List<String> firstNamesList = fileReaderService.getFileContent(firstNamesFile);
@@ -49,8 +49,8 @@ public class Main {
 
         DataProviderImpl dataProvider = new DataProviderImpl(dataGenerator, dbManagerImpl);
 
-//        dataProvider.generateAndPushToDB(firstNamesList, lastNamesList, coursesNamesList,
-//                Constants.GROUP_LIST_MAX_CAPACITY, Constants.STUDENT_LIST_MAX_CAPACITY);
+        dataProvider.generateAndPushToDB(firstNamesList, lastNamesList, coursesNamesList,
+                Constants.GROUP_LIST_MAX_CAPACITY, Constants.STUDENT_LIST_MAX_CAPACITY);
 
         InputReader inputReader = new InputReader();
         ResponseService responseService = new ResponseService(inputReader, dbManagerImpl);

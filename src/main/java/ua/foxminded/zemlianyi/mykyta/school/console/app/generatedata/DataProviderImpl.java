@@ -24,9 +24,9 @@ public class DataProviderImpl {
 
         List<Course> courseList = dataGenerator.generateCourseList(coursesNamesList);
 
-        dbManager.fillGroupTableFromList(groupList);
-        dbManager.fillStudentTableFromStudentList(studentList);
-        dbManager.fillCourseTableFromCourseList(courseList);
+        groupList = dbManager.fillGroupTableFromList(groupList);
+        studentList = dbManager.fillStudentTableFromStudentList(studentList);
+        courseList = dbManager.fillCourseTableFromCourseList(courseList);
 
         dataGenerator.assignStudentsToGroups(studentList, groupList);
         dataGenerator.assignStudentsToCourses(studentList, courseList);

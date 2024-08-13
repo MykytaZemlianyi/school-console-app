@@ -50,69 +50,70 @@ public class DbManagerImpl implements DbManager {
 
     }
 
-    public void fillGroupTableFromList(List<Group> groupList) {
+    public List<Group> fillGroupTableFromList(List<Group> groupList) {
         verifyList(groupList, "Group list");
-
-        for (int i = 0; i < groupList.size(); i++) {
-            Group group = groupList.get(i);
-            addNewGroup(group);
-            groupList.set(i, group);
+        List<Group> updatedGroupList = new ArrayList<>();
+        for (Group group : groupList) {
+            Group updatedGroup = addNewGroup(group);
+            updatedGroupList.add(updatedGroup);
         }
+        return groupList;
     }
 
-    public void addNewGroup(Group group) {
-
+    public Group addNewGroup(Group group) {
         if (group == null || !group.verifyName()) {
             logger.warn("Group object is invalid");
-            return;
+            return null;
         }
 
+        Group updatedGroup = group;
         try (Connection connection = dataSource.getConnection();
                 PreparedStatement preparedStatement = connection.prepareStatement(Constants.INSERT_INTO_GROUPS,
                         Statement.RETURN_GENERATED_KEYS)) {
 
-            preparedStatement.setString(1, group.getGroupName());
+            preparedStatement.setString(1, updatedGroup.getGroupName());
             logger.debug(Constants.LOGGER_DB_EXECUTION_INFO_MSG, preparedStatement);
             preparedStatement.executeUpdate();
 
             try (ResultSet resultSet = preparedStatement.getGeneratedKeys()) {
                 if (resultSet.next()) {
-                    group.setGroupId(resultSet.getInt(1));
-                    logger.debug("group_id: {} for group: {}", group.getGroupId(), group.getGroupName());
+                    updatedGroup.setGroupId(resultSet.getInt(1));
+                    logger.debug("group_id: {} for group: {}", updatedGroup.getGroupId(), updatedGroup.getGroupName());
                 }
             }
 
         } catch (SQLException e) {
-            logger.error("there is an error occured - {} ,\n name: {}", e, group.getGroupName());
+            logger.error("there is an error occured - {} ,\n name: {}", e, updatedGroup.getGroupName());
         }
+        return updatedGroup;
     }
 
-    public void fillStudentTableFromStudentList(List<Student> studentList) {
-
+    public List<Student> fillStudentTableFromStudentList(List<Student> studentList) {
         verifyList(studentList, Constants.STUDENT_LIST_NAME);
 
-        for (int i = 0; i < studentList.size(); i++) {
-            Student student = studentList.get(i);
-            addNewStudent(student);
-            studentList.set(i, student);
+        List<Student> updatedStudentList = new ArrayList<>();
+        for (Student student : studentList) {
+            Student updatedStudent = addNewStudent(student);
+            updatedStudentList.add(updatedStudent);
         }
+        return updatedStudentList;
     }
 
-    public void addNewStudent(Student student) {
-
-        if (student == null || !student.verify()) {
+    public Student addNewStudent(Student student) {
+        Student newStudent = student;
+        if (newStudent == null || !newStudent.verify()) {
             logger.warn("Student object is invalid");
-            return;
+            return null;
         }
 
         try (Connection connection = dataSource.getConnection();
                 PreparedStatement preparedStatement = connection.prepareStatement(Constants.INSERT_INTO_STUDENT,
                         Statement.RETURN_GENERATED_KEYS)) {
 
-            preparedStatement.setString(1, student.getFirstName());
-            preparedStatement.setString(2, student.getLastName());
-            if (student.getGroupId() != null) {
-                preparedStatement.setInt(3, student.getGroupId());
+            preparedStatement.setString(1, newStudent.getFirstName());
+            preparedStatement.setString(2, newStudent.getLastName());
+            if (newStudent.getGroupId() != null) {
+                preparedStatement.setInt(3, newStudent.getGroupId());
             } else {
                 preparedStatement.setNull(3, java.sql.Types.INTEGER);
             }
@@ -122,34 +123,39 @@ public class DbManagerImpl implements DbManager {
 
             try (ResultSet resultSet = preparedStatement.getGeneratedKeys()) {
                 if (resultSet.next()) {
-                    student.setStudentId(resultSet.getInt(1));
-                    logger.debug("student_id: {}. for student: {}", student.getStudentId(), student.getFirstName());
+                    newStudent.setStudentId(resultSet.getInt(1));
+                    logger.debug("student_id: {}. for student: {}", newStudent.getStudentId(),
+                            newStudent.getFirstName());
+                    return newStudent;
                 }
             }
 
         } catch (SQLException e) {
             logger.error("there is an error occured - {} ,\n first name: {}, \n last name: {}", e,
-                    student.getFirstName(), student.getLastName());
+                    newStudent.getFirstName(), newStudent.getLastName());
         }
+        return newStudent;
     }
 
-    public void fillCourseTableFromCourseList(List<Course> courseList) {
-
+    public List<Course> fillCourseTableFromCourseList(List<Course> courseList) {
         verifyList(courseList, Constants.COURSE_LIST_NAME);
 
-        for (int i = 0; i < courseList.size(); i++) {
-            Course course = courseList.get(i);
-            addNewCourse(course);
+        List<Course> updatedCourseList = new ArrayList<>();
 
-            courseList.set(i, course);
+        for (Course course : courseList) {
+            Course updatedCourse = addNewCourse(course);
+
+            updatedCourseList.add(updatedCourse);
         }
+        return updatedCourseList;
     }
 
-    public void addNewCourse(Course course) {
+    public Course addNewCourse(Course course) {
         if (course == null || !course.verify()) {
             logger.warn("Course object is invalid");
-            return;
+            return null;
         }
+        Course updatedCourse = course;
 
         try (Connection connection = dataSource.getConnection();
                 PreparedStatement preparedStatement = connection.prepareStatement(Constants.INSERT_INTO_COURSE,
@@ -164,13 +170,14 @@ public class DbManagerImpl implements DbManager {
 
             try (ResultSet resultSet = preparedStatement.getGeneratedKeys();) {
                 if (resultSet.next()) {
-                    course.setCourseId(resultSet.getInt(1));
+                    updatedCourse.setCourseId(resultSet.getInt(1));
                 }
             }
 
         } catch (SQLException e) {
-            logger.error("there is an error occured - {} ,\n  name: {}", e, course.getName());
+            logger.error("there is an error occured - {} ,\n  name: {}", e, updatedCourse.getName());
         }
+        return updatedCourse;
     }
 
     public void updateStudentGroupRelationsInDB(List<Student> studentList) {
