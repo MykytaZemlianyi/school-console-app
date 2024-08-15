@@ -6,21 +6,24 @@ import java.util.List;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.Constants;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.DbManager;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.StudentDbManager;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Course;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Group;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Student;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.ui.InputReader;
+import ua.foxmonded.zemlianyi.mykyta.school.console.app.Constants;
 
 public class ResponseService {
     private static Logger logger = LogManager.getLogger(ResponseService.class.getName());
     InputReader inputReader;
     DbManager dbManager;
+    StudentDbManager studentDbManager;
 
-    public ResponseService(InputReader inputReader, DbManager dbManagerImpl) {
+    public ResponseService(InputReader inputReader, DbManager dbManagerImpl, StudentDbManager studentDbManager) {
         this.inputReader = inputReader;
         this.dbManager = dbManagerImpl;
+        this.studentDbManager = studentDbManager;
     }
 
     public List<String> findGroupWithLessOrEqualStudent() {
@@ -47,7 +50,7 @@ public class ResponseService {
     public List<String> findAllStudentsInCourse() {
         System.out.print("Please enter course name you want to find: ");
         String userResponse = inputReader.readUserInput();
-        return prepareStudentListForStudentInCourse(dbManager.findStudentsByCourseName(userResponse));
+        return prepareStudentListForStudentInCourse(studentDbManager.findStudentsByCourseName(userResponse));
     }
 
     private List<String> prepareStudentListForStudentInCourse(List<Student> studentList) {
@@ -79,7 +82,7 @@ public class ResponseService {
         System.out.print("Please enter groupId for student: ");
         Integer groupId = inputReader.readUserInteger();
 
-        dbManager.addNewStudent(prepareStudentObject(firstName, lastName, groupId));
+        studentDbManager.addNewStudent(prepareStudentObject(firstName, lastName, groupId));
 
         lines.add("Student added successfully");
         return lines;
@@ -99,7 +102,7 @@ public class ResponseService {
 
         int studentId = inputReader.readUserInteger();
 
-        dbManager.deleteStudent(studentId);
+        studentDbManager.deleteStudent(studentId);
         lines.add("Student deleted successfully");
         return lines;
     }
@@ -113,12 +116,12 @@ public class ResponseService {
         System.out.print("Select course: ");
         int courseId = inputReader.readUserInteger();
 
-        List<Student> studentList = dbManager.findStudentsThatAreNotOnCourse(courseId);
+        List<Student> studentList = studentDbManager.findStudentsThatAreNotOnCourse(courseId);
         printToConsole(prepareStudentListForStudentInCourse(studentList));
         System.out.print("Select student: ");
         int studentId = inputReader.readUserInteger();
 
-        dbManager.assignStudentToCourses(prepareStudent(studentId, courseId));
+        studentDbManager.assignStudentToCourses(prepareStudent(studentId, courseId));
         lines.add("Student added to the course successfully");
         return lines;
     }
@@ -158,7 +161,7 @@ public class ResponseService {
         System.out.println("Select course you want to remove: ");
         int courseId = inputReader.readUserInteger();
 
-        dbManager.removeStudentFromCourse(studentId, courseId);
+        studentDbManager.removeStudentFromCourse(studentId, courseId);
 
         lines.add("student removed from course successfully");
         return lines;

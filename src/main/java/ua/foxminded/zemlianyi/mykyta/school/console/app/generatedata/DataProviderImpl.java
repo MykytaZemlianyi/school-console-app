@@ -3,17 +3,20 @@ package ua.foxminded.zemlianyi.mykyta.school.console.app.generatedata;
 import java.util.List;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.DbManager;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.StudentDbManager;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Course;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Group;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Student;
 
 public class DataProviderImpl {
-    DataGeneratorImpl dataGenerator;
-    DbManager dbManager;
+    private DataGeneratorImpl dataGenerator;
+    private DbManager dbManager;
+    private StudentDbManager studentDbManager;
 
-    public DataProviderImpl(DataGeneratorImpl dataGenerator, DbManager dbManagerImpl) {
+    public DataProviderImpl(DataGeneratorImpl dataGenerator, DbManager dbManager, StudentDbManager studentDbManager) {
         this.dataGenerator = dataGenerator;
-        this.dbManager = dbManagerImpl;
+        this.dbManager = dbManager;
+        this.studentDbManager = studentDbManager;
     }
 
     public void generateAndPushToDB(List<String> firstNamesList, List<String> lastNamesList,
@@ -25,13 +28,13 @@ public class DataProviderImpl {
         List<Course> courseList = dataGenerator.generateCourseList(coursesNamesList);
 
         groupList = dbManager.fillGroupTableFromList(groupList);
-        studentList = dbManager.fillStudentTableFromStudentList(studentList);
+        studentList = studentDbManager.fillStudentTableFromStudentList(studentList);
         courseList = dbManager.fillCourseTableFromCourseList(courseList);
 
         dataGenerator.assignStudentsToGroups(studentList, groupList);
         dataGenerator.assignStudentsToCourses(studentList, courseList);
 
-        dbManager.updateStudentGroupRelationsInDB(studentList);
-        dbManager.updateStudentCourseRelationsInDB(studentList);
+        studentDbManager.updateStudentGroupRelationsInDB(studentList);
+        studentDbManager.updateStudentCourseRelationsInDB(studentList);
     }
 }

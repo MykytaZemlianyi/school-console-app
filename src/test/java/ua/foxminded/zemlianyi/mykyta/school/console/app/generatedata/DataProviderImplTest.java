@@ -2,8 +2,8 @@ package ua.foxminded.zemlianyi.mykyta.school.console.app.generatedata;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.DbManager;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.StudentDbManager;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Course;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Group;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Student;
@@ -17,13 +17,15 @@ class DataProviderImplTest {
 
     private DataGeneratorImpl dataGenerator;
     private DbManager dbManager;
+    private StudentDbManager studentDbManager;
     private DataProviderImpl dataProvider;
 
     @BeforeEach
     void setUp() {
         dataGenerator = mock(DataGeneratorImpl.class);
         dbManager = mock(DbManager.class);
-        dataProvider = new DataProviderImpl(dataGenerator, dbManager);
+        studentDbManager = mock(StudentDbManager.class);
+        dataProvider = new DataProviderImpl(dataGenerator, dbManager, studentDbManager);
     }
 
     @Test
@@ -43,6 +45,10 @@ class DataProviderImplTest {
                 .thenReturn(mockStudentList);
         when(dataGenerator.generateCourseList(coursesNamesList)).thenReturn(mockCourseList);
 
+        when(dbManager.fillGroupTableFromList(mockGroupList)).thenReturn(mockGroupList);
+        when(studentDbManager.fillStudentTableFromStudentList(mockStudentList)).thenReturn(mockStudentList);
+        when(dbManager.fillCourseTableFromCourseList(mockCourseList)).thenReturn(mockCourseList);
+
         dataProvider.generateAndPushToDB(firstNamesList, lastNamesList, coursesNamesList, groupListSize,
                 studentListSize);
 
@@ -51,13 +57,13 @@ class DataProviderImplTest {
         verify(dataGenerator).generateCourseList(coursesNamesList);
 
         verify(dbManager).fillGroupTableFromList(mockGroupList);
-        verify(dbManager).fillStudentTableFromStudentList(mockStudentList);
+        verify(studentDbManager).fillStudentTableFromStudentList(mockStudentList);
         verify(dbManager).fillCourseTableFromCourseList(mockCourseList);
 
         verify(dataGenerator).assignStudentsToGroups(mockStudentList, mockGroupList);
         verify(dataGenerator).assignStudentsToCourses(mockStudentList, mockCourseList);
 
-        verify(dbManager).updateStudentGroupRelationsInDB(mockStudentList);
-        verify(dbManager).updateStudentCourseRelationsInDB(mockStudentList);
+        verify(studentDbManager).updateStudentGroupRelationsInDB(mockStudentList);
+        verify(studentDbManager).updateStudentCourseRelationsInDB(mockStudentList);
     }
 }

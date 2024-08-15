@@ -3,7 +3,8 @@ package ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.Constants;
+
+import ua.foxmonded.zemlianyi.mykyta.school.console.app.Constants;
 
 public class Course {
     private int courseId;
