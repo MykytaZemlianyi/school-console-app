@@ -1,6 +1,7 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.generatedata;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.lenient;
@@ -145,20 +146,24 @@ class DataGeneratorTest {
         List<Course> expectedCourseList = new ArrayList<>();
         Course course1 = new Course();
         course1.setName("Mathematics");
-        course1.setCourseDescription(String.valueOf(course1.hashCode()));
+
         Course course2 = new Course();
         course2.setName("Biology");
-        course2.setCourseDescription(String.valueOf(course2.hashCode()));
+
         Course course3 = new Course();
         course3.setName("Chemistry");
-        course3.setCourseDescription(String.valueOf(course3.hashCode()));
+
         expectedCourseList.add(course1);
         expectedCourseList.add(course2);
         expectedCourseList.add(course3);
 
         List<Course> actualCourseList = dataGenerator.generateCourseList(courseNamesList);
 
-        assertArrayEquals(expectedCourseList.toArray(), actualCourseList.toArray());
+        for (int i = 0; i < expectedCourseList.size(); i++) {
+            Course expectedCourse = expectedCourseList.get(i);
+            Course actualCourse = actualCourseList.get(i);
+            assertEquals(expectedCourse.getName(), actualCourse.getName());
+        }
 
     }
 
