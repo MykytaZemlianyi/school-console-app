@@ -91,4 +91,9 @@ public class Constants {
     public static final String COURSE_LIST_NAME = "Course list";
 
     public static final int INDEX_COLUMN_WIDTH = 3;
+    public static final int COURSE_DESCRIPTION_WORD_COUNT = 10;
+    public static final int COURSE_DESCRIPTION_WORD_MIN_LENGHT = 3;
+    public static final int COURSE_DESCRIPTION_WORD_MAX_LENGHT = 10;
+    public static final char COURSE_DESCRIPTION_WORD_START_ASCII_CODE = 97;
+    public static final int COURSE_DESCRIPTION_WORD_END_ASCII_CODE = 122;
 }

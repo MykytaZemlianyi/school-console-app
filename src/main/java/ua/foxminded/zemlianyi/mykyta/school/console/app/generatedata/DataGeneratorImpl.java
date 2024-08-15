@@ -99,12 +99,36 @@ public class DataGeneratorImpl implements DataGenerator {
         for (int i = 0; i < coursesNames.size(); i++) {
             Course course = new Course();
             course.setName(coursesNames.get(i));
-            course.setCourseDescription(String.valueOf(course.hashCode()));
+            course.setCourseDescription(generateDescription(Constants.COURSE_DESCRIPTION_WORD_COUNT));
             courseList.add(course);
 
             logger.info("creating course - , name: {}", course.getName());
         }
         return courseList;
+    }
+
+    private String generateDescription(int wordCount) {
+        StringBuilder descBuilder = new StringBuilder();
+        for (int i = 0; i < wordCount; i++) {
+            descBuilder.append(generateWord());
+            descBuilder.append(Constants.SPACE);
+        }
+
+        return descBuilder.toString();
+    }
+
+    private String generateWord() {
+        StringBuilder wordBuilder = new StringBuilder();
+
+        int randomWordLength = random.getRandomValue(Constants.COURSE_DESCRIPTION_WORD_MIN_LENGHT,
+                Constants.COURSE_DESCRIPTION_WORD_MAX_LENGHT);
+
+        for (int i = 0; i < randomWordLength; i++) {
+            wordBuilder.append((char) (random.getRandomValue(Constants.COURSE_DESCRIPTION_WORD_START_ASCII_CODE,
+                    Constants.COURSE_DESCRIPTION_WORD_END_ASCII_CODE)));
+        }
+
+        return wordBuilder.toString();
     }
 
     public void assignStudentsToGroups(List<Student> studentList, List<Group> groupList) {
@@ -151,6 +175,7 @@ public class DataGeneratorImpl implements DataGenerator {
     }
 
     public void assignStudentsToCourses(List<Student> studentList, List<Course> coursesList) {
+
         if (studentList == null || studentList.isEmpty()) {
             logger.error("Student list is null or empty");
             throw new IllegalArgumentException("Student list is null or empty");
@@ -172,6 +197,13 @@ public class DataGeneratorImpl implements DataGenerator {
                     coursesList.set(randomCourseIndex, randomCourse);
                 }
             }
+        }
+    }
+
+    public static void verifyList(List<?> list, String listName) {
+        if (list == null || list.isEmpty()) {
+            logger.error("{} is null or empty", listName);
+            throw new IllegalArgumentException(listName + "list is null or empty");
         }
     }
 
