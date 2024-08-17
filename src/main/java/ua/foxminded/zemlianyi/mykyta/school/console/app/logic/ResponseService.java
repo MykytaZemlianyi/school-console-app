@@ -54,8 +54,8 @@ public class ResponseService {
 
     public List<String> findAllStudentsInCourse() {
         System.out.print("Please enter course name you want to find: ");
-        String userResponse = inputReader.readUserInput();
-        return prepareStudentListForStudentInCourse(studentDbManager.findStudentsByCourseName(userResponse));
+        String courseName = inputReader.readUserInput();
+        return prepareStudentListForStudentInCourse(studentDbManager.findStudentsByCourseName(courseName));
     }
 
     private List<String> prepareStudentListForStudentInCourse(List<Student> studentList) {

@@ -2,6 +2,7 @@ package ua.foxminded.zemlianyi.mykyta.school.console.app.ui;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -12,11 +13,11 @@ import ua.foxmonded.zemlianyi.mykyta.school.console.app.Constants;
 public class Screen {
     private static Logger logger = LogManager.getLogger(Screen.class.getName());
     InputReader inputReader;
-    List<MenuOption> optionList;
+    Map<Integer, MenuOption> optionList;
     List<String> startScreen;
     List<String> resultScreen;
 
-    public Screen(List<MenuOption> optionList, InputReader inputReader) {
+    public Screen(Map<Integer, MenuOption> optionList, InputReader inputReader) {
         if (optionList == null || optionList.isEmpty()) {
             logger.error("option list is null or empty");
             throw new IllegalArgumentException("option list is null or empty");
@@ -66,16 +67,12 @@ public class Screen {
         printToConsole(createMenuOperations());
     }
 
-    public List<MenuOption> getChoiceList() {
+    public Map<Integer, MenuOption> getChoiceList() {
         return optionList;
     }
 
     public MenuOption getChoiceFromList(int choiceId) {
-        if (choiceId >= 0 && choiceId < optionList.size()) {
-            return optionList.get(choiceId);
-        } else {
-            return null;
-        }
+        return optionList.get(choiceId);
     }
 
     public void setResultScreen(List<String> resultScreen) {
@@ -85,7 +82,7 @@ public class Screen {
     private List<String> createStartScreen() {
         List<String> lines = new ArrayList<>();
 
-        for (int i = 0; i < optionList.size(); i++) {
+        for (int i = 1; i < optionList.size(); i++) {
             MenuOption currentOption = optionList.get(i);
             StringBuilder builder = new StringBuilder();
             builder.append(i);

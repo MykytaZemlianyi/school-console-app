@@ -292,7 +292,7 @@ class DataGeneratorTest {
 
     @Test
     void assignStudentToCourses_shouldAssignStudentOnSecondCourseIfStudentAlreadyOnFirstCourseCourse() {
-
+        // TODO find ghost bug in this test
         lenient().when(randomMock.getRandomValue(anyInt())).thenReturn(0, 1);
 
         List<Integer> courseIdList = new ArrayList<>();
