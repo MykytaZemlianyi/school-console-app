@@ -34,7 +34,6 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Group;
 
 class GroupDbManagerImplTest {
 
-    List<String> queryList;
     GroupDbManagerImpl groupDbManager;
 
     @Mock

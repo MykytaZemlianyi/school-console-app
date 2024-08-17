@@ -307,7 +307,7 @@ class DataGeneratorTest {
         course1.setCourseId(1);
 
         Course course2 = spy(new Course());
-        course1.setCourseId(1);
+        course2.setCourseId(2);
 
         List<Course> courseList = Arrays.asList(course1, course2);
 

@@ -6,6 +6,8 @@ import java.util.List;
 import org.postgresql.ds.PGSimpleDataSource;
 
 import ua.foxminded.zemlianyi.mykyta.formula1reports.filereader.FileReaderServiceImpl;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.CourseDbManager;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.CourseDbManagerImpl;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.DbManager;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.DbManagerImpl;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.GroupDbManager;
@@ -36,6 +38,8 @@ public class Main {
         DbManager dbManagerImpl = new DbManagerImpl(dataSource);
         StudentDbManager studentDbManagerImpl = new StudentDbManagerImpl(dataSource);
         GroupDbManager groupDbManager = new GroupDbManagerImpl(dataSource);
+        CourseDbManager courseDbManager = new CourseDbManagerImpl(dataSource);
+
         FileReaderServiceImpl fileReaderService = new FileReaderServiceImpl();
         File sqlFile = new File(Constants.TABLE_CREATION_SQL_FILE_PATH);
 
@@ -51,15 +55,15 @@ public class Main {
         File coursesNamesFile = new File(Constants.COURSES_NAME_FILE_PATH);
         List<String> coursesNamesList = fileReaderService.getFileContent(coursesNamesFile);
 
-        DataProviderImpl dataProvider = new DataProviderImpl(dataGenerator, dbManagerImpl, studentDbManagerImpl,
-                groupDbManager);
+        DataProviderImpl dataProvider = new DataProviderImpl(dataGenerator, studentDbManagerImpl, groupDbManager,
+                courseDbManager);
 
         dataProvider.generateAndPushToDB(firstNamesList, lastNamesList, coursesNamesList,
                 Constants.GROUP_LIST_MAX_CAPACITY, Constants.STUDENT_LIST_MAX_CAPACITY);
 
         InputReader inputReader = new InputReader();
-        ResponseService responseService = new ResponseService(inputReader, dbManagerImpl, studentDbManagerImpl,
-                groupDbManager);
+        ResponseService responseService = new ResponseService(inputReader, studentDbManagerImpl, groupDbManager,
+                courseDbManager);
         MenuOptionCreator menuOptionCreator = new MenuOptionCreator(responseService);
 
         Screen screen = new Screen(menuOptionCreator.createStartMenu(), inputReader);

@@ -1,35 +1,29 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.generatedata;
 
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.DbManager;
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.StudentDbManager;
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.GroupDbManager;
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Course;
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Group;
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Student;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import java.util.Arrays;
 import java.util.List;
 
-import static org.mockito.Mockito.*;
+import org.junit.jupiter.api.Test;
+
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.CourseDbManager;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.GroupDbManager;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.StudentDbManager;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Course;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Group;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Student;
 
 class DataProviderImplTest {
 
-    private DataGeneratorImpl dataGenerator;
-    private DbManager dbManager;
-    private StudentDbManager studentDbManager;
-    private GroupDbManager groupDbManager;
-    private DataProviderImpl dataProvider;
-
-    @BeforeEach
-    void setUp() {
-        dataGenerator = mock(DataGeneratorImpl.class);
-        dbManager = mock(DbManager.class);
-        studentDbManager = mock(StudentDbManager.class);
-        groupDbManager = mock(GroupDbManager.class);
-        dataProvider = new DataProviderImpl(dataGenerator, dbManager, studentDbManager, groupDbManager);
-    }
+    private DataGeneratorImpl dataGenerator = mock(DataGeneratorImpl.class);
+    private StudentDbManager studentDbManager = mock(StudentDbManager.class);
+    private GroupDbManager groupDbManager = mock(GroupDbManager.class);
+    private CourseDbManager courseDbManager = mock(CourseDbManager.class);
+    private DataProviderImpl dataProvider = new DataProviderImpl(dataGenerator, studentDbManager, groupDbManager,
+            courseDbManager);
 
     @Test
     void generateAndPushToDB_shouldGenerateAndPushData() {
@@ -50,7 +44,7 @@ class DataProviderImplTest {
 
         when(groupDbManager.fillGroupTableFromList(mockGroupList)).thenReturn(mockGroupList);
         when(studentDbManager.fillStudentTableFromStudentList(mockStudentList)).thenReturn(mockStudentList);
-        when(dbManager.fillCourseTableFromCourseList(mockCourseList)).thenReturn(mockCourseList);
+        when(courseDbManager.fillCourseTableFromCourseList(mockCourseList)).thenReturn(mockCourseList);
 
         dataProvider.generateAndPushToDB(firstNamesList, lastNamesList, coursesNamesList, groupListSize,
                 studentListSize);
@@ -61,7 +55,7 @@ class DataProviderImplTest {
 
         verify(groupDbManager).fillGroupTableFromList(mockGroupList);
         verify(studentDbManager).fillStudentTableFromStudentList(mockStudentList);
-        verify(dbManager).fillCourseTableFromCourseList(mockCourseList);
+        verify(courseDbManager).fillCourseTableFromCourseList(mockCourseList);
 
         verify(dataGenerator).assignStudentsToGroups(mockStudentList, mockGroupList);
         verify(dataGenerator).assignStudentsToCourses(mockStudentList, mockCourseList);

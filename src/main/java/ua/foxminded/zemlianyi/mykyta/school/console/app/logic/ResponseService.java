@@ -6,7 +6,7 @@ import java.util.List;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.DbManager;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.CourseDbManager;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.GroupDbManager;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.StudentDbManager;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Course;
@@ -18,16 +18,17 @@ import ua.foxmonded.zemlianyi.mykyta.school.console.app.Constants;
 public class ResponseService {
     private static Logger logger = LogManager.getLogger(ResponseService.class.getName());
     private InputReader inputReader;
-    private DbManager dbManager;
     private StudentDbManager studentDbManager;
     private GroupDbManager groupDbManager;
+    private CourseDbManager courseDbManager;
 
-    public ResponseService(InputReader inputReader, DbManager dbManagerImpl, StudentDbManager studentDbManager,
-            GroupDbManager groupDbManager) {
+    public ResponseService(InputReader inputReader, StudentDbManager studentDbManager, GroupDbManager groupDbManager,
+            CourseDbManager courseDbManager) {
         this.inputReader = inputReader;
-        this.dbManager = dbManagerImpl;
         this.studentDbManager = studentDbManager;
         this.groupDbManager = groupDbManager;
+        this.courseDbManager = courseDbManager;
+
     }
 
     public List<String> findGroupWithLessOrEqualStudent() {
@@ -113,7 +114,7 @@ public class ResponseService {
 
     public List<String> addStudentToCourse() {
         List<String> lines = new ArrayList<>();
-        List<Course> courseList = dbManager.getCourses();
+        List<Course> courseList = courseDbManager.getCourses();
 
         printToConsole(prepareCourseListToPrint(courseList));
 
@@ -160,7 +161,7 @@ public class ResponseService {
 
         System.out.println("Select student: ");
         int studentId = inputReader.readUserInteger();
-        List<Course> courseList = dbManager.getCoursesForStudent(studentId);
+        List<Course> courseList = courseDbManager.getCoursesForStudent(studentId);
         printToConsole(prepareCourseListToPrint(courseList));
         System.out.println("Select course you want to remove: ");
         int courseId = inputReader.readUserInteger();
