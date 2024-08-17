@@ -1,0 +1,172 @@
+package ua.foxminded.zemlianyi.mykyta.school.console.app.dao;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+import javax.sql.DataSource;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.Mock;
+
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Group;
+
+class GroupDbManagerImplTest {
+
+    List<String> queryList;
+    GroupDbManagerImpl groupDbManager;
+
+    @Mock
+    DataSource mockDataSource;
+    @Mock
+    Connection mockConnection;
+    @Mock
+    Statement mockStatement;
+
+    @Mock
+    PreparedStatement mockPreparedStatement;
+
+    @Mock
+    Group mockGroup;
+
+    @Mock
+    ResultSet mockResultSet;
+
+    @BeforeEach
+    void setUp() throws Exception {
+        mockDataSource = mock(DataSource.class);
+        mockConnection = mock(Connection.class);
+        mockPreparedStatement = mock(PreparedStatement.class);
+        mockStatement = mock(Statement.class);
+        mockResultSet = mock(ResultSet.class);
+
+        mockGroup = mock(Group.class);
+
+        groupDbManager = new GroupDbManagerImpl(mockDataSource);
+
+        lenient().when(mockDataSource.getConnection()).thenReturn(mockConnection);
+        lenient().doReturn(mockPreparedStatement).when(mockConnection).prepareStatement(anyString());
+        lenient().doReturn(mockStatement).when(mockConnection).createStatement();
+
+    }
+
+    @Test
+    void fillGroupTableFromList_shouldUpdadeGroupTable_whenGroupListValid() {
+        Group group1 = mock(Group.class);
+        Group group2 = mock(Group.class);
+
+        List<Group> groupList = Arrays.asList(group1, group2);
+
+        GroupDbManagerImpl groupDbManagerSpy = spy(groupDbManager);
+        when(groupDbManagerSpy.addNewGroup(any(Group.class))).thenReturn(group1, group2);
+
+        groupDbManagerSpy.fillGroupTableFromList(groupList);
+
+        verify(groupDbManagerSpy, times(1)).addNewGroup(group1);
+        verify(groupDbManagerSpy, times(1)).addNewGroup(group2);
+        verify(groupDbManagerSpy, times(2)).addNewGroup(any(Group.class));
+    }
+
+    @Test
+    void fillGroupTableFromList_shouldThrowIllegalArgumentException_whenGroupListIsEmpty() {
+        List<Group> emptyGroupList = new ArrayList<>();
+        assertThrows(IllegalArgumentException.class, () -> {
+            groupDbManager.fillGroupTableFromList(emptyGroupList);
+        });
+    }
+
+    @Test
+    void fillGroupTableFromList_shouldThrowIllegalArgumentException_whenGroupListIsNull() {
+        assertThrows(IllegalArgumentException.class, () -> {
+            groupDbManager.fillGroupTableFromList(null);
+        });
+    }
+
+    @Test
+    void addNewGroup_shouldUpdateGroup_whenGroupNameIsCorrect() throws SQLException {
+        when(mockGroup.verifyName()).thenReturn(true);
+
+        when(mockPreparedStatement.getGeneratedKeys()).thenReturn(mockResultSet);
+        when(mockResultSet.next()).thenReturn(true);
+        when(mockResultSet.getInt(1)).thenReturn(1);
+        doReturn(mockPreparedStatement).when(mockConnection).prepareStatement(anyString(), anyInt());
+        groupDbManager.addNewGroup(mockGroup);
+
+        verify(mockGroup, times(1)).verifyName();
+        verify(mockConnection, times(1))
+                .prepareStatement(eq("INSERT INTO school_schema.groups (group_name) VALUES (?);"), eq(1));
+        verify(mockPreparedStatement, times(1)).executeUpdate();
+        verify(mockPreparedStatement, times(1)).getGeneratedKeys();
+        verify(mockResultSet, times(1)).next();
+        verify(mockResultSet, times(1)).getInt(1);
+        verify(mockResultSet, times(1)).close();
+        verify(mockPreparedStatement, times(1)).close();
+        verify(mockConnection, times(1)).close();
+    }
+
+    @Test
+    void addNewGroup_shouldLogException_whenUnableToCloseStatement() throws SQLException {
+
+        when(mockGroup.verifyName()).thenReturn(true);
+
+        when(mockPreparedStatement.getGeneratedKeys()).thenReturn(mockResultSet);
+        when(mockResultSet.next()).thenReturn(true);
+        when(mockResultSet.getInt(1)).thenReturn(1);
+        doReturn(mockPreparedStatement).when(mockConnection).prepareStatement(anyString(), anyInt());
+        doThrow(SQLException.class).when(mockPreparedStatement).close();
+
+        groupDbManager.addNewGroup(mockGroup);
+        verify(mockPreparedStatement, times(1)).close();
+    }
+
+    @Test
+    void addNewGroup_shouldSkipGroup_whenGroupNameIsIncorrect() throws SQLException {
+        when(mockGroup.verifyName()).thenReturn(false);
+
+        groupDbManager.addNewGroup(mockGroup);
+
+        verify(mockGroup, times(1)).verifyName();
+        verify(mockDataSource, never()).getConnection();
+    }
+
+    @Test
+    void addNewGroup_shouldSkipGroup_whenGroupObjectNull() throws SQLException {
+        mockGroup = null;
+
+        groupDbManager.addNewGroup(mockGroup);
+
+        verify(mockDataSource, never()).getConnection();
+    }
+
+    @Test
+    void addNewGroup_shouldLogException_whenSQLExceptionThrown() throws SQLException {
+        when(mockGroup.verifyName()).thenReturn(true);
+        when(mockDataSource.getConnection()).thenThrow(SQLException.class);
+
+        groupDbManager.addNewGroup(mockGroup);
+
+        verify(mockConnection, never()).prepareStatement(anyString());
+    }
+
+}

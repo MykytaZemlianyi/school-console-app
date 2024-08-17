@@ -1,4 +1,4 @@
-package ua.foxminded.zemlianyi.mykyta.school.console.app.database;
+package ua.foxminded.zemlianyi.mykyta.school.console.app.dao;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
@@ -32,7 +32,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.DbManagerImpl;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Course;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Group;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Student;
@@ -161,104 +160,6 @@ class DbManagerTest {
         verify(mockConnection, times(0)).createStatement();
         verify(mockStatement, times(0)).addBatch(anyString());
         verify(mockStatement, times(0)).executeBatch();
-    }
-
-    @Test
-    void fillGroupTableFromList_shouldUpdadeGroupTable_whenGroupListValid() {
-        Group group1 = mock(Group.class);
-        Group group2 = mock(Group.class);
-
-        List<Group> groupList = Arrays.asList(group1, group2);
-
-        DbManagerImpl dbManagerSpy = spy(dbManagerImpl);
-        when(dbManagerSpy.addNewGroup(any(Group.class))).thenReturn(group1, group2);
-
-        dbManagerSpy.fillGroupTableFromList(groupList);
-
-        verify(dbManagerSpy, times(1)).addNewGroup(group1);
-        verify(dbManagerSpy, times(1)).addNewGroup(group2);
-        verify(dbManagerSpy, times(2)).addNewGroup(any(Group.class));
-    }
-
-    @Test
-    void fillGroupTableFromList_shouldThrowIllegalArgumentException_whenGroupListIsEmpty() {
-        List<Group> emptyGroupList = new ArrayList<>();
-        assertThrows(IllegalArgumentException.class, () -> {
-            dbManagerImpl.fillGroupTableFromList(emptyGroupList);
-        });
-    }
-
-    @Test
-    void fillGroupTableFromList_shouldThrowIllegalArgumentException_whenGroupListIsNull() {
-        assertThrows(IllegalArgumentException.class, () -> {
-            dbManagerImpl.fillGroupTableFromList(null);
-        });
-    }
-
-    @Test
-    void addNewGroup_shouldUpdateGroup_whenGroupNameIsCorrect() throws SQLException {
-        when(mockGroup.verifyName()).thenReturn(true);
-
-        when(mockPreparedStatement.getGeneratedKeys()).thenReturn(mockResultSet);
-        when(mockResultSet.next()).thenReturn(true);
-        when(mockResultSet.getInt(1)).thenReturn(1);
-        doReturn(mockPreparedStatement).when(mockConnection).prepareStatement(anyString(), anyInt());
-        dbManagerImpl.addNewGroup(mockGroup);
-
-        verify(mockGroup, times(1)).verifyName();
-        verify(mockConnection, times(1))
-                .prepareStatement(eq("INSERT INTO school_schema.groups (group_name) VALUES (?);"), eq(1));
-        verify(mockPreparedStatement, times(1)).executeUpdate();
-        verify(mockPreparedStatement, times(1)).getGeneratedKeys();
-        verify(mockResultSet, times(1)).next();
-        verify(mockResultSet, times(1)).getInt(1);
-        verify(mockResultSet, times(1)).close();
-        verify(mockPreparedStatement, times(1)).close();
-        verify(mockConnection, times(1)).close();
-    }
-
-    @Test
-    void addNewGroup_shouldLogException_whenUnableToCloseStatement() throws SQLException {
-
-        when(mockGroup.verifyName()).thenReturn(true);
-
-        when(mockPreparedStatement.getGeneratedKeys()).thenReturn(mockResultSet);
-        when(mockResultSet.next()).thenReturn(true);
-        when(mockResultSet.getInt(1)).thenReturn(1);
-        doReturn(mockPreparedStatement).when(mockConnection).prepareStatement(anyString(), anyInt());
-        doThrow(SQLException.class).when(mockPreparedStatement).close();
-
-        dbManagerImpl.addNewGroup(mockGroup);
-        verify(mockPreparedStatement, times(1)).close();
-    }
-
-    @Test
-    void addNewGroup_shouldSkipGroup_whenGroupNameIsIncorrect() throws SQLException {
-        when(mockGroup.verifyName()).thenReturn(false);
-
-        dbManagerImpl.addNewGroup(mockGroup);
-
-        verify(mockGroup, times(1)).verifyName();
-        verify(mockDataSource, never()).getConnection();
-    }
-
-    @Test
-    void addNewGroup_shouldSkipGroup_whenGroupObjectNull() throws SQLException {
-        mockGroup = null;
-
-        dbManagerImpl.addNewGroup(mockGroup);
-
-        verify(mockDataSource, never()).getConnection();
-    }
-
-    @Test
-    void addNewGroup_shouldLogException_whenSQLExceptionThrown() throws SQLException {
-        when(mockGroup.verifyName()).thenReturn(true);
-        when(mockDataSource.getConnection()).thenThrow(SQLException.class);
-
-        dbManagerImpl.addNewGroup(mockGroup);
-
-        verify(mockConnection, never()).prepareStatement(anyString());
     }
 
     @Test

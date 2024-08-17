@@ -8,6 +8,8 @@ import org.postgresql.ds.PGSimpleDataSource;
 import ua.foxminded.zemlianyi.mykyta.formula1reports.filereader.FileReaderServiceImpl;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.DbManager;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.DbManagerImpl;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.GroupDbManager;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.GroupDbManagerImpl;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.StudentDbManager;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.StudentDbManagerImpl;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.filecontentbreaker.FileContentBreaker;
@@ -28,9 +30,12 @@ public class Main {
         dataSource.setUser(Constants.USERNAME);
         dataSource.setPassword(Constants.PASSWORD);
 
+        RandomIntSupplier random = new RandomIntSupplier();
+
+        DataGeneratorImpl dataGenerator = new DataGeneratorImpl(random);
         DbManager dbManagerImpl = new DbManagerImpl(dataSource);
         StudentDbManager studentDbManagerImpl = new StudentDbManagerImpl(dataSource);
-
+        GroupDbManager groupDbManager = new GroupDbManagerImpl(dataSource);
         FileReaderServiceImpl fileReaderService = new FileReaderServiceImpl();
         File sqlFile = new File(Constants.TABLE_CREATION_SQL_FILE_PATH);
 
@@ -46,16 +51,15 @@ public class Main {
         File coursesNamesFile = new File(Constants.COURSES_NAME_FILE_PATH);
         List<String> coursesNamesList = fileReaderService.getFileContent(coursesNamesFile);
 
-        RandomIntSupplier random = new RandomIntSupplier();
-        DataGeneratorImpl dataGenerator = new DataGeneratorImpl(random);
-
-        DataProviderImpl dataProvider = new DataProviderImpl(dataGenerator, dbManagerImpl, studentDbManagerImpl);
+        DataProviderImpl dataProvider = new DataProviderImpl(dataGenerator, dbManagerImpl, studentDbManagerImpl,
+                groupDbManager);
 
         dataProvider.generateAndPushToDB(firstNamesList, lastNamesList, coursesNamesList,
                 Constants.GROUP_LIST_MAX_CAPACITY, Constants.STUDENT_LIST_MAX_CAPACITY);
 
         InputReader inputReader = new InputReader();
-        ResponseService responseService = new ResponseService(inputReader, dbManagerImpl, studentDbManagerImpl);
+        ResponseService responseService = new ResponseService(inputReader, dbManagerImpl, studentDbManagerImpl,
+                groupDbManager);
         MenuOptionCreator menuOptionCreator = new MenuOptionCreator(responseService);
 
         Screen screen = new Screen(menuOptionCreator.createStartMenu(), inputReader);

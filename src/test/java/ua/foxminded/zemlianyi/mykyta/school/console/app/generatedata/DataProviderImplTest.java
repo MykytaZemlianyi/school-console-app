@@ -4,6 +4,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.DbManager;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.StudentDbManager;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.GroupDbManager;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Course;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Group;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Student;
@@ -18,6 +19,7 @@ class DataProviderImplTest {
     private DataGeneratorImpl dataGenerator;
     private DbManager dbManager;
     private StudentDbManager studentDbManager;
+    private GroupDbManager groupDbManager;
     private DataProviderImpl dataProvider;
 
     @BeforeEach
@@ -25,7 +27,8 @@ class DataProviderImplTest {
         dataGenerator = mock(DataGeneratorImpl.class);
         dbManager = mock(DbManager.class);
         studentDbManager = mock(StudentDbManager.class);
-        dataProvider = new DataProviderImpl(dataGenerator, dbManager, studentDbManager);
+        groupDbManager = mock(GroupDbManager.class);
+        dataProvider = new DataProviderImpl(dataGenerator, dbManager, studentDbManager, groupDbManager);
     }
 
     @Test
@@ -45,7 +48,7 @@ class DataProviderImplTest {
                 .thenReturn(mockStudentList);
         when(dataGenerator.generateCourseList(coursesNamesList)).thenReturn(mockCourseList);
 
-        when(dbManager.fillGroupTableFromList(mockGroupList)).thenReturn(mockGroupList);
+        when(groupDbManager.fillGroupTableFromList(mockGroupList)).thenReturn(mockGroupList);
         when(studentDbManager.fillStudentTableFromStudentList(mockStudentList)).thenReturn(mockStudentList);
         when(dbManager.fillCourseTableFromCourseList(mockCourseList)).thenReturn(mockCourseList);
 
@@ -56,7 +59,7 @@ class DataProviderImplTest {
         verify(dataGenerator).generateStudentList(firstNamesList, lastNamesList, studentListSize);
         verify(dataGenerator).generateCourseList(coursesNamesList);
 
-        verify(dbManager).fillGroupTableFromList(mockGroupList);
+        verify(groupDbManager).fillGroupTableFromList(mockGroupList);
         verify(studentDbManager).fillStudentTableFromStudentList(mockStudentList);
         verify(dbManager).fillCourseTableFromCourseList(mockCourseList);
 

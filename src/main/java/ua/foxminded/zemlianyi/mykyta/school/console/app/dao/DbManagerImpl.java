@@ -14,7 +14,6 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Course;
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Group;
 import ua.foxmonded.zemlianyi.mykyta.school.console.app.Constants;
 
 public class DbManagerImpl implements DbManager {
@@ -52,47 +51,6 @@ public class DbManagerImpl implements DbManager {
             logger.error("There was an error connecting to the database", e);
         }
 
-    }
-
-    public List<Group> fillGroupTableFromList(List<Group> groupList) {
-        verifyList(groupList, "Group list");
-        List<Group> updatedGroupList = new ArrayList<>();
-
-        groupList.stream().forEach(group -> {
-            Group updatedGroup = addNewGroup(group);
-            updatedGroupList.add(updatedGroup);
-
-        });
-
-        return groupList;
-    }
-
-    public Group addNewGroup(Group group) {
-        if (group == null || !group.verifyName()) {
-            logger.warn("Group object is invalid");
-            return null;
-        }
-
-        Group updatedGroup = group;
-        try (Connection connection = dataSource.getConnection();
-                PreparedStatement preparedStatement = connection.prepareStatement(Constants.INSERT_INTO_GROUPS,
-                        Statement.RETURN_GENERATED_KEYS)) {
-
-            preparedStatement.setString(1, updatedGroup.getGroupName());
-            logger.debug(Constants.LOGGER_DB_EXECUTION_INFO_MSG, preparedStatement);
-            preparedStatement.executeUpdate();
-
-            try (ResultSet resultSet = preparedStatement.getGeneratedKeys()) {
-                if (resultSet.next()) {
-                    updatedGroup.setGroupId(resultSet.getInt(1));
-                    logger.debug("group_id: {} for group: {}", updatedGroup.getGroupId(), updatedGroup.getGroupName());
-                }
-            }
-
-        } catch (SQLException e) {
-            logger.error("there is an error occured - {} ,\n name: {}", e, updatedGroup.getGroupName());
-        }
-        return updatedGroup;
     }
 
     public List<Course> fillCourseTableFromCourseList(List<Course> courseList) {
@@ -143,33 +101,6 @@ public class DbManagerImpl implements DbManager {
             logger.error("{} is null or empty", listName);
             throw new IllegalArgumentException(listName + "list is null or empty");
         }
-    }
-
-    public List<Group> findGroupsWithStudentCount(int studentCount) {
-        List<Group> groupList = new ArrayList<>();
-
-        try (Connection connection = dataSource.getConnection();
-                PreparedStatement preparedStatement = connection
-                        .prepareStatement(Constants.FIND_GROUPS_BY_STUDENT_COUNT)) {
-
-            preparedStatement.setInt(1, studentCount);
-
-            try (ResultSet resultSet = preparedStatement.executeQuery()) {
-
-                while (resultSet.next()) {
-                    Group group = new Group();
-                    group.setGroupId(resultSet.getInt("group_id"));
-                    group.setGroupName(resultSet.getString("group_name"));
-                    group.setStudentCount(resultSet.getInt("student_count"));
-                    groupList.add(group);
-                }
-            }
-
-        } catch (SQLException e) {
-            logger.error("Error when searching for groups with {} students, {}", studentCount, e);
-        }
-
-        return groupList;
     }
 
     public List<Course> getCourses() {

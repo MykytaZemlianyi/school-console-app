@@ -7,6 +7,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.DbManager;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.GroupDbManager;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.StudentDbManager;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Course;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Group;
@@ -16,20 +17,23 @@ import ua.foxmonded.zemlianyi.mykyta.school.console.app.Constants;
 
 public class ResponseService {
     private static Logger logger = LogManager.getLogger(ResponseService.class.getName());
-    InputReader inputReader;
-    DbManager dbManager;
-    StudentDbManager studentDbManager;
+    private InputReader inputReader;
+    private DbManager dbManager;
+    private StudentDbManager studentDbManager;
+    private GroupDbManager groupDbManager;
 
-    public ResponseService(InputReader inputReader, DbManager dbManagerImpl, StudentDbManager studentDbManager) {
+    public ResponseService(InputReader inputReader, DbManager dbManagerImpl, StudentDbManager studentDbManager,
+            GroupDbManager groupDbManager) {
         this.inputReader = inputReader;
         this.dbManager = dbManagerImpl;
         this.studentDbManager = studentDbManager;
+        this.groupDbManager = groupDbManager;
     }
 
     public List<String> findGroupWithLessOrEqualStudent() {
         System.out.print("Please enter the maximum number of students for the group: ");
         int userResponse = inputReader.readUserInteger();
-        return prepareGroupList(dbManager.findGroupsWithStudentCount(userResponse));
+        return prepareGroupList(groupDbManager.findGroupsWithStudentCount(userResponse));
     }
 
     private List<String> prepareGroupList(List<Group> groupList) {

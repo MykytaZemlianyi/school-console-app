@@ -1,6 +1,6 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.dao;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -31,8 +31,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Course;
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Group;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Student;
 
 class StudentDbManagerImplTest {
@@ -51,13 +49,7 @@ class StudentDbManagerImplTest {
     ResultSet mockResultSet;
 
     @Mock
-    Group mockGroup;
-
-    @Mock
     Student mockStudent;
-
-    @Mock
-    Course mockCourse;
 
     @BeforeEach
     void setUp() throws Exception {
@@ -67,9 +59,7 @@ class StudentDbManagerImplTest {
         mockStatement = mock(Statement.class);
         mockResultSet = mock(ResultSet.class);
 
-        mockGroup = mock(Group.class);
         mockStudent = mock(Student.class);
-        mockCourse = mock(Course.class);
 
         studentDbManager = new StudentDbManagerImpl(mockDataSource);
 

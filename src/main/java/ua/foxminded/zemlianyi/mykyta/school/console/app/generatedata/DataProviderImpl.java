@@ -3,6 +3,7 @@ package ua.foxminded.zemlianyi.mykyta.school.console.app.generatedata;
 import java.util.List;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.DbManager;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.GroupDbManager;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.StudentDbManager;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Course;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Group;
@@ -12,11 +13,15 @@ public class DataProviderImpl {
     private DataGeneratorImpl dataGenerator;
     private DbManager dbManager;
     private StudentDbManager studentDbManager;
+    private GroupDbManager groupDbManager;
 
-    public DataProviderImpl(DataGeneratorImpl dataGenerator, DbManager dbManager, StudentDbManager studentDbManager) {
+    public DataProviderImpl(DataGeneratorImpl dataGenerator, DbManager dbManager, StudentDbManager studentDbManager,
+            GroupDbManager groupDbManager) {
+
         this.dataGenerator = dataGenerator;
         this.dbManager = dbManager;
         this.studentDbManager = studentDbManager;
+        this.groupDbManager = groupDbManager;
     }
 
     public void generateAndPushToDB(List<String> firstNamesList, List<String> lastNamesList,
@@ -27,7 +32,7 @@ public class DataProviderImpl {
 
         List<Course> courseList = dataGenerator.generateCourseList(coursesNamesList);
 
-        groupList = dbManager.fillGroupTableFromList(groupList);
+        groupList = groupDbManager.fillGroupTableFromList(groupList);
         studentList = studentDbManager.fillStudentTableFromStudentList(studentList);
         courseList = dbManager.fillCourseTableFromCourseList(courseList);
 
