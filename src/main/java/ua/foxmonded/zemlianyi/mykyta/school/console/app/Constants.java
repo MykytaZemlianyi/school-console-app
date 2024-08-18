@@ -79,6 +79,7 @@ public class Constants {
             """;
     public static final String GET_COURSE_TABLE = "SELECT * FROM school_schema.courses";
     public static final int MAX_STUDENTS_IN_GROUP = 30;
+    public static final int MIN_COURSES_FOR_STUDENT = 1;
     public static final int MAX_COURSES_FOR_STUDENT = 3;
 
     public static final String PIPE = "|";

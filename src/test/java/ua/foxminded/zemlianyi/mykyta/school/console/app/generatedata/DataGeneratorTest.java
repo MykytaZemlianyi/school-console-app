@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
@@ -34,16 +35,15 @@ class DataGeneratorTest {
     int studentListSize = 3;
     int groupListSize = 3;
 
-    DataGeneratorImpl dataGenerator;
-    RandomIntSupplier random;
-
     @Mock
     RandomIntSupplier randomMock;
 
+    DataGeneratorImpl dataGenerator;
+
     @BeforeEach
     void setUp() {
-        random = new RandomIntSupplier();
-        dataGenerator = new DataGeneratorImpl(random);
+        randomMock = mock(RandomIntSupplier.class);
+        dataGenerator = new DataGeneratorImpl(randomMock);
 
         firstNames = Arrays.asList("James", "Michael", "Robert");
         lastNames = Arrays.asList("Smith", "Johnson", "Williams");
@@ -67,7 +67,6 @@ class DataGeneratorTest {
         expectedStudentList.add(student2);
         expectedStudentList.add(student3);
         when(randomMock.getRandomValue(anyInt())).thenReturn(0, 0, 1, 1, 2, 2);
-        dataGenerator = new DataGeneratorImpl(randomMock);
         List<Student> actualOutput = dataGenerator.generateStudentList(firstNames, lastNames, studentListSize);
         assertArrayEquals(expectedStudentList.toArray(), actualOutput.toArray());
     }
@@ -127,7 +126,6 @@ class DataGeneratorTest {
 
         when(randomMock.getRandomValue(anyInt(), anyInt())).thenReturn(65, 65).thenReturn(66, 66).thenReturn(67, 67);
         when(randomMock.getRandomValue(anyInt())).thenReturn(1).thenReturn(2).thenReturn(3);
-        dataGenerator = new DataGeneratorImpl(randomMock);
         List<Group> actualGroupList = dataGenerator.generateGroupList(groupListSize);
         assertArrayEquals(expectedGroupList.toArray(), actualGroupList.toArray());
     }
@@ -206,8 +204,7 @@ class DataGeneratorTest {
         int studentId = 123;
         int group1Id = 5;
         int group2Id = 6;
-
-        lenient().when(randomMock.getRandomValue(anyInt())).thenReturn(0, 1);
+        when(randomMock.getRandomValue(anyInt())).thenReturn(0, 1);
 
         Student student = spy(new Student());
         student.setStudentId(studentId);
@@ -292,32 +289,36 @@ class DataGeneratorTest {
 
     @Test
     void assignStudentToCourses_shouldAssignStudentOnSecondCourseIfStudentAlreadyOnFirstCourseCourse() {
-        // TODO find ghost bug in this test
-        lenient().when(randomMock.getRandomValue(anyInt())).thenReturn(0, 1);
 
         List<Integer> courseIdList = new ArrayList<>();
         courseIdList.add(1);
+        int studentId = 123;
+        int course1Id = 1;
+        int course2Id = 2;
 
         Student student = spy(new Student());
+        student.setStudentId(studentId);
         student.setCourseIdList(courseIdList);
 
         List<Student> studentList = Arrays.asList(student);
 
         Course course1 = spy(new Course());
-        course1.setCourseId(1);
+        course1.setCourseId(course1Id);
 
         Course course2 = spy(new Course());
-        course2.setCourseId(2);
+        course2.setCourseId(course2Id);
 
         List<Course> courseList = Arrays.asList(course1, course2);
 
+        when(randomMock.getRandomValue(Constants.MAX_COURSES_FOR_STUDENT)).thenReturn(1);
+        when(randomMock.getRandomValue(courseList.size())).thenReturn(0, 1);
         dataGenerator.assignStudentsToCourses(studentList, courseList);
 
-        verify(student, never()).addCourseId(course1.getCourseId());
-        verify(course1, never()).setStudent(student.getStudentId());
+        verify(student, never()).addCourseId(course1Id);
+        verify(course1, never()).setStudent(studentId);
 
-        verify(student).addCourseId(course2.getCourseId());
-        verify(course2).setStudent(student.getStudentId());
+        verify(student).addCourseId(course2Id);
+        verify(course2).setStudent(studentId);
 
     }
 

@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.lenient;
@@ -113,8 +112,8 @@ class GroupDbManagerImplTest {
         groupDbManager.addNewGroup(mockGroup);
 
         verify(mockGroup, times(1)).verifyName();
-        verify(mockConnection, times(1))
-                .prepareStatement(eq("INSERT INTO school_schema.groups (group_name) VALUES (?);"), eq(1));
+        verify(mockConnection, times(1)).prepareStatement("INSERT INTO school_schema.groups (group_name) VALUES (?);",
+                1);
         verify(mockPreparedStatement, times(1)).executeUpdate();
         verify(mockPreparedStatement, times(1)).getGeneratedKeys();
         verify(mockResultSet, times(1)).next();

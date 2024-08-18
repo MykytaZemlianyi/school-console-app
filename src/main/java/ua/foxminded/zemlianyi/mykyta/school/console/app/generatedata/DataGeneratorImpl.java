@@ -1,7 +1,11 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.generatedata;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -174,27 +178,30 @@ public class DataGeneratorImpl implements DataGenerator {
         return chosenGroupIndex;
     }
 
-    public void assignStudentsToCourses(List<Student> studentList, List<Course> coursesList) {
+    public void assignStudentsToCourses(List<Student> studentList, List<Course> courseList) {
 
         if (studentList == null || studentList.isEmpty()) {
             logger.error("Student list is null or empty");
             throw new IllegalArgumentException("Student list is null or empty");
         }
-        if (coursesList == null || coursesList.isEmpty()) {
+        if (courseList == null || courseList.isEmpty()) {
             logger.error("Course list is null or empty");
             throw new IllegalArgumentException("Course list is null or empty");
         }
 
         for (int i = 0; i < studentList.size(); i++) {
             Student currentStudent = studentList.get(i);
-            for (int j = 0; j < Constants.MAX_COURSES_FOR_STUDENT; j++) {
-                int randomCourseIndex = random.getRandomValue(coursesList.size());
-                Course randomCourse = coursesList.get(randomCourseIndex);
-                if (!currentStudent.getCourseIdList().contains(randomCourse.getCourseId())) {
-                    currentStudent.addCourseId(randomCourse.getCourseId());
-                    randomCourse.setStudent(currentStudent.getStudentId());
+            int randomCourseCountForStudent = Constants.MIN_COURSES_FOR_STUDENT
+                    + random.getRandomValue(Constants.MAX_COURSES_FOR_STUDENT);
+            while (currentStudent.getCourseIdList().size() < randomCourseCountForStudent) {
+                int randomCourseIndex = random.getRandomValue(courseList.size());
+                Course chosenCourse = courseList.get(randomCourseIndex);
+
+                if (!currentStudent.getCourseIdList().contains(chosenCourse.getCourseId())) {
+                    currentStudent.addCourseId(chosenCourse.getCourseId());
+                    chosenCourse.setStudent(currentStudent.getStudentId());
                     studentList.set(i, currentStudent);
-                    coursesList.set(randomCourseIndex, randomCourse);
+                    courseList.set(randomCourseIndex, chosenCourse);
                 }
             }
         }

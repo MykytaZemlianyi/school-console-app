@@ -16,6 +16,7 @@ public class Screen {
     Map<Integer, MenuOption> optionList;
     List<String> startScreen;
     List<String> resultScreen;
+    List<String> menuOperations;
 
     public Screen(Map<Integer, MenuOption> optionList, InputReader inputReader) {
         if (optionList == null || optionList.isEmpty()) {
@@ -28,6 +29,7 @@ public class Screen {
         this.inputReader = inputReader;
 
         this.startScreen = createStartScreen();
+        this.menuOperations = createMenuOperations();
     }
 
     public void start() {
@@ -64,7 +66,7 @@ public class Screen {
     public void printResultScreen() {
         clearConsole();
         printToConsole(resultScreen);
-        printToConsole(createMenuOperations());
+        printToConsole(menuOperations);
     }
 
     public Map<Integer, MenuOption> getChoiceList() {
