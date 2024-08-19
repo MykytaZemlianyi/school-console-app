@@ -13,12 +13,13 @@ import ua.foxmonded.zemlianyi.mykyta.school.console.app.Constants;
 public class Screen {
     private static Logger logger = LogManager.getLogger(Screen.class.getName());
     InputReader inputReader;
+    ConsoleOperator consoleOperator;
     Map<Integer, MenuOption> optionList;
     List<String> startScreen;
     List<String> resultScreen;
     List<String> menuOperations;
 
-    public Screen(Map<Integer, MenuOption> optionList, InputReader inputReader) {
+    public Screen(Map<Integer, MenuOption> optionList, InputReader inputReader, ConsoleOperator consoleOperator) {
         if (optionList == null || optionList.isEmpty()) {
             logger.error("option list is null or empty");
             throw new IllegalArgumentException("option list is null or empty");
@@ -27,19 +28,20 @@ public class Screen {
         }
 
         this.inputReader = inputReader;
+        this.consoleOperator = consoleOperator;
 
         this.startScreen = createStartScreen();
         this.menuOperations = createMenuOperations();
     }
 
     public void start() {
-        printStartScreen();
+        consoleOperator.printStartScreen(startScreen);
 
         String menuNavigation = Constants.EMPTY_STRING;
         while (!menuNavigation.equals("q")) {
 
             if (menuNavigation.equals("b")) {
-                printStartScreen();
+                consoleOperator.printStartScreen(startScreen);
             }
 
             MenuOption menuOption = null;
@@ -47,7 +49,7 @@ public class Screen {
                 menuOption = getChoiceFromList(inputReader.readUserInteger());
             }
             setResultScreen(menuOption.execute());
-            printResultScreen();
+            consoleOperator.printResultScreen(resultScreen, menuOperations);
 
             menuNavigation = inputReader.readUserInput();
         }
@@ -56,17 +58,6 @@ public class Screen {
 
     public List<String> getStartScreen() {
         return startScreen;
-    }
-
-    public void printStartScreen() {
-        clearConsole();
-        printToConsole(startScreen);
-    }
-
-    public void printResultScreen() {
-        clearConsole();
-        printToConsole(resultScreen);
-        printToConsole(menuOperations);
     }
 
     public Map<Integer, MenuOption> getChoiceList() {
@@ -84,7 +75,7 @@ public class Screen {
     private List<String> createStartScreen() {
         List<String> lines = new ArrayList<>();
 
-        for (int i = 1; i < optionList.size(); i++) {
+        for (int i = 1; i <= optionList.size(); i++) {
             MenuOption currentOption = optionList.get(i);
             StringBuilder builder = new StringBuilder();
             builder.append(i);
@@ -108,26 +99,11 @@ public class Screen {
         return builder.toString();
     }
 
-    private void printToConsole(List<String> lines) {
-        if (lines == null || lines.isEmpty()) {
-            logger.error("InputList is null or empty");
-            return;
-        }
-        for (String string : lines) {
-            System.out.println(string);
-        }
-    }
-
     private List<String> createMenuOperations() {
-        List<String> menuOperations = new ArrayList<>();
-        menuOperations.add("\'q\' - to quit");
-        menuOperations.add("\'b\' - to retunt to start menu");
-        return menuOperations;
-    }
-
-    private void clearConsole() {
-        System.out.print(Constants.CLEAR_CONSOLE_REGEX);
-        System.out.flush();
+        List<String> menuOptions = new ArrayList<>();
+        menuOptions.add("\'q\' - quit");
+        menuOptions.add("\'b\' - retunt to start menu");
+        return menuOptions;
     }
 
 }

@@ -21,6 +21,7 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.generatedata.DataProvide
 import ua.foxminded.zemlianyi.mykyta.school.console.app.generatedata.RandomIntSupplier;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.logic.MenuOptionCreator;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.logic.ResponseService;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.ui.ConsoleOperator;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.ui.InputReader;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.ui.Screen;
 
@@ -62,11 +63,10 @@ public class Main {
                 Constants.GROUP_LIST_MAX_CAPACITY, Constants.STUDENT_LIST_MAX_CAPACITY);
 
         InputReader inputReader = new InputReader();
-        ResponseService responseService = new ResponseService(inputReader, studentDbManagerImpl, groupDbManager,
-                courseDbManager);
-        MenuOptionCreator menuOptionCreator = new MenuOptionCreator(responseService);
-
-        Screen screen = new Screen(menuOptionCreator.createStartMenu(), inputReader);
+        ResponseService responseService = new ResponseService(studentDbManagerImpl, groupDbManager, courseDbManager);
+        ConsoleOperator consoleOperator = new ConsoleOperator(inputReader);
+        MenuOptionCreator menuOptionCreator = new MenuOptionCreator(responseService, consoleOperator);
+        Screen screen = new Screen(menuOptionCreator.createStartMenu(), inputReader, consoleOperator);
 
         screen.start();
     }
