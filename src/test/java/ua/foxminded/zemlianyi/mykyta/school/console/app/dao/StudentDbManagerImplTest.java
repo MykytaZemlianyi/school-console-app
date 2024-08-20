@@ -1,6 +1,6 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.dao;
 
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -286,5 +286,57 @@ class StudentDbManagerImplTest {
         assertThrows(IllegalArgumentException.class, () -> {
             studentDbManager.assignStudentToGroup(student);
         });
+    }
+
+    @Test
+    void assignStudentToCourses_shouldAssignStudentToCourseWhenInputCorrectStudentObject() throws SQLException {
+        int studentId = 1;
+        List<Integer> courseList = Arrays.asList(2, 4);
+        Student student = new Student();
+        student.setStudentId(studentId);
+        student.setCourseIdList(courseList);
+
+        studentDbManager.assignStudentToCourses(student);
+
+        verify(mockPreparedStatement, times(2)).setInt(1, studentId);
+        verify(mockPreparedStatement).setInt(2, courseList.get(0));
+        verify(mockPreparedStatement).setInt(2, courseList.get(1));
+
+        verify(mockPreparedStatement, times(2)).executeUpdate();
+    }
+
+    @Test
+    void assignStudentToCourses_shouldCatchSQLException_whenSQLExceptionOccures() throws SQLException {
+        int studentId = 1;
+        List<Integer> courseList = Arrays.asList(2, 4);
+        Student student = new Student();
+        student.setStudentId(studentId);
+        student.setCourseIdList(courseList);
+
+        doThrow(SQLException.class).when(mockDataSource).getConnection();
+
+        studentDbManager.assignStudentToCourses(student);
+
+        verify(mockConnection, never()).prepareStatement(anyString());
+
+    }
+
+    @Test
+    void updateStudentCourseRelationsInDB_shouldUpdateAllList_whenInputListIsCorrect() throws Exception {
+        Student student1 = spy(new Student());
+        Student student2 = spy(new Student());
+        Student student3 = spy(new Student());
+
+        studentDbManager = spy(new StudentDbManagerImpl(mockDataSource));
+
+        doNothing().when(studentDbManager).assignStudentToCourses(any());
+
+        List<Student> studentList = Arrays.asList(student1, student2, student3);
+
+        studentDbManager.updateStudentCourseRelationsInDB(studentList);
+
+        verify(studentDbManager).assignStudentToCourses(student1);
+        verify(studentDbManager).assignStudentToCourses(student2);
+        verify(studentDbManager).assignStudentToCourses(student3);
     }
 }
