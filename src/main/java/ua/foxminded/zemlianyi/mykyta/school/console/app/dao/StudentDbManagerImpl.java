@@ -175,7 +175,6 @@ public class StudentDbManagerImpl implements StudentDbManager {
                     student.setStudentId(resultSet.getInt("student_id"));
                     student.setFirstName(resultSet.getString("student_first_name"));
                     student.setLastName(resultSet.getString("student_last_name"));
-                    student.setGroupId(resultSet.getInt("course_id"));
                     studentList.add(student);
                 }
             }
@@ -205,6 +204,10 @@ public class StudentDbManagerImpl implements StudentDbManager {
     }
 
     public List<Student> findStudentsThatAreNotOnCourse(Integer courseId) {
+        if (courseId == null) {
+            logger.error("courseId s null");
+            throw new IllegalArgumentException("courseId is null");
+        }
         List<Student> studentList = new ArrayList<>();
 
         try (Connection connection = dataSource.getConnection();

@@ -322,7 +322,7 @@ class StudentDbManagerImplTest {
     }
 
     @Test
-    void updateStudentCourseRelationsInDB_shouldUpdateAllList_whenInputListIsCorrect() throws Exception {
+    void updateStudentCourseRelationsInDB_shouldUpdateAllList_whenInputListIsCorrect() {
         Student student1 = spy(new Student());
         Student student2 = spy(new Student());
         Student student3 = spy(new Student());
@@ -338,5 +338,147 @@ class StudentDbManagerImplTest {
         verify(studentDbManager).assignStudentToCourses(student1);
         verify(studentDbManager).assignStudentToCourses(student2);
         verify(studentDbManager).assignStudentToCourses(student3);
+    }
+
+    @Test
+    void removeStudentFromCourse_shouldThrowIllegalArgumentException_whenStudentIdIsNull() {
+        int courseId = 10;
+        assertThrows(IllegalArgumentException.class, () -> {
+            studentDbManager.removeStudentFromCourse(null, courseId);
+        });
+    }
+
+    @Test
+    void removeStudentFromCourse_shouldThrowIllegalArgumentException_whenCourseIdIsNull() {
+        int studentId = 10;
+        assertThrows(IllegalArgumentException.class, () -> {
+            studentDbManager.removeStudentFromCourse(studentId, null);
+        });
+    }
+
+    @Test
+    void removeStudentFromCourse_shouldExecuteUpdate_whenInputIsCorrect() throws Exception {
+        int studentId = 1;
+        int courseId = 2;
+
+        studentDbManager.removeStudentFromCourse(studentId, courseId);
+
+        verify(mockPreparedStatement).setInt(1, studentId);
+        verify(mockPreparedStatement).setInt(2, courseId);
+
+        verify(mockPreparedStatement).executeUpdate();
+    }
+
+    @Test
+    void removeStudentFromCourse_shouldCatchSQLException_whenSQLExceptionOccures() throws Exception {
+        int studentId = 1;
+        int courseId = 2;
+        doThrow(SQLException.class).when(mockDataSource).getConnection();
+
+        studentDbManager.removeStudentFromCourse(studentId, courseId);
+
+        verify(mockConnection, never()).prepareStatement(anyString());
+    }
+
+    @Test
+    void findStudentsByCourseName_shouldReturnCorrectStudentList_whenCourseNameIsCorrect() throws Exception {
+        String courseName = "Biology";
+
+        int studentId = 1;
+        String studentFirstName = "Mykyta";
+        String studentLastName = "Zemlianyi";
+
+        Student expectedStudent = new Student();
+        expectedStudent.setStudentId(studentId);
+        expectedStudent.setFirstName(studentFirstName);
+        expectedStudent.setLastName(studentLastName);
+
+        when(mockPreparedStatement.executeQuery()).thenReturn(mockResultSet);
+        when(mockResultSet.next()).thenReturn(true).thenReturn(false);
+        when(mockResultSet.getInt("student_id")).thenReturn(studentId);
+        when(mockResultSet.getString("student_first_name")).thenReturn(studentFirstName);
+        when(mockResultSet.getString("student_last_name")).thenReturn(studentLastName);
+
+        Student actualStudent = studentDbManager.findStudentsByCourseName(courseName).get(0);
+
+        assertEquals(expectedStudent, actualStudent);
+    }
+
+    @Test
+    void findStudentsByCourseName_shouldCatchSQLException_whenSQLExceptionOccures() throws Exception {
+        String courseName = "Biology";
+        doThrow(SQLException.class).when(mockDataSource).getConnection();
+
+        studentDbManager.findStudentsByCourseName(courseName);
+
+        verify(mockConnection, never()).prepareStatement(anyString());
+    }
+
+    @Test
+    void deleteStudent_shouldThrowIllegalArgumentException_whenStudentIdIsNull() {
+        assertThrows(IllegalArgumentException.class, () -> {
+            studentDbManager.deleteStudent(null);
+        });
+    }
+
+    @Test
+    void deleteStudent_shouldExecuteUpdate_whenStudentIdIsCorrect() throws SQLException {
+        int studentId = 10;
+        studentDbManager.deleteStudent(studentId);
+
+        verify(mockPreparedStatement).setInt(1, studentId);
+        verify(mockPreparedStatement).executeUpdate();
+    }
+
+    @Test
+    void deleteStudent_shouldCatchSQLException_whenSQLExceptionOccures() throws SQLException {
+        int studentId = 10;
+
+        doThrow(SQLException.class).when(mockDataSource).getConnection();
+
+        studentDbManager.deleteStudent(studentId);
+
+        verify(mockConnection, never()).prepareStatement(anyString());
+    }
+
+    @Test
+    void findStudentsThatAreNotOnCourse_shouldThrowIllegalArgumentException_whenCourseIdIsNull() throws Exception {
+        assertThrows(IllegalArgumentException.class, () -> {
+            studentDbManager.findStudentsThatAreNotOnCourse(null);
+        });
+    }
+
+    @Test
+    void findStudentsThatAreNotOnCourse_shouldReturnCorrectStudents_whenInputCorrectCourseId() throws Exception {
+        int courseId = 5;
+        int studentId = 10;
+        String studentFirstName = "Mykyta";
+        String studentLastName = "Zemlianyi";
+
+        Student expectedStudent = new Student();
+        expectedStudent.setStudentId(studentId);
+        expectedStudent.setFirstName(studentFirstName);
+        expectedStudent.setLastName(studentLastName);
+
+        when(mockPreparedStatement.executeQuery()).thenReturn(mockResultSet);
+        when(mockResultSet.next()).thenReturn(true).thenReturn(false);
+        when(mockResultSet.getInt("student_id")).thenReturn(studentId);
+        when(mockResultSet.getString("student_first_name")).thenReturn(studentFirstName);
+        when(mockResultSet.getString("student_last_name")).thenReturn(studentLastName);
+
+        Student actualStudent = studentDbManager.findStudentsThatAreNotOnCourse(courseId).get(0);
+
+        assertEquals(expectedStudent, actualStudent);
+    }
+    
+    @Test
+    void findStudentsThatAreNotOnCourse_shouldCatchSQLException_whenSQLExceptionOccures() throws SQLException{
+        int courseId = 10;
+
+        doThrow(SQLException.class).when(mockDataSource).getConnection();
+
+        studentDbManager.findStudentsThatAreNotOnCourse(courseId);
+
+        verify(mockConnection, never()).prepareStatement(anyString());
     }
 }
