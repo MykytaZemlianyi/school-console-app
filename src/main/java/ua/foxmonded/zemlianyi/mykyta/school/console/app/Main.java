@@ -19,6 +19,7 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.filecontentbreaker.FileC
 import ua.foxminded.zemlianyi.mykyta.school.console.app.generatedata.DataGeneratorImpl;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.generatedata.DataProviderImpl;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.generatedata.RandomIntSupplier;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.logic.DataPreparator;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.logic.MenuOptionCreator;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.logic.ResponseService;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.ui.ConsoleOperator;
@@ -40,6 +41,8 @@ public class Main {
         StudentDbManager studentDbManagerImpl = new StudentDbManagerImpl(dataSource);
         GroupDbManager groupDbManager = new GroupDbManagerImpl(dataSource);
         CourseDbManager courseDbManager = new CourseDbManagerImpl(dataSource);
+        DataPreparator dataPreparator = new DataPreparator();
+        InputReader inputReader = new InputReader();
 
         FileReaderServiceImpl fileReaderService = new FileReaderServiceImpl();
         File sqlFile = new File(Constants.TABLE_CREATION_SQL_FILE_PATH);
@@ -62,8 +65,8 @@ public class Main {
         dataProvider.generateAndPushToDB(firstNamesList, lastNamesList, coursesNamesList,
                 Constants.GROUP_LIST_MAX_CAPACITY, Constants.STUDENT_LIST_MAX_CAPACITY);
 
-        InputReader inputReader = new InputReader();
-        ResponseService responseService = new ResponseService(studentDbManagerImpl, groupDbManager, courseDbManager);
+        ResponseService responseService = new ResponseService(studentDbManagerImpl, groupDbManager, courseDbManager,
+                dataPreparator);
         ConsoleOperator consoleOperator = new ConsoleOperator(inputReader);
         MenuOptionCreator menuOptionCreator = new MenuOptionCreator(responseService, consoleOperator);
         Screen screen = new Screen(menuOptionCreator.createStartMenu(), inputReader, consoleOperator);
