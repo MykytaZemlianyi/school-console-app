@@ -1,6 +1,7 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.dao;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -167,4 +168,32 @@ class GroupDbManagerImplTest {
         verify(mockConnection, never()).prepareStatement(anyString());
     }
 
+    @Test
+    void findGroupsWithStudentCount_shouldReturnCorrectGroup_wheninputCorrect() throws SQLException {
+        int groupId = 0;
+        String groupName = "AA-11";
+        int studentCount = 10;
+        when(mockPreparedStatement.executeQuery()).thenReturn(mockResultSet);
+        when(mockResultSet.next()).thenReturn(true).thenReturn(false);
+        when(mockResultSet.getInt("group_id")).thenReturn(groupId);
+        when(mockResultSet.getString("group_name")).thenReturn(groupName);
+        when(mockResultSet.getInt("student_count")).thenReturn(studentCount);
+
+        Group expectedGroup = new Group();
+        expectedGroup.setGroupId(groupId);
+        expectedGroup.setGroupName(groupName);
+        expectedGroup.setStudentCount(studentCount);
+
+        Group actualGroup = groupDbManager.findGroupsWithStudentCount(studentCount).get(0);
+
+        assertEquals(expectedGroup, actualGroup);
+    }
+
+    @Test
+    void findGroupsWithStudentCount_shouldCatchSQLException_whenSQLExceptionOccures() throws SQLException {
+        doThrow(SQLException.class).when(mockDataSource).getConnection();
+
+        groupDbManager.findGroupsWithStudentCount(0);
+        verify(mockConnection, never()).prepareStatement(anyString());
+    }
 }

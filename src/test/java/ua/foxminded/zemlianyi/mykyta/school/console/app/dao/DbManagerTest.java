@@ -155,4 +155,14 @@ class DbManagerTest {
         verify(mockStatement, times(0)).executeBatch();
     }
 
+    @Test
+    void executeSqlBatchStatements_shouldCatchSQlException_whenAddingToBatchThrowsException() throws SQLException {
+        doThrow(SQLException.class).when(mockStatement).addBatch(anyString());
+        dbManagerImpl.executeSqlBatchStatements(queryList);
+        verify(mockDataSource, times(1)).getConnection();
+        verify(mockConnection, times(1)).createStatement();
+        verify(mockStatement, times(1)).addBatch(anyString());
+        verify(mockStatement, times(0)).executeBatch();
+    }
+
 }
