@@ -7,6 +7,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 import javax.sql.DataSource;
 
@@ -26,24 +27,22 @@ public class CourseDbManagerImpl implements CourseDbManager {
 
     @Override
     public List<Course> fillCourseTableFromCourseList(List<Course> courseList) {
-
         DbManagerImpl.verifyList(courseList, Constants.COURSE_LIST_NAME);
 
-        List<Course> updatedCourseList = new ArrayList<>();
-
-        courseList.stream().forEach(course -> {
-            Course updatedCourse = addNewCourse(course);
-            updatedCourseList.add(updatedCourse);
-        });
-
-        return updatedCourseList;
+        return courseList.stream().map(course -> {
+            try {
+                return addNewCourse(course);
+            } catch (IllegalArgumentException e) {
+                return null;
+            }
+        }).filter(Objects::nonNull).toList();
     }
 
     @Override
     public Course addNewCourse(Course course) {
         if (course == null || !course.verify()) {
             logger.warn("Course object is invalid");
-            return null;
+            throw new IllegalArgumentException("Course object is invalid");
         }
         Course updatedCourse = course;
 

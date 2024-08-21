@@ -16,6 +16,16 @@ public class Course {
         this.studentIdList = new ArrayList<>();
     }
 
+    public int getCourseId() {
+        return courseId;
+    }
+
+    public void setCourseId(int courseId) {
+        if (courseId >= 0) {
+            this.courseId = courseId;
+        }
+    }
+
     public String getName() {
         return name;
     }
@@ -48,6 +58,10 @@ public class Course {
         }
     }
 
+    public void addStudentId(Integer newStudentId) {
+        this.studentIdList.add(newStudentId);
+    }
+
     public boolean verify() {
         return (this.name != null);
     }
@@ -66,20 +80,6 @@ public class Course {
     @Override
     public int hashCode() {
         return Objects.hash(name, description, studentIdList);
-    }
-
-    public int getCourseId() {
-        return courseId;
-    }
-
-    public void setCourseId(int courseId) {
-        if (courseId >= 0) {
-            this.courseId = courseId;
-        }
-    }
-
-    public void setStudent(Integer newStudentId) {
-        this.studentIdList.add(newStudentId);
     }
 
 }

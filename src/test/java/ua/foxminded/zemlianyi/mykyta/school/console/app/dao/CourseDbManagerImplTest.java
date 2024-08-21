@@ -28,7 +28,6 @@ import javax.sql.DataSource;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mock;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Course;
 
@@ -36,20 +35,14 @@ class CourseDbManagerImplTest {
 
     CourseDbManagerImpl courseDbManager;
 
-    @Mock
     DataSource mockDataSource;
-    @Mock
     Connection mockConnection;
-    @Mock
     Statement mockStatement;
 
-    @Mock
     PreparedStatement mockPreparedStatement;
 
-    @Mock
     Course mockCourse;
 
-    @Mock
     ResultSet mockResultSet;
 
     @BeforeEach
@@ -72,14 +65,18 @@ class CourseDbManagerImplTest {
 
     @Test
     void fillCourseTableFromCourseList_shouldUpdadeStudentTable_whenStudentListValid() {
-        Course course1 = mock(Course.class);
-        Course course2 = mock(Course.class);
+        Course course1 = new Course();
+        course1.setName("Math");
+
+        Course course2 = new Course();
+        course2.setName("Biology");
 
         List<Course> groupList = Arrays.asList(course1, course2);
 
         CourseDbManagerImpl coursedbManagerSpy = spy(courseDbManager);
 
-        when(coursedbManagerSpy.addNewCourse(any(Course.class))).thenReturn(course1, course2);
+        doReturn(course1).when(coursedbManagerSpy).addNewCourse(course1);
+        doReturn(course2).when(coursedbManagerSpy).addNewCourse(course2);
 
         coursedbManagerSpy.fillCourseTableFromCourseList(groupList);
 
@@ -140,21 +137,20 @@ class CourseDbManagerImplTest {
     }
 
     @Test
-    void addNewCourse_shouldSkipCourse_whenCourseIsInvalid() throws SQLException {
+    void addNewCourse_shouldThrowIllegalArgumentException_whenCourseIsInvalid() {
+        Course invalidCourse = new Course();
+        assertThrows(IllegalArgumentException.class, () -> {
+            courseDbManager.addNewCourse(invalidCourse);
+        });
 
-        courseDbManager.addNewCourse(mockCourse);
-
-        verify(mockCourse, times(1)).verify();
-        verify(mockDataSource, never()).getConnection();
     }
 
     @Test
-    void addNewCourse_shouldSkipCourse_whenCourseObjectNull() throws SQLException {
-        mockCourse = null;
+    void addNewCourse_shouldThrowIllegalArgumentException_whenCourseIsNull() {
+        assertThrows(IllegalArgumentException.class, () -> {
+            courseDbManager.addNewCourse(null);
+        });
 
-        courseDbManager.addNewCourse(mockCourse);
-
-        verify(mockDataSource, never()).getConnection();
     }
 
     @Test
