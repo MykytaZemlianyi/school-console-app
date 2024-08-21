@@ -81,19 +81,20 @@ public class StudentDbManagerImpl implements StudentDbManager {
         DbManagerImpl.verifyList(studentList, Constants.COURSE_LIST_NAME);
 
         studentList.stream().forEach(student -> {
-            if (student.verify()) {
+            try {
                 assignStudentToGroup(student);
-            } else {
+            } catch (IllegalArgumentException e) {
                 logger.warn(Constants.STUDENT_OBJECT_INVALID_MSG);
             }
+
         });
     }
 
     public void assignStudentToGroup(Student student) {
 
         if (student == null || student.getStudentId() == null || student.getGroupId() == null) {
-            logger.error("student object is invalid");
-            throw new IllegalArgumentException("student object is invalid");
+            logger.error(Constants.STUDENT_OBJECT_INVALID_MSG);
+            throw new IllegalArgumentException(Constants.STUDENT_OBJECT_INVALID_MSG);
         }
 
         try (Connection connection = dataSource.getConnection();
@@ -112,26 +113,37 @@ public class StudentDbManagerImpl implements StudentDbManager {
 
     public void updateStudentCourseRelationsInDB(List<Student> studentList) {
         DbManagerImpl.verifyList(studentList, Constants.COURSE_LIST_NAME);
-        studentList.stream().forEach(this::assignStudentToCourses);
+        studentList.stream().forEach(student -> {
+            try {
+                assignStudentToCourses(student);
+            } catch (IllegalArgumentException e) {
+                logger.warn("Skipping student - {}", e);
+            }
+        });
     }
 
     public void assignStudentToCourses(Student student) {
+        if (student == null || student.getStudentId() == null || student.getCourseIdList() == null
+                || student.getCourseIdList().isEmpty()) {
+            logger.warn(Constants.STUDENT_OBJECT_INVALID_MSG);
+            throw new IllegalArgumentException(Constants.STUDENT_OBJECT_INVALID_MSG);
+        }
 
         List<Integer> studentCourseList = student.getCourseIdList();
 
-        for (int j = 0; j < studentCourseList.size(); j++) {
-
-            try (Connection connection = dataSource.getConnection();
-                    PreparedStatement preparedStatement = connection
-                            .prepareStatement(Constants.INSERT_INTO_STUDENT_COURSES)) {
+        try (Connection connection = dataSource.getConnection();
+                PreparedStatement preparedStatement = connection
+                        .prepareStatement(Constants.INSERT_INTO_STUDENT_COURSES)) {
+            for (int j = 0; j < studentCourseList.size(); j++) {
 
                 preparedStatement.setInt(1, student.getStudentId());
                 preparedStatement.setInt(2, studentCourseList.get(j));
                 logger.debug(Constants.LOGGER_DB_EXECUTION_INFO_MSG, preparedStatement);
-                preparedStatement.executeUpdate();
-            } catch (SQLException e) {
-                logger.error("there is an error occured when updating student-course relations - {}, {}", student, e);
+                preparedStatement.addBatch();
             }
+            preparedStatement.executeUpdate();
+        } catch (SQLException e) {
+            logger.error("there is an error occured when updating student-course relations - {}, {}", student, e);
         }
 
     }
@@ -139,12 +151,12 @@ public class StudentDbManagerImpl implements StudentDbManager {
     public void removeStudentFromCourse(Integer studentId, Integer courseId) {
 
         if (studentId == null) {
-            logger.error("studentId s null");
-            throw new IllegalArgumentException("studentId is null");
+            logger.error(Constants.STUDENT_ID_NULL_MSG);
+            throw new IllegalArgumentException(Constants.STUDENT_ID_NULL_MSG);
         }
         if (courseId == null) {
-            logger.error("courseId s null");
-            throw new IllegalArgumentException("courseId is null");
+            logger.error(Constants.COURSE_ID_NULL_MSG);
+            throw new IllegalArgumentException(Constants.COURSE_ID_NULL_MSG);
         }
 
         try (Connection connection = dataSource.getConnection();
@@ -189,8 +201,8 @@ public class StudentDbManagerImpl implements StudentDbManager {
 
     public void deleteStudent(Integer studentId) {
         if (studentId == null) {
-            logger.error("studentId s null");
-            throw new IllegalArgumentException("studentId is null");
+            logger.error(Constants.STUDENT_ID_NULL_MSG);
+            throw new IllegalArgumentException(Constants.STUDENT_ID_NULL_MSG);
         }
 
         try (Connection connection = dataSource.getConnection();
@@ -207,8 +219,8 @@ public class StudentDbManagerImpl implements StudentDbManager {
 
     public List<Student> findStudentsThatAreNotOnCourse(Integer courseId) {
         if (courseId == null) {
-            logger.error("courseId s null");
-            throw new IllegalArgumentException("courseId is null");
+            logger.error(Constants.STUDENT_ID_NULL_MSG);
+            throw new IllegalArgumentException(Constants.COURSE_ID_NULL_MSG);
         }
         List<Student> studentList = new ArrayList<>();
 

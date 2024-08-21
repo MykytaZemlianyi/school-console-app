@@ -6,6 +6,7 @@ import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -149,10 +150,10 @@ class DbManagerTest {
         List<String> emptyQueryList = new ArrayList<>();
         dbManagerImpl.executeSqlBatchStatements(emptyQueryList);
 
-        verify(mockDataSource, times(0)).getConnection();
-        verify(mockConnection, times(0)).createStatement();
-        verify(mockStatement, times(0)).addBatch(anyString());
-        verify(mockStatement, times(0)).executeBatch();
+        verify(mockDataSource, never()).getConnection();
+        verify(mockConnection, never()).createStatement();
+        verify(mockStatement, never()).addBatch(anyString());
+        verify(mockStatement, never()).executeBatch();
     }
 
 }

@@ -259,7 +259,7 @@ class StudentDbManagerImplTest {
     }
 
     @Test
-    void assignStudentToGroup_shouldThrowIllegalArgumentException_whenStudentIsNull() throws SQLException {
+    void assignStudentToGroup_shouldThrowIllegalArgumentException_whenStudentIsNull() {
 
         assertThrows(IllegalArgumentException.class, () -> {
             studentDbManager.assignStudentToGroup(null);
@@ -267,7 +267,7 @@ class StudentDbManagerImplTest {
     }
 
     @Test
-    void assignStudentToGroup_shouldThrowIllegalArgumentException_whenStudentIdIsNull() throws SQLException {
+    void assignStudentToGroup_shouldThrowIllegalArgumentException_whenStudentIdIsNull() {
 
         Student student = new Student();
         student.setGroupId(10);
@@ -278,7 +278,7 @@ class StudentDbManagerImplTest {
     }
 
     @Test
-    void assignStudentToGroup_shouldThrowIllegalArgumentException_whenGroupIdIsNull() throws SQLException {
+    void assignStudentToGroup_shouldThrowIllegalArgumentException_whenGroupIdIsNull() {
 
         Student student = new Student();
         student.setStudentId(1);
@@ -302,7 +302,7 @@ class StudentDbManagerImplTest {
         verify(mockPreparedStatement).setInt(2, courseList.get(0));
         verify(mockPreparedStatement).setInt(2, courseList.get(1));
 
-        verify(mockPreparedStatement, times(2)).executeUpdate();
+        verify(mockPreparedStatement).executeUpdate();
     }
 
     @Test
@@ -322,7 +322,45 @@ class StudentDbManagerImplTest {
     }
 
     @Test
+    void assignStudentToCourse_shouldThrowIllegalArgumentException_whenStudentIdIsNull() {
+
+        Student student = new Student();
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            studentDbManager.assignStudentToCourses(student);
+        });
+    }
+
+    @Test
+    void assignStudentToCourse_shouldThrowIllegalArgumentException_whenStudentIsNull() {
+        assertThrows(IllegalArgumentException.class, () -> {
+            studentDbManager.assignStudentToCourses(null);
+        });
+    }
+
+    @Test
+    void assignStudentToCourse_shouldThrowIllegalArgumentException_whenStudentIdListIsNull() {
+        when(mockStudent.getStudentId()).thenReturn(1);
+        when(mockStudent.getCourseIdList()).thenReturn(null);
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            studentDbManager.assignStudentToCourses(mockStudent);
+        });
+    }
+
+    @Test
+    void assignStudentToCourse_shouldThrowIllegalArgumentException_whenStudentIdListIsEmpty() {
+        Student student = new Student();
+        student.setStudentId(1);
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            studentDbManager.assignStudentToCourses(student);
+        });
+    }
+
+    @Test
     void updateStudentCourseRelationsInDB_shouldUpdateAllList_whenInputListIsCorrect() {
+        // TODO fix this method
         Student student1 = spy(new Student());
         Student student2 = spy(new Student());
         Student student3 = spy(new Student());
