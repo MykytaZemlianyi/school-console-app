@@ -140,22 +140,21 @@ class GroupDbManagerImplTest {
     }
 
     @Test
-    void addNewGroup_shouldSkipGroup_whenGroupNameIsIncorrect() throws SQLException {
-        when(mockGroup.verifyName()).thenReturn(false);
+    void addNewGroup_shouldThrowIllegalArgumentException_whenGroupNameIsIncorrect() {
+        Group groupWithIllegalName = mock();
+        when(groupWithIllegalName.verifyName()).thenReturn(false);
 
-        groupDbManager.addNewGroup(mockGroup);
-
-        verify(mockGroup, times(1)).verifyName();
-        verify(mockDataSource, never()).getConnection();
+        assertThrows(IllegalArgumentException.class, () -> {
+            groupDbManager.addNewGroup(groupWithIllegalName);
+        });
     }
 
     @Test
-    void addNewGroup_shouldSkipGroup_whenGroupObjectNull() throws SQLException {
-        mockGroup = null;
+    void addNewGroup_shouldThrowIllegalArgumentException_whenGroupObjectNull() {
+        assertThrows(IllegalArgumentException.class, () -> {
+            groupDbManager.addNewGroup(null);
+        });
 
-        groupDbManager.addNewGroup(mockGroup);
-
-        verify(mockDataSource, never()).getConnection();
     }
 
     @Test

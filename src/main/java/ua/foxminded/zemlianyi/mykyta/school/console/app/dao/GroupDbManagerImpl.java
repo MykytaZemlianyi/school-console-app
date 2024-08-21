@@ -7,6 +7,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 import javax.sql.DataSource;
 
@@ -26,23 +27,23 @@ public class GroupDbManagerImpl implements GroupDbManager {
 
     @Override
     public List<Group> fillGroupTableFromList(List<Group> groupList) {
-        DbManagerImpl.verifyList(groupList, "Group list");
-        List<Group> updatedGroupList = new ArrayList<>();
+        DbManagerImpl.verifyList(groupList, Constants.GROUP_LIST_NAME);
 
-        groupList.stream().forEach(group -> {
-            Group updatedGroup = addNewGroup(group);
-            updatedGroupList.add(updatedGroup);
+        return groupList.stream().map(group -> {
+            try {
+                return addNewGroup(group);
+            } catch (IllegalArgumentException e) {
+                return null;
+            }
 
-        });
-
-        return groupList;
+        }).filter(Objects::nonNull).toList();
     }
 
     @Override
     public Group addNewGroup(Group group) {
         if (group == null || !group.verifyName()) {
             logger.warn("Group object is invalid");
-            return null;
+            throw new IllegalArgumentException("Group object is invalid");
         }
 
         Group updatedGroup = group;
