@@ -283,7 +283,7 @@ class DataGeneratorTest {
         dataGenerator.assignStudentsToCourses(studentList, courseList);
 
         verify(student).addCourseId(course1.getCourseId());
-        verify(course1).setStudent(student.getStudentId());
+        verify(course1).addStudentId(student.getStudentId());
     }
 
     @Test
@@ -314,10 +314,10 @@ class DataGeneratorTest {
         dataGenerator.assignStudentsToCourses(studentList, courseList);
 
         verify(student, never()).addCourseId(course1Id);
-        verify(course1, never()).setStudent(studentId);
+        verify(course1, never()).addStudentId(studentId);
 
         verify(student).addCourseId(course2Id);
-        verify(course2).setStudent(studentId);
+        verify(course2).addStudentId(studentId);
 
     }
 
