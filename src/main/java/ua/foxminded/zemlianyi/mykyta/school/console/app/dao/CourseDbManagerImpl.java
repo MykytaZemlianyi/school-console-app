@@ -41,8 +41,8 @@ public class CourseDbManagerImpl implements CourseDbManager {
     @Override
     public Course addNewCourse(Course course) {
         if (course == null || !course.verify()) {
-            logger.warn("Course object is invalid");
-            throw new IllegalArgumentException("Course object is invalid");
+            logger.warn(Constants.COURSE_OBJECT_INVALID_MSG);
+            throw new IllegalArgumentException(Constants.COURSE_OBJECT_INVALID_MSG);
         }
         Course updatedCourse = course;
 
