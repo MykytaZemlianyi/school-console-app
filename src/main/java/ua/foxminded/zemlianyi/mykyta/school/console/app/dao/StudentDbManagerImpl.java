@@ -25,7 +25,7 @@ public class StudentDbManagerImpl implements StudentDbManager {
         this.dataSource = dataSource;
     }
 
-    public List<Student> fillStudentTableFromStudentList(List<Student> studentList) {
+    public List<Student> addMultipleStudents(List<Student> studentList) {
         DbManagerImpl.verifyList(studentList, Constants.STUDENT_LIST_NAME);
 
         return studentList.stream().map(student -> {

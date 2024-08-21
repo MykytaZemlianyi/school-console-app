@@ -84,7 +84,7 @@ class StudentDbManagerImplTest {
         doReturn(student1).when(studentDbManagerSpy).addNewStudent(student1);
         doReturn(student2).when(studentDbManagerSpy).addNewStudent(student2);
 
-        studentDbManagerSpy.fillStudentTableFromStudentList(groupList);
+        studentDbManagerSpy.addMultipleStudents(groupList);
 
         verify(studentDbManagerSpy, times(1)).addNewStudent(student1);
         verify(studentDbManagerSpy, times(1)).addNewStudent(student2);
@@ -95,14 +95,14 @@ class StudentDbManagerImplTest {
     void fillStudentTableFromStudentList_shouldThrowIllegalArgumentException_whenStudentListIsEmpty() {
         List<Student> emptyStudentList = new ArrayList<>();
         assertThrows(IllegalArgumentException.class, () -> {
-            studentDbManager.fillStudentTableFromStudentList(emptyStudentList);
+            studentDbManager.addMultipleStudents(emptyStudentList);
         });
     }
 
     @Test
     void fillStudentTableFromStudentList_shouldThrowIllegalArgumentException_whenStudentListIsNull() {
         assertThrows(IllegalArgumentException.class, () -> {
-            studentDbManager.fillStudentTableFromStudentList(null);
+            studentDbManager.addMultipleStudents(null);
         });
     }
 

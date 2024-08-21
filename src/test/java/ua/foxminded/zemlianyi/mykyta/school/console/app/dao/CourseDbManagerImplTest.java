@@ -78,7 +78,7 @@ class CourseDbManagerImplTest {
         doReturn(course1).when(coursedbManagerSpy).addNewCourse(course1);
         doReturn(course2).when(coursedbManagerSpy).addNewCourse(course2);
 
-        coursedbManagerSpy.fillCourseTableFromCourseList(groupList);
+        coursedbManagerSpy.addMultipleCourses(groupList);
 
         verify(coursedbManagerSpy, times(1)).addNewCourse(course1);
         verify(coursedbManagerSpy, times(1)).addNewCourse(course2);
@@ -89,14 +89,14 @@ class CourseDbManagerImplTest {
     void fillCourseTableFromCourseList_shouldThrowIllegalArgumentException_whenGroupListIsEmpty() {
         List<Course> emptyStudentList = new ArrayList<>();
         assertThrows(IllegalArgumentException.class, () -> {
-            courseDbManager.fillCourseTableFromCourseList(emptyStudentList);
+            courseDbManager.addMultipleCourses(emptyStudentList);
         });
     }
 
     @Test
     void fillCourseTableFromCourseList_shouldThrowIllegalArgumentException_whenGroupListIsNull() {
         assertThrows(IllegalArgumentException.class, () -> {
-            courseDbManager.fillCourseTableFromCourseList(null);
+            courseDbManager.addMultipleCourses(null);
         });
     }
 

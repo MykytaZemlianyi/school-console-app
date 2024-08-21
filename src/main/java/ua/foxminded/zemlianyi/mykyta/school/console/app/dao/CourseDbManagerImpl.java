@@ -26,7 +26,7 @@ public class CourseDbManagerImpl implements CourseDbManager {
     }
 
     @Override
-    public List<Course> fillCourseTableFromCourseList(List<Course> courseList) {
+    public List<Course> addMultipleCourses(List<Course> courseList) {
         DbManagerImpl.verifyList(courseList, Constants.COURSE_LIST_NAME);
 
         return courseList.stream().map(course -> {

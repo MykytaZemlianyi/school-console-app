@@ -32,9 +32,9 @@ public class DataProviderImpl {
 
         List<Course> courseList = dataGenerator.generateCourseList(coursesNamesList);
 
-        groupList = groupDbManager.fillGroupTableFromList(groupList);
-        studentList = studentDbManager.fillStudentTableFromStudentList(studentList);
-        courseList = courseDbManager.fillCourseTableFromCourseList(courseList);
+        groupList = groupDbManager.addMultipleGroups(groupList);
+        studentList = studentDbManager.addMultipleStudents(studentList);
+        courseList = courseDbManager.addMultipleCourses(courseList);
 
         dataGenerator.assignStudentsToGroups(studentList, groupList);
         dataGenerator.assignStudentsToCourses(studentList, courseList);

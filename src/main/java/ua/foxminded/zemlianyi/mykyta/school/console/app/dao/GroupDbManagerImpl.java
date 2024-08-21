@@ -26,7 +26,7 @@ public class GroupDbManagerImpl implements GroupDbManager {
     }
 
     @Override
-    public List<Group> fillGroupTableFromList(List<Group> groupList) {
+    public List<Group> addMultipleGroups(List<Group> groupList) {
         DbManagerImpl.verifyList(groupList, Constants.GROUP_LIST_NAME);
 
         return groupList.stream().map(group -> {

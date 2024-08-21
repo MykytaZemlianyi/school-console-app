@@ -5,7 +5,7 @@ import java.util.List;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Student;
 
 public interface StudentDbManager {
-    List<Student> fillStudentTableFromStudentList(List<Student> studentList);
+    List<Student> addMultipleStudents(List<Student> studentList);
 
     Student addNewStudent(Student student);
 

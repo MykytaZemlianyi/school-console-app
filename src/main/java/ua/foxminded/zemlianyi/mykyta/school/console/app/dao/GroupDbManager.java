@@ -6,7 +6,7 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Group;
 
 public interface GroupDbManager {
 
-    List<Group> fillGroupTableFromList(List<Group> groupList);
+    List<Group> addMultipleGroups(List<Group> groupList);
 
     Group addNewGroup(Group group);
 

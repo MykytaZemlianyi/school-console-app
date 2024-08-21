@@ -83,7 +83,7 @@ class GroupDbManagerImplTest {
         doReturn(group1).when(groupDbManagerSpy).addNewGroup(group1);
         doReturn(group2).when(groupDbManagerSpy).addNewGroup(group2);
 
-        groupDbManagerSpy.fillGroupTableFromList(groupList);
+        groupDbManagerSpy.addMultipleGroups(groupList);
 
         verify(groupDbManagerSpy, times(1)).addNewGroup(group1);
         verify(groupDbManagerSpy, times(1)).addNewGroup(group2);
@@ -94,14 +94,14 @@ class GroupDbManagerImplTest {
     void fillGroupTableFromList_shouldThrowIllegalArgumentException_whenGroupListIsEmpty() {
         List<Group> emptyGroupList = new ArrayList<>();
         assertThrows(IllegalArgumentException.class, () -> {
-            groupDbManager.fillGroupTableFromList(emptyGroupList);
+            groupDbManager.addMultipleGroups(emptyGroupList);
         });
     }
 
     @Test
     void fillGroupTableFromList_shouldThrowIllegalArgumentException_whenGroupListIsNull() {
         assertThrows(IllegalArgumentException.class, () -> {
-            groupDbManager.fillGroupTableFromList(null);
+            groupDbManager.addMultipleGroups(null);
         });
     }
 
