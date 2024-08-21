@@ -8,7 +8,8 @@ import org.apache.logging.log4j.Logger;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.generatedata.DataGeneratorImpl;
 
 public class ListVerifyer {
-    private static Logger logger = LogManager.getLogger(DataGeneratorImpl.class.getName());
+    private static Logger logger = LogManager.getLogger(ListVerifyer.class.getName());
+
     private ListVerifyer() {
         throw new IllegalArgumentException("Utility class");
     }
