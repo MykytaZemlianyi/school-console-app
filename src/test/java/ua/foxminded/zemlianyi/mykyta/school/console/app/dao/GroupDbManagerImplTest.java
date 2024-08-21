@@ -72,13 +72,16 @@ class GroupDbManagerImplTest {
 
     @Test
     void fillGroupTableFromList_shouldUpdadeGroupTable_whenGroupListValid() {
-        Group group1 = mock(Group.class);
-        Group group2 = mock(Group.class);
+        Group group1 = new Group();
+        group1.setGroupName("AA-11");
+        Group group2 = new Group();
+        group2.setGroupName("AA-22");
 
         List<Group> groupList = Arrays.asList(group1, group2);
 
         GroupDbManagerImpl groupDbManagerSpy = spy(groupDbManager);
-        when(groupDbManagerSpy.addNewGroup(any(Group.class))).thenReturn(group1, group2);
+        doReturn(group1).when(groupDbManagerSpy).addNewGroup(group1);
+        doReturn(group2).when(groupDbManagerSpy).addNewGroup(group2);
 
         groupDbManagerSpy.fillGroupTableFromList(groupList);
 

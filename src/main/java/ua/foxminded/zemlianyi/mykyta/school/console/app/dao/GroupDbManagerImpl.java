@@ -42,8 +42,8 @@ public class GroupDbManagerImpl implements GroupDbManager {
     @Override
     public Group addNewGroup(Group group) {
         if (group == null || !group.verifyName()) {
-            logger.warn("Group object is invalid");
-            throw new IllegalArgumentException("Group object is invalid");
+            logger.warn(Constants.GROUP_OBJECT_INVALID_MSG);
+            throw new IllegalArgumentException(Constants.GROUP_OBJECT_INVALID_MSG);
         }
 
         Group updatedGroup = group;
