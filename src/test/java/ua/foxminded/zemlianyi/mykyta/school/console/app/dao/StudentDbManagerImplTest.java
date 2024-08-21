@@ -71,20 +71,24 @@ class StudentDbManagerImplTest {
 
     @Test
     void fillStudentTableFromStudentList_shouldUpdadeStudentTable_whenStudentListValid() {
-        Student student1 = mock(Student.class);
-        Student student2 = mock(Student.class);
-
+        Student student1 = new Student();
+        student1.setFirstName("Petr");
+        student1.setLastName("Petrovich");
+        Student student2 = new Student();
+        student2.setFirstName("Ivan");
+        student2.setLastName("Ivanov");
         List<Student> groupList = Arrays.asList(student1, student2);
 
-        StudentDbManagerImpl dbManagerSpy = spy(studentDbManager);
+        StudentDbManagerImpl studentDbManagerSpy = spy(studentDbManager);
 
-        when(dbManagerSpy.addNewStudent(any(Student.class))).thenReturn(student1, student2);
+        doReturn(student1).when(studentDbManagerSpy).addNewStudent(student1);
+        doReturn(student2).when(studentDbManagerSpy).addNewStudent(student2);
 
-        dbManagerSpy.fillStudentTableFromStudentList(groupList);
+        studentDbManagerSpy.fillStudentTableFromStudentList(groupList);
 
-        verify(dbManagerSpy, times(1)).addNewStudent(student1);
-        verify(dbManagerSpy, times(1)).addNewStudent(student2);
-        verify(dbManagerSpy, times(2)).addNewStudent(any(Student.class));
+        verify(studentDbManagerSpy, times(1)).addNewStudent(student1);
+        verify(studentDbManagerSpy, times(1)).addNewStudent(student2);
+        verify(studentDbManagerSpy, times(2)).addNewStudent(any(Student.class));
     }
 
     @Test
@@ -156,22 +160,18 @@ class StudentDbManagerImplTest {
     }
 
     @Test
-    void addNewStudent_shouldSkipStudent_whenStudentIsInvalid() throws SQLException {
-        when(mockStudent.verify()).thenReturn(false);
-
-        studentDbManager.addNewStudent(mockStudent);
-
-        verify(mockStudent, times(1)).verify();
-        verify(mockDataSource, never()).getConnection();
+    void addNewStudent_shouldThrowIllegalArgumentException_whenStudentIsInvalid() {
+        Student invalidStudent = new Student();
+        assertThrows(IllegalArgumentException.class, () -> {
+            studentDbManager.addNewStudent(invalidStudent);
+        });
     }
 
     @Test
-    void addNewStudent_shouldSkipStudent_whenStudentObjectNull() throws SQLException {
-        mockStudent = null;
-
-        studentDbManager.addNewStudent(mockStudent);
-
-        verify(mockDataSource, never()).getConnection();
+    void addNewStudent_shouldThrowIllegalArgumentException_whenStudentObjectNull() {
+        assertThrows(IllegalArgumentException.class, () -> {
+            studentDbManager.addNewStudent(null);
+        });
     }
 
     @Test
@@ -470,9 +470,9 @@ class StudentDbManagerImplTest {
 
         assertEquals(expectedStudent, actualStudent);
     }
-    
+
     @Test
-    void findStudentsThatAreNotOnCourse_shouldCatchSQLException_whenSQLExceptionOccures() throws SQLException{
+    void findStudentsThatAreNotOnCourse_shouldCatchSQLException_whenSQLExceptionOccures() throws SQLException {
         int courseId = 10;
 
         doThrow(SQLException.class).when(mockDataSource).getConnection();

@@ -7,6 +7,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 import javax.sql.DataSource;
 
@@ -27,21 +28,22 @@ public class StudentDbManagerImpl implements StudentDbManager {
     public List<Student> fillStudentTableFromStudentList(List<Student> studentList) {
         DbManagerImpl.verifyList(studentList, Constants.STUDENT_LIST_NAME);
 
-        List<Student> updatedStudentList = new ArrayList<>();
+        return studentList.stream().map(student -> {
+            try {
+                return addNewStudent(student);
 
-        studentList.stream().forEach(student -> {
-            Student updatedStudent = addNewStudent(student);
-            updatedStudentList.add(updatedStudent);
-        });
+            } catch (IllegalArgumentException e) {
+                return null;
+            }
+        }).filter(Objects::nonNull).toList();
 
-        return updatedStudentList;
     }
 
     public Student addNewStudent(Student student) {
         Student newStudent = student;
         if (newStudent == null || !newStudent.verify()) {
-            logger.warn("Student object is invalid");
-            return null;
+            logger.warn(Constants.STUDENT_OBJECT_INVALID_MSG);
+            throw new IllegalArgumentException(Constants.STUDENT_OBJECT_INVALID_MSG);
         }
 
         try (Connection connection = dataSource.getConnection();
@@ -82,7 +84,7 @@ public class StudentDbManagerImpl implements StudentDbManager {
             if (student.verify()) {
                 assignStudentToGroup(student);
             } else {
-                logger.warn("Student object is invalid");
+                logger.warn(Constants.STUDENT_OBJECT_INVALID_MSG);
             }
         });
     }
