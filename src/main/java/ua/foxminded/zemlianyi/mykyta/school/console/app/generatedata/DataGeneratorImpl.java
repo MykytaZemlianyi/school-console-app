@@ -134,56 +134,51 @@ public class DataGeneratorImpl implements DataGenerator {
 
     public void assignStudentsToGroups(List<Student> studentList, List<Group> groupList) {
         if (studentList == null || studentList.isEmpty()) {
-            logger.error("Student list is null or empty");
-            throw new IllegalArgumentException("Student list is null or empty");
+            logger.error(Constants.STUDENT_LIST_INVALID_MSG);
+            throw new IllegalArgumentException(Constants.STUDENT_LIST_INVALID_MSG);
         }
         if (groupList == null || groupList.isEmpty()) {
-            logger.error("Group list is null or empty");
-            throw new IllegalArgumentException("Group list is null or empty");
+            logger.error(Constants.GROUP_LIST_INVALID_MSG);
+            throw new IllegalArgumentException(Constants.GROUP_LIST_INVALID_MSG);
         }
 
         for (int i = 0; i < studentList.size(); i++) {
             Student currentStudent = studentList.get(i);
+            Integer randomGroupIndex = null;
 
-            Integer randomGroupIndex = getRandomGroupId(groupList, currentStudent);
+            while (randomGroupIndex == null) {
+                Integer potentialGroupIndex = random.getRandomValue(groupList.size());
 
-            Group currentGroup = groupList.get(randomGroupIndex);
-            currentStudent.setGroupId(currentGroup.getGroupId());
-            currentGroup.addStudentId(currentStudent.getStudentId());
-            studentList.set(i, currentStudent);
-            groupList.set(randomGroupIndex, currentGroup);
-        }
-    }
+                Group potentialGroup = groupList.get(potentialGroupIndex);
 
-    private Integer getRandomGroupId(List<Group> inputList, Student student) {
-        Integer chosenGroupIndex = null;
-
-        while (chosenGroupIndex == null) {
-            int randomIndex = random.getRandomValue(inputList.size());
-
-            Group currentGroup = inputList.get(randomIndex);
-
-            if (currentGroup.getStudentIdList().size() < Constants.MAX_STUDENTS_IN_GROUP
-                    && !(currentGroup.getStudentIdList().contains(student.getStudentId()))) {
-                chosenGroupIndex = randomIndex;
-            } else {
-                logger.warn("cannot assign student with id: {} to group with id: {}. \n studentIdList size - {}",
-                        student.getStudentId(), currentGroup.getGroupId(), currentGroup.getStudentIdList().size());
+                // Check if the group has space and the student isn't already assigned
+                if (potentialGroup.getStudentIdList().size() < Constants.MAX_STUDENTS_IN_GROUP
+                        && !potentialGroup.getStudentIdList().contains(currentStudent.getStudentId())) {
+                    randomGroupIndex = potentialGroupIndex;
+                } else {
+                    logger.warn("Cannot assign student with id: {} to group with id: {}. \n studentIdList size - {}",
+                            currentStudent.getStudentId(), potentialGroup.getGroupId(),
+                            potentialGroup.getStudentIdList().size());
+                }
             }
-        }
 
-        return chosenGroupIndex;
+            Group selectedGroup = groupList.get(randomGroupIndex);
+            currentStudent.setGroupId(selectedGroup.getGroupId());
+            selectedGroup.addStudentId(currentStudent.getStudentId());
+            studentList.set(i, currentStudent);
+            groupList.set(randomGroupIndex, selectedGroup);
+        }
     }
 
     public void assignStudentsToCourses(List<Student> studentList, List<Course> courseList) {
 
         if (studentList == null || studentList.isEmpty()) {
-            logger.error("Student list is null or empty");
-            throw new IllegalArgumentException("Student list is null or empty");
+            logger.error(Constants.STUDENT_LIST_INVALID_MSG);
+            throw new IllegalArgumentException(Constants.STUDENT_LIST_INVALID_MSG);
         }
         if (courseList == null || courseList.isEmpty()) {
-            logger.error("Course list is null or empty");
-            throw new IllegalArgumentException("Course list is null or empty");
+            logger.error(Constants.COURSE_LIST_INVALID_MSG);
+            throw new IllegalArgumentException(Constants.COURSE_LIST_INVALID_MSG);
         }
 
         for (int i = 0; i < studentList.size(); i++) {
@@ -201,13 +196,6 @@ public class DataGeneratorImpl implements DataGenerator {
                     courseList.set(randomCourseIndex, chosenCourse);
                 }
             }
-        }
-    }
-
-    public static void verifyList(List<?> list, String listName) {
-        if (list == null || list.isEmpty()) {
-            logger.error("{} is null or empty", listName);
-            throw new IllegalArgumentException(listName + "list is null or empty");
         }
     }
 

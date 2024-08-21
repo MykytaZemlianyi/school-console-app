@@ -15,6 +15,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Group;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.logic.ListVerifyer;
 import ua.foxmonded.zemlianyi.mykyta.school.console.app.Constants;
 
 public class GroupDbManagerImpl implements GroupDbManager {
@@ -27,7 +28,7 @@ public class GroupDbManagerImpl implements GroupDbManager {
 
     @Override
     public List<Group> addMultipleGroups(List<Group> groupList) {
-        DbManagerImpl.verifyList(groupList, Constants.GROUP_LIST_NAME);
+        ListVerifyer.verifyList(groupList, Constants.GROUP_LIST_NAME);
 
         return groupList.stream().map(group -> {
             try {

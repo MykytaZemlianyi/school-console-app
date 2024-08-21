@@ -15,6 +15,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Course;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.logic.ListVerifyer;
 import ua.foxmonded.zemlianyi.mykyta.school.console.app.Constants;
 
 public class CourseDbManagerImpl implements CourseDbManager {
@@ -27,7 +28,7 @@ public class CourseDbManagerImpl implements CourseDbManager {
 
     @Override
     public List<Course> addMultipleCourses(List<Course> courseList) {
-        DbManagerImpl.verifyList(courseList, Constants.COURSE_LIST_NAME);
+        ListVerifyer.verifyList(courseList, Constants.COURSE_LIST_NAME);
 
         return courseList.stream().map(course -> {
             try {

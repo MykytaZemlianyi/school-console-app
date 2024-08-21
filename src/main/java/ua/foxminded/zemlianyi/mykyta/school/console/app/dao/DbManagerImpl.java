@@ -47,11 +47,4 @@ public class DbManagerImpl implements DbManager {
 
     }
 
-    public static void verifyList(List<?> list, String listName) {
-        if (list == null || list.isEmpty()) {
-            logger.error("{} is null or empty", listName);
-            throw new IllegalArgumentException(listName + "list is null or empty");
-        }
-    }
-
 }

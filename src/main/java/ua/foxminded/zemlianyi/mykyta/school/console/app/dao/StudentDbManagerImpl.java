@@ -15,6 +15,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Student;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.logic.ListVerifyer;
 import ua.foxmonded.zemlianyi.mykyta.school.console.app.Constants;
 
 public class StudentDbManagerImpl implements StudentDbManager {
@@ -26,7 +27,7 @@ public class StudentDbManagerImpl implements StudentDbManager {
     }
 
     public List<Student> addMultipleStudents(List<Student> studentList) {
-        DbManagerImpl.verifyList(studentList, Constants.STUDENT_LIST_NAME);
+        ListVerifyer.verifyList(studentList, Constants.STUDENT_LIST_NAME);
 
         return studentList.stream().map(student -> {
             try {
@@ -78,7 +79,7 @@ public class StudentDbManagerImpl implements StudentDbManager {
     }
 
     public void updateStudentGroupRelationsInDB(List<Student> studentList) {
-        DbManagerImpl.verifyList(studentList, Constants.COURSE_LIST_NAME);
+        ListVerifyer.verifyList(studentList, Constants.COURSE_LIST_NAME);
 
         studentList.stream().forEach(student -> {
             try {
@@ -112,7 +113,7 @@ public class StudentDbManagerImpl implements StudentDbManager {
     }
 
     public void updateStudentCourseRelationsInDB(List<Student> studentList) {
-        DbManagerImpl.verifyList(studentList, Constants.COURSE_LIST_NAME);
+        ListVerifyer.verifyList(studentList, Constants.COURSE_LIST_NAME);
         studentList.stream().forEach(student -> {
             try {
                 assignStudentToCourses(student);
