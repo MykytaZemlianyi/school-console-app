@@ -24,6 +24,10 @@ public class Constants {
     public static final int GROUP_NAME_END_ASCII_CODE = 90;
     public static final String GROUP_NAME_FORMAT = "%c%c-%d";
     public static final String GROUP_NAME_REGEX = "^[a-zA-Z]{2}-\\d{2}$";
+    
+    public static final String STUDENT_OBJECT_INVALID_MSG = "Student object is invalid";
+    public static final String GROUP_OBJECT_INVALID_MSG = "Group object is invalid";
+    public static final String COURSE_OBJECT_INVALID_MSG = "Course object is invalid";
 
     public static final String EMPTY_STRING = "";
 
