@@ -1,10 +1,10 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.dao;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.lenient;
@@ -38,22 +38,23 @@ class CourseDbManagerImplTest {
     DataSource mockDataSource;
     Connection mockConnection;
     Statement mockStatement;
-
     PreparedStatement mockPreparedStatement;
-
-    Course mockCourse;
-
     ResultSet mockResultSet;
+
+    Course course;
 
     @BeforeEach
     void setUp() throws Exception {
+
+        course = new Course();
+        course.setName("very good course");
+        course.setCourseDescription("description of course");
+
         mockDataSource = mock(DataSource.class);
         mockConnection = mock(Connection.class);
         mockPreparedStatement = mock(PreparedStatement.class);
         mockStatement = mock(Statement.class);
         mockResultSet = mock(ResultSet.class);
-
-        mockCourse = mock(Course.class);
 
         courseDbManager = new CourseDbManagerImpl(mockDataSource);
 
@@ -86,7 +87,7 @@ class CourseDbManagerImplTest {
     }
 
     @Test
-    void fillCourseTableFromCourseList_shouldThrowIllegalArgumentException_whenGroupListIsEmpty() {
+    void fillCourseTableFromCourseList_shouldThrowIllegalArgumentException_whenCourseListIsEmpty() {
         List<Course> emptyStudentList = new ArrayList<>();
         assertThrows(IllegalArgumentException.class, () -> {
             courseDbManager.addMultipleCourses(emptyStudentList);
@@ -94,7 +95,7 @@ class CourseDbManagerImplTest {
     }
 
     @Test
-    void fillCourseTableFromCourseList_shouldThrowIllegalArgumentException_whenGroupListIsNull() {
+    void fillCourseTableFromCourseList_shouldThrowIllegalArgumentException_whenCourseListIsNull() {
         assertThrows(IllegalArgumentException.class, () -> {
             courseDbManager.addMultipleCourses(null);
         });
@@ -102,17 +103,15 @@ class CourseDbManagerImplTest {
 
     @Test
     void addNewCourse_shouldUpdateCourse_whenCourseIsValid() throws SQLException {
-        when(mockCourse.verify()).thenReturn(true);
 
         when(mockPreparedStatement.getGeneratedKeys()).thenReturn(mockResultSet);
         when(mockResultSet.next()).thenReturn(true);
         when(mockResultSet.getInt(1)).thenReturn(1);
         doReturn(mockPreparedStatement).when(mockConnection).prepareStatement(anyString(), anyInt());
-        courseDbManager.addNewCourse(mockCourse);
+        courseDbManager.addNewCourse(course);
 
-        verify(mockCourse, times(1)).verify();
         verify(mockConnection, times(1)).prepareStatement(
-                eq("INSERT INTO school_schema.courses (course_name, course_description) VALUES (?,?)"), eq(1));
+                "INSERT INTO school_schema.courses (course_name, course_description) VALUES (?,?)", 1);
         verify(mockPreparedStatement, times(1)).executeUpdate();
         verify(mockPreparedStatement, times(1)).getGeneratedKeys();
         verify(mockResultSet, times(1)).next();
@@ -124,16 +123,17 @@ class CourseDbManagerImplTest {
 
     @Test
     void addNewCourse_shouldLogException_whenUnableToCloseStatement() throws SQLException {
-        when(mockCourse.verify()).thenReturn(true);
 
         when(mockPreparedStatement.getGeneratedKeys()).thenReturn(mockResultSet);
         when(mockResultSet.next()).thenReturn(true);
         when(mockResultSet.getInt(1)).thenReturn(1);
 
-        doThrow(SQLException.class).when(mockPreparedStatement).close();
         doReturn(mockPreparedStatement).when(mockConnection).prepareStatement(anyString(), anyInt());
-        courseDbManager.addNewCourse(mockCourse);
-        verify(mockPreparedStatement, times(1)).close();
+        doThrow(SQLException.class).when(mockPreparedStatement).close();
+
+        assertDoesNotThrow(() -> {
+            courseDbManager.addNewCourse(course);
+        });
     }
 
     @Test
@@ -155,11 +155,12 @@ class CourseDbManagerImplTest {
 
     @Test
     void addNewCourse_shouldLogException_whenSQLExceptionThrown() throws SQLException {
-        when(mockCourse.verify()).thenReturn(true);
+
         when(mockDataSource.getConnection()).thenThrow(SQLException.class);
 
-        courseDbManager.addNewCourse(mockCourse);
-
+        assertDoesNotThrow(() -> {
+            courseDbManager.addNewCourse(course);
+        });
         verify(mockConnection, never()).prepareStatement(anyString());
     }
 
