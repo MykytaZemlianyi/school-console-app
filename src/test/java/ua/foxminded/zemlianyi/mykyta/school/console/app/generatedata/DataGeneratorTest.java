@@ -17,7 +17,6 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Course;
@@ -28,16 +27,15 @@ import ua.foxmonded.zemlianyi.mykyta.school.console.app.Constants;
 @ExtendWith(MockitoExtension.class)
 class DataGeneratorTest {
 
+    DataGeneratorImpl dataGenerator;
+
     List<String> firstNames;
     List<String> lastNames;
     List<String> courseNames;
     int studentListSize = 3;
     int groupListSize = 3;
 
-    @Mock
     RandomIntSupplier randomMock;
-
-    DataGeneratorImpl dataGenerator;
 
     @BeforeEach
     void setUp() {
@@ -55,17 +53,22 @@ class DataGeneratorTest {
         Student student1 = new Student();
         student1.setFirstName("James");
         student1.setLastName("Smith");
+
         Student student2 = new Student();
         student2.setFirstName("Michael");
         student2.setLastName("Johnson");
+
         Student student3 = new Student();
         student3.setFirstName("Robert");
         student3.setLastName("Williams");
+
         List<Student> expectedStudentList = new ArrayList<>();
         expectedStudentList.add(student1);
         expectedStudentList.add(student2);
         expectedStudentList.add(student3);
+
         when(randomMock.getRandomValue(anyInt())).thenReturn(0, 0, 1, 1, 2, 2);
+
         List<Student> actualOutput = dataGenerator.generateStudentList(firstNames, lastNames, studentListSize);
         assertArrayEquals(expectedStudentList.toArray(), actualOutput.toArray());
     }
@@ -272,7 +275,7 @@ class DataGeneratorTest {
     }
 
     @Test
-    void assignStudentToCourses_shouldAssignStudentIfStudentNotOnCourse() {
+    void assignStudentToCourses_shouldAssignStudent_whenStudentNotOnCourse() {
         Student student = spy(new Student());
         List<Student> studentList = Arrays.asList(student);
 
@@ -287,7 +290,7 @@ class DataGeneratorTest {
     }
 
     @Test
-    void assignStudentToCourses_shouldAssignStudentOnSecondCourseIfStudentAlreadyOnFirstCourseCourse() {
+    void assignStudentToCourses_shouldAssignStudentOnSecondCourse_whenStudentAlreadyOnFirstCourseCourse() {
 
         List<Integer> courseIdList = new ArrayList<>();
         courseIdList.add(1);
