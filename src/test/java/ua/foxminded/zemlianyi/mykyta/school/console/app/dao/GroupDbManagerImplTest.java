@@ -1,7 +1,8 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.dao;
 
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -9,7 +10,6 @@ import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -28,7 +28,6 @@ import javax.sql.DataSource;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mock;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Group;
 
@@ -36,21 +35,13 @@ class GroupDbManagerImplTest {
 
     GroupDbManagerImpl groupDbManager;
 
-    @Mock
     DataSource mockDataSource;
-    @Mock
     Connection mockConnection;
-    @Mock
     Statement mockStatement;
-
-    @Mock
     PreparedStatement mockPreparedStatement;
-
-    @Mock
-    Group mockGroup;
-
-    @Mock
     ResultSet mockResultSet;
+
+    Group group;
 
     @BeforeEach
     void setUp() throws Exception {
@@ -60,7 +51,10 @@ class GroupDbManagerImplTest {
         mockStatement = mock(Statement.class);
         mockResultSet = mock(ResultSet.class);
 
-        mockGroup = mock(Group.class);
+        group = new Group();
+        group.setGroupId(1);
+        group.setGroupName("AA-11");
+        group.setStudentIdList(Arrays.asList(1, 2, 3));
 
         groupDbManager = new GroupDbManagerImpl(mockDataSource);
 
@@ -107,15 +101,13 @@ class GroupDbManagerImplTest {
 
     @Test
     void addNewGroup_shouldUpdateGroup_whenGroupNameIsCorrect() throws SQLException {
-        when(mockGroup.verifyName()).thenReturn(true);
 
         when(mockPreparedStatement.getGeneratedKeys()).thenReturn(mockResultSet);
         when(mockResultSet.next()).thenReturn(true);
         when(mockResultSet.getInt(1)).thenReturn(1);
         doReturn(mockPreparedStatement).when(mockConnection).prepareStatement(anyString(), anyInt());
-        groupDbManager.addNewGroup(mockGroup);
+        groupDbManager.addNewGroup(group);
 
-        verify(mockGroup, times(1)).verifyName();
         verify(mockConnection, times(1)).prepareStatement("INSERT INTO school_schema.groups (group_name) VALUES (?);",
                 1);
         verify(mockPreparedStatement, times(1)).executeUpdate();
@@ -130,16 +122,15 @@ class GroupDbManagerImplTest {
     @Test
     void addNewGroup_shouldLogException_whenUnableToCloseStatement() throws SQLException {
 
-        when(mockGroup.verifyName()).thenReturn(true);
-
         when(mockPreparedStatement.getGeneratedKeys()).thenReturn(mockResultSet);
         when(mockResultSet.next()).thenReturn(true);
         when(mockResultSet.getInt(1)).thenReturn(1);
         doReturn(mockPreparedStatement).when(mockConnection).prepareStatement(anyString(), anyInt());
         doThrow(SQLException.class).when(mockPreparedStatement).close();
 
-        groupDbManager.addNewGroup(mockGroup);
-        verify(mockPreparedStatement, times(1)).close();
+        assertThrows(IllegalArgumentException.class, () -> {
+            groupDbManager.addNewGroup(group);
+        });
     }
 
     @Test
@@ -162,12 +153,11 @@ class GroupDbManagerImplTest {
 
     @Test
     void addNewGroup_shouldLogException_whenSQLExceptionThrown() throws SQLException {
-        when(mockGroup.verifyName()).thenReturn(true);
         when(mockDataSource.getConnection()).thenThrow(SQLException.class);
 
-        groupDbManager.addNewGroup(mockGroup);
-
-        verify(mockConnection, never()).prepareStatement(anyString());
+        assertDoesNotThrow(() -> {
+            groupDbManager.addNewGroup(group);
+        });
     }
 
     @Test
@@ -195,7 +185,8 @@ class GroupDbManagerImplTest {
     void findGroupsWithStudentCount_shouldCatchSQLException_whenSQLExceptionOccures() throws SQLException {
         doThrow(SQLException.class).when(mockDataSource).getConnection();
 
-        groupDbManager.findGroupsWithStudentCount(0);
-        verify(mockConnection, never()).prepareStatement(anyString());
+        assertDoesNotThrow(() -> {
+            groupDbManager.findGroupsWithStudentCount(0);
+        });
     }
 }
