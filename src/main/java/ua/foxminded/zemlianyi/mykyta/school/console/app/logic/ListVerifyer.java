@@ -5,8 +5,6 @@ import java.util.List;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import ua.foxminded.zemlianyi.mykyta.school.console.app.generatedata.DataGeneratorImpl;
-
 public class ListVerifyer {
     private static Logger logger = LogManager.getLogger(ListVerifyer.class.getName());
 

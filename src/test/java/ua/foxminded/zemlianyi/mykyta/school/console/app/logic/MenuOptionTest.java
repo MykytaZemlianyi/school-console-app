@@ -19,7 +19,7 @@ class MenuOptionTest {
     @BeforeEach
     void setUp() {
         mockFunction = mock(Supplier.class);
-        when(mockFunction.get()).thenReturn(Arrays.asList("Option1", "Option2"));
+        when(mockFunction.get()).thenReturn(Arrays.asList("ResultObject1", "ResultObject2"));
         menuOption = new MenuOption("Test Option", mockFunction);
     }
 
@@ -40,7 +40,7 @@ class MenuOptionTest {
     void execute_shouldCallFunctionAndReturnList() {
         List<String> result = menuOption.execute();
         assertNotNull(result);
-        assertEquals(Arrays.asList("Option1", "Option2"), result);
+        assertEquals(Arrays.asList("ResultObject1", "ResultObject2"), result);
         verify(mockFunction, times(1)).get();
     }
 }
