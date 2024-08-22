@@ -34,6 +34,7 @@ public class StudentDbManagerImpl implements StudentDbManager {
                 return addNewStudent(student);
 
             } catch (IllegalArgumentException e) {
+                logger.warn(Constants.COURSE_OBJECT_INVALID_MSG);
                 return null;
             }
         }).filter(Objects::nonNull).toList();

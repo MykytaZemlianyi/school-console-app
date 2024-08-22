@@ -12,13 +12,19 @@ public class DataPreparator {
 
     public List<String> prepareStudentInGroupList(List<Group> groupList) {
         List<String> lines = new ArrayList<>();
-        lines.add("Group | Students");
+        lines.add("ID | Group | Students");
         for (Group group : groupList) {
             StringBuilder builder = new StringBuilder();
+            builder.append(group.getGroupId());
+            builder.append(calculateSpacesForIndexColumn(group.getGroupId()));
+            builder.append(Constants.PIPE);
+            builder.append(Constants.SPACE);
+
             builder.append(group.getGroupName());
             builder.append(Constants.SPACE);
             builder.append(Constants.PIPE);
             builder.append(Constants.SPACE);
+
             builder.append(group.getStudentCount());
             lines.add(builder.toString());
         }
@@ -55,6 +61,7 @@ public class DataPreparator {
             builder.append(course.getCourseId());
             builder.append(calculateSpacesForIndexColumn(course.getCourseId()));
             builder.append(Constants.PIPE);
+            builder.append(Constants.SPACE);
             builder.append(course.getName());
             lines.add(builder.toString());
         }

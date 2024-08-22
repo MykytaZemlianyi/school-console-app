@@ -34,6 +34,7 @@ public class GroupDbManagerImpl implements GroupDbManager {
             try {
                 return addNewGroup(group);
             } catch (IllegalArgumentException e) {
+                logger.warn(Constants.GROUP_OBJECT_INVALID_MSG);
                 return null;
             }
 

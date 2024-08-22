@@ -18,9 +18,9 @@ public class Group {
 
     public void setGroupName(String name) {
         if (verifyInputNameString(name)) {
-            throw new IllegalArgumentException("group name is invalid");
-        } else {
             this.groupName = name;
+        } else {
+            throw new IllegalArgumentException("group name is invalid");
         }
     }
 
