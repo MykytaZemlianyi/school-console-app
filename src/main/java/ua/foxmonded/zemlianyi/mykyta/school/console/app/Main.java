@@ -30,9 +30,9 @@ public class Main {
     public static void main(String[] args) {
 
         PGSimpleDataSource dataSource = new PGSimpleDataSource();
-        dataSource.setURL(Constants.JDBC_URL);
-        dataSource.setUser(Constants.USERNAME);
-        dataSource.setPassword(Constants.PASSWORD);
+        dataSource.setURL(System.getenv("PG_DB_URL"));
+        dataSource.setUser(System.getenv("PG_DB_USERNAME"));
+        dataSource.setPassword(System.getenv("PG_DB_PASSWORD"));
 
         RandomIntSupplier random = new RandomIntSupplier();
 
@@ -50,7 +50,7 @@ public class Main {
         FileContentBreaker fileContentBreakerImpl = new FileContentBreakerImpl();
         List<String> sqlFileContent = fileContentBreakerImpl.breakQueryFile(fileReaderService.getFileContent(sqlFile));
 
-        dbManagerImpl.executeSqlBatchStatements(sqlFileContent);
+        // dbManagerImpl.executeSqlBatchStatements(sqlFileContent);
 
         File firstNamesFile = new File(Constants.FIRST_NAME_FILE_PATH);
         List<String> firstNamesList = fileReaderService.getFileContent(firstNamesFile);
@@ -62,8 +62,9 @@ public class Main {
         DataProviderImpl dataProvider = new DataProviderImpl(dataGenerator, studentDbManagerImpl, groupDbManager,
                 courseDbManager);
 
-        dataProvider.generateAndPushToDB(firstNamesList, lastNamesList, coursesNamesList,
-                Constants.GROUP_LIST_MAX_CAPACITY, Constants.STUDENT_LIST_MAX_CAPACITY);
+        // dataProvider.generateAndPushToDB(firstNamesList, lastNamesList,
+        // coursesNamesList,
+        // Constants.GROUP_LIST_MAX_CAPACITY, Constants.STUDENT_LIST_MAX_CAPACITY);
 
         ResponseService responseService = new ResponseService(studentDbManagerImpl, groupDbManager, courseDbManager,
                 dataPreparator);

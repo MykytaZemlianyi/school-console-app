@@ -5,10 +5,6 @@ public class Constants {
         throw new IllegalStateException("Utility class");
     }
 
-    public static final String JDBC_URL = "jdbc:postgresql://localhost:5432/school";
-    public static final String USERNAME = "postgres";
-    public static final String PASSWORD = "1234";
-
     public static final String TABLE_CREATION_SQL_FILE_PATH = "src\\main\\resources\\DB_tables_creation.sql";
     public static final String FIRST_NAME_FILE_PATH = "src\\main\\resources\\firstName.txt";
     public static final String LAST_NAME_FILE_PATH = "src\\main\\resources\\lastName.txt";
@@ -47,19 +43,21 @@ public class Constants {
     public static final String DELETE_STUDENT = "DELETE FROM school_schema.students WHERE student_id = ?";
     public static final String DELETE_STUDENT_FROM_COURSE = "DELETE FROM school_schema.student_courses WHERE student_id = ? AND course_id = ?";
     public static final String FIND_GROUPS_BY_STUDENT_COUNT = """
-            SELECT
-                g.group_id,
-                g.group_name,
+                SELECT
+                    g.group_id,
+                    g.group_name,
                 COUNT(s.student_id) AS student_count
-            FROM
-                school_schema.groups g
-            LEFT JOIN
-                school_schema.students s ON g.group_id = s.group_id
-            GROUP BY
-                g.group_id
-            HAVING
-                COUNT(s.student_id) <= ?;
-                        """;
+                FROM
+                    school_schema.groups g
+                LEFT JOIN
+                    school_schema.students s ON g.group_id = s.group_id
+                GROUP BY
+                    g.group_id
+                HAVING
+                    COUNT(s.student_id) <= ?
+            ORDER BY
+                    student_count;
+                            """;
     public static final String FIND_STUDENTS_IN_COURSE = """
             SELECT
                 s.student_id,
@@ -73,21 +71,37 @@ public class Constants {
             INNER JOIN
                 school_schema.courses c ON sc.course_id = c.course_id
             WHERE
-                c.course_name = ?;
+                c.course_name = ?
+            ORDER BY
+                s.student_id;
                         """;
     public static final String FIND_STUDENTS_THAT_ARE_NOT_ON_COURSE = """
-            SELECT s.student_id, s.student_first_name, s.student_last_name
-            FROM school_schema.students s
-            LEFT JOIN school_schema.student_courses sc
-            ON s.student_id = sc.student_id AND sc.course_id = ?
-            WHERE sc.course_id IS NULL;
+            SELECT
+                s.student_id,
+                s.student_first_name,
+                s.student_last_name
+            FROM
+                school_schema.students s
+            LEFT JOIN
+                school_schema.student_courses sc
+            ON
+                s.student_id = sc.student_id AND sc.course_id = ?
+            WHERE
+                sc.course_id IS NULL
+            ORDER BY
+                s.student_id;
             """;
     public static final String FIND_COURSES_FOR_STUDENT = """
-            SELECT c.course_id, c.course_name
-            FROM school_schema.courses c
-            JOIN school_schema.student_courses sc ON c.course_id = sc.course_id
-            WHERE sc.student_id = ?;
-
+            SELECT
+                c.course_id, c.course_name
+            FROM
+                school_schema.courses c
+            JOIN
+                school_schema.student_courses sc ON c.course_id = sc.course_id
+            WHERE
+                sc.student_id = ?
+            ORDER BY
+                 c.course_id;
             """;
     public static final String GET_COURSE_TABLE = "SELECT * FROM school_schema.courses";
     public static final int MAX_STUDENTS_IN_GROUP = 30;
