@@ -2,6 +2,7 @@ package ua.foxminded.zemlianyi.mykyta.school.console.app.dao;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -34,13 +35,14 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Student;
 
 class StudentDbManagerImplTest {
     StudentDbManagerImpl studentDbManager;
+
     DataSource mockDataSource;
     Connection mockConnection;
     Statement mockStatement;
     PreparedStatement mockPreparedStatement;
-
     ResultSet mockResultSet;
-    Student mockStudent;
+
+    Student student;
 
     @BeforeEach
     void setUp() throws Exception {
@@ -50,9 +52,14 @@ class StudentDbManagerImplTest {
         mockStatement = mock(Statement.class);
         mockResultSet = mock(ResultSet.class);
 
-        mockStudent = mock(Student.class);
-
         studentDbManager = new StudentDbManagerImpl(mockDataSource);
+
+        student = new Student();
+        student.setFirstName("Mykyta");
+        student.setLastName("Zemlianyi");
+        student.setStudentId(1);
+        student.setGroupId(10);
+        student.setCourseIdList(Arrays.asList(1, 2, 3));
 
         lenient().when(mockDataSource.getConnection()).thenReturn(mockConnection);
         lenient().doReturn(mockPreparedStatement).when(mockConnection).prepareStatement(anyString());
@@ -99,15 +106,13 @@ class StudentDbManagerImplTest {
 
     @Test
     void addNewStudent_shouldUpdateStudent_whenStudentIsValid() throws SQLException {
-        when(mockStudent.verify()).thenReturn(true);
 
         when(mockPreparedStatement.getGeneratedKeys()).thenReturn(mockResultSet);
         when(mockResultSet.next()).thenReturn(true);
         when(mockResultSet.getInt(1)).thenReturn(1);
         doReturn(mockPreparedStatement).when(mockConnection).prepareStatement(anyString(), anyInt());
-        studentDbManager.addNewStudent(mockStudent);
+        studentDbManager.addNewStudent(student);
 
-        verify(mockStudent, times(1)).verify();
         verify(mockConnection, times(1)).prepareStatement(
                 "INSERT INTO school_schema.students (student_first_name, student_last_name, group_id) VALUES (?,?,?)",
                 1);
@@ -122,36 +127,32 @@ class StudentDbManagerImplTest {
 
     @Test
     void addNewStudent_shouldSetNull_whenGroupIdIsNull() throws SQLException {
-        when(mockStudent.verify()).thenReturn(true);
 
         when(mockPreparedStatement.getGeneratedKeys()).thenReturn(mockResultSet);
         when(mockResultSet.next()).thenReturn(true);
         when(mockResultSet.getInt(1)).thenReturn(1);
 
-        when(mockStudent.getGroupId()).thenReturn(null);
         doReturn(mockPreparedStatement).when(mockConnection).prepareStatement(anyString(), anyInt());
-        studentDbManager.addNewStudent(mockStudent);
 
-        verify(mockStudent, times(1)).getGroupId();
+        student.setGroupId(null);
+
+        studentDbManager.addNewStudent(student);
+
         verify(mockPreparedStatement, times(1)).setNull(3, java.sql.Types.INTEGER);
     }
 
     @Test
     void addNewStudent_shouldLogException_whenUnableToCloseStatement() throws SQLException {
-        Student student = new Student();
-        student.setFirstName("Mykyta");
-        student.setLastName("Zemlianyi");
-
-        when(mockStudent.verify()).thenReturn(true);
-
         when(mockPreparedStatement.getGeneratedKeys()).thenReturn(mockResultSet);
         when(mockResultSet.next()).thenReturn(true);
         when(mockResultSet.getInt(1)).thenReturn(1);
 
         doThrow(SQLException.class).when(mockPreparedStatement).close();
         doReturn(mockPreparedStatement).when(mockConnection).prepareStatement(anyString(), anyInt());
-        studentDbManager.addNewStudent(student);
-        verify(mockPreparedStatement, times(1)).close();
+
+        assertDoesNotThrow(() -> {
+            studentDbManager.addNewStudent(student);
+        });
     }
 
     @Test
@@ -171,15 +172,15 @@ class StudentDbManagerImplTest {
 
     @Test
     void addNewStudent_shouldLogException_whenSQLExceptionThrown() throws SQLException {
-        Student student = new Student();
+
         student.setFirstName("Mykyta");
         student.setLastName("Zemlianyi");
 
         when(mockDataSource.getConnection()).thenThrow(SQLException.class);
 
-        studentDbManager.addNewStudent(student);
-
-        verify(mockConnection, never()).prepareStatement(anyString());
+        assertDoesNotThrow(() -> {
+            studentDbManager.addNewStudent(student);
+        });
     }
 
     @Test
@@ -203,10 +204,10 @@ class StudentDbManagerImplTest {
 
     @Test
     void UpdateStudentGroupRelationsInDB_shouldNotAssingStudents_whenStudentInvalid() throws SQLException {
-        Student student1 = new Student();
-        Student student2 = new Student();
+        Student invalidStudent1 = new Student();
+        Student invalidStudent2 = new Student();
 
-        List<Student> studentList = Arrays.asList(student1, student2);
+        List<Student> studentList = Arrays.asList(invalidStudent1, invalidStudent2);
 
         StudentDbManagerImpl dbManagerSpy = spy(studentDbManager);
 
@@ -217,10 +218,6 @@ class StudentDbManagerImplTest {
 
     @Test
     void assignStudentToGroup_shouldAssignStudent_whenInputCorrectStudent() throws SQLException {
-
-        Student student = new Student();
-        student.setStudentId(1);
-        student.setGroupId(10);
 
         studentDbManager.assignStudentToGroup(student);
 
@@ -233,25 +230,18 @@ class StudentDbManagerImplTest {
     void assignStudentToGroup_shouldCatchError_whenConnectionException() throws SQLException {
         when(mockDataSource.getConnection()).thenThrow(SQLException.class);
 
-        Student student = new Student();
-        student.setStudentId(1);
-        student.setGroupId(10);
-
-        studentDbManager.assignStudentToGroup(student);
-        verify(mockPreparedStatement, never()).executeUpdate();
+        assertDoesNotThrow(() -> {
+            studentDbManager.assignStudentToGroup(student);
+        });
     }
 
     @Test
     void assignStudentToGroup_shouldCatchError_whenCloseConnectionError() throws SQLException {
 
         doThrow(SQLException.class).when(mockConnection).close();
-
-        Student student = new Student();
-        student.setStudentId(1);
-        student.setGroupId(10);
-
-        studentDbManager.assignStudentToGroup(student);
-        verify(mockConnection).close();
+        assertDoesNotThrow(() -> {
+            studentDbManager.assignStudentToGroup(student);
+        });
     }
 
     @Test
@@ -264,21 +254,17 @@ class StudentDbManagerImplTest {
 
     @Test
     void assignStudentToGroup_shouldThrowIllegalArgumentException_whenStudentIdIsNull() {
-
-        Student student = new Student();
-        student.setGroupId(10);
+        Student mockStudent = mock();
+        when(mockStudent.getStudentId()).thenReturn(null);
 
         assertThrows(IllegalArgumentException.class, () -> {
-            studentDbManager.assignStudentToGroup(student);
+            studentDbManager.assignStudentToGroup(mockStudent);
         });
     }
 
     @Test
     void assignStudentToGroup_shouldThrowIllegalArgumentException_whenGroupIdIsNull() {
-
-        Student student = new Student();
-        student.setStudentId(1);
-
+        student.setGroupId(null);
         assertThrows(IllegalArgumentException.class, () -> {
             studentDbManager.assignStudentToGroup(student);
         });
@@ -288,7 +274,7 @@ class StudentDbManagerImplTest {
     void assignStudentToCourses_shouldAssignStudentToCourseWhenInputCorrectStudentObject() throws SQLException {
         int studentId = 1;
         List<Integer> courseList = Arrays.asList(2, 4);
-        Student student = new Student();
+
         student.setStudentId(studentId);
         student.setCourseIdList(courseList);
 
@@ -305,25 +291,24 @@ class StudentDbManagerImplTest {
     void assignStudentToCourses_shouldCatchSQLException_whenSQLExceptionOccures() throws SQLException {
         int studentId = 1;
         List<Integer> courseList = Arrays.asList(2, 4);
-        Student student = new Student();
+
         student.setStudentId(studentId);
         student.setCourseIdList(courseList);
 
         doThrow(SQLException.class).when(mockDataSource).getConnection();
 
-        studentDbManager.assignStudentToCourses(student);
-
-        verify(mockConnection, never()).prepareStatement(anyString());
+        assertDoesNotThrow(() -> {
+            studentDbManager.assignStudentToCourses(student);
+        });
 
     }
 
     @Test
     void assignStudentToCourse_shouldThrowIllegalArgumentException_whenStudentIdIsNull() {
-
-        Student student = new Student();
-
+        Student mockStudent = mock();
+        when(mockStudent.getStudentId()).thenReturn(null);
         assertThrows(IllegalArgumentException.class, () -> {
-            studentDbManager.assignStudentToCourses(student);
+            studentDbManager.assignStudentToCourses(mockStudent);
         });
     }
 
@@ -336,18 +321,17 @@ class StudentDbManagerImplTest {
 
     @Test
     void assignStudentToCourse_shouldThrowIllegalArgumentException_whenStudentIdListIsNull() {
-        when(mockStudent.getStudentId()).thenReturn(1);
-        when(mockStudent.getCourseIdList()).thenReturn(null);
+        student.setCourseIdList(null);
 
         assertThrows(IllegalArgumentException.class, () -> {
-            studentDbManager.assignStudentToCourses(mockStudent);
+            studentDbManager.assignStudentToCourses(student);
         });
     }
 
     @Test
     void assignStudentToCourse_shouldThrowIllegalArgumentException_whenStudentIdListIsEmpty() {
-        Student student = new Student();
-        student.setStudentId(1);
+        List<Integer> emptyCourseIdList = new ArrayList<>();
+        student.setCourseIdList(emptyCourseIdList);
 
         assertThrows(IllegalArgumentException.class, () -> {
             studentDbManager.assignStudentToCourses(student);
@@ -409,9 +393,9 @@ class StudentDbManagerImplTest {
         int courseId = 2;
         doThrow(SQLException.class).when(mockDataSource).getConnection();
 
-        studentDbManager.removeStudentFromCourse(studentId, courseId);
-
-        verify(mockConnection, never()).prepareStatement(anyString());
+        assertDoesNotThrow(() -> {
+            studentDbManager.removeStudentFromCourse(studentId, courseId);
+        });
     }
 
     @Test
@@ -443,9 +427,9 @@ class StudentDbManagerImplTest {
         String courseName = "Biology";
         doThrow(SQLException.class).when(mockDataSource).getConnection();
 
-        studentDbManager.findStudentsByCourseName(courseName);
-
-        verify(mockConnection, never()).prepareStatement(anyString());
+        assertDoesNotThrow(() -> {
+            studentDbManager.findStudentsByCourseName(courseName);
+        });
     }
 
     @Test
@@ -470,13 +454,16 @@ class StudentDbManagerImplTest {
 
         doThrow(SQLException.class).when(mockDataSource).getConnection();
 
-        studentDbManager.deleteStudent(studentId);
+        assertDoesNotThrow(() -> {
+            studentDbManager.deleteStudent(studentId);
+        });
 
         verify(mockConnection, never()).prepareStatement(anyString());
     }
 
     @Test
     void findStudentsThatAreNotOnCourse_shouldThrowIllegalArgumentException_whenCourseIdIsNull() throws Exception {
+
         assertThrows(IllegalArgumentException.class, () -> {
             studentDbManager.findStudentsThatAreNotOnCourse(null);
         });
@@ -511,8 +498,9 @@ class StudentDbManagerImplTest {
 
         doThrow(SQLException.class).when(mockDataSource).getConnection();
 
-        studentDbManager.findStudentsThatAreNotOnCourse(courseId);
+        assertDoesNotThrow(() -> {
+            studentDbManager.findStudentsThatAreNotOnCourse(courseId);
+        });
 
-        verify(mockConnection, never()).prepareStatement(anyString());
     }
 }

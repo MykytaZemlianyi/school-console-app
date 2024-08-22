@@ -34,7 +34,7 @@ public class StudentDbManagerImpl implements StudentDbManager {
                 return addNewStudent(student);
 
             } catch (IllegalArgumentException e) {
-                logger.warn(Constants.COURSE_OBJECT_INVALID_MSG);
+                logger.warn(Constants.STUDENT_OBJECT_SKIP_MSG, student, e);
                 return null;
             }
         }).filter(Objects::nonNull).toList();
@@ -86,7 +86,7 @@ public class StudentDbManagerImpl implements StudentDbManager {
             try {
                 assignStudentToGroup(student);
             } catch (IllegalArgumentException e) {
-                logger.warn(Constants.STUDENT_OBJECT_INVALID_MSG);
+                logger.warn(Constants.STUDENT_OBJECT_SKIP_MSG, student, e);
             }
 
         });
@@ -119,7 +119,7 @@ public class StudentDbManagerImpl implements StudentDbManager {
             try {
                 assignStudentToCourses(student);
             } catch (IllegalArgumentException e) {
-                logger.warn("Skipping student - {}", e);
+                logger.warn(Constants.STUDENT_OBJECT_SKIP_MSG, student, e);
             }
         });
     }

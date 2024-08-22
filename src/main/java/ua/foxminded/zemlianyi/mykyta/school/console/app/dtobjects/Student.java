@@ -18,8 +18,10 @@ public class Student {
     }
 
     public void setStudentId(Integer studentId) {
-        if (studentId >= 0) {
+        if (studentId != null && studentId >= 0) {
             this.studentId = studentId;
+        } else {
+            throw new IllegalArgumentException("studentId is null or less than 0");
         }
     }
 
