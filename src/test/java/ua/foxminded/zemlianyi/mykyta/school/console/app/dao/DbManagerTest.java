@@ -1,12 +1,13 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.dao;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -23,12 +24,7 @@ import javax.sql.DataSource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Course;
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Group;
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Student;
 
 @ExtendWith(MockitoExtension.class)
 class DbManagerTest {
@@ -36,26 +32,10 @@ class DbManagerTest {
     List<String> queryList;
     DbManagerImpl dbManagerImpl;
 
-    @Mock
     DataSource mockDataSource;
-    @Mock
     Connection mockConnection;
-    @Mock
     Statement mockStatement;
-
-    @Mock
     PreparedStatement mockPreparedStatement;
-
-    @Mock
-    Group mockGroup;
-
-    @Mock
-    Student mockStudent;
-
-    @Mock
-    Course mockCourse;
-
-    @Mock
     ResultSet mockResultSet;
 
     @BeforeEach
@@ -131,7 +111,10 @@ class DbManagerTest {
     void executeSqlBatchStatements_shouldLogException_whenIncorrectDataSource() throws SQLException {
         when(mockDataSource.getConnection()).thenThrow(SQLException.class);
 
-        dbManagerImpl.executeSqlBatchStatements(queryList);
+        assertDoesNotThrow(() -> {
+            dbManagerImpl.executeSqlBatchStatements(queryList);
+        });
+
         verify(mockStatement, never()).addBatch(anyString());
         verify(mockStatement, never()).executeBatch();
 
