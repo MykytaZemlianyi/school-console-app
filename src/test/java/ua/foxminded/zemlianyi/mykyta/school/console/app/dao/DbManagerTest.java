@@ -132,7 +132,8 @@ class DbManagerTest {
         when(mockDataSource.getConnection()).thenThrow(SQLException.class);
 
         dbManagerImpl.executeSqlBatchStatements(queryList);
-        verify(mockDataSource).getConnection();
+        verify(mockStatement, never()).addBatch(anyString());
+        verify(mockStatement, never()).executeBatch();
 
     }
 
