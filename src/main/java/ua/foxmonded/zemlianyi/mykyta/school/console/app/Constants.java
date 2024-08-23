@@ -44,21 +44,33 @@ public class Constants {
     public static final String DELETE_STUDENT = "DELETE FROM school_schema.students WHERE student_id = ?";
     public static final String DELETE_STUDENT_FROM_COURSE = "DELETE FROM school_schema.student_courses WHERE student_id = ? AND course_id = ?";
     public static final String FIND_GROUPS_BY_STUDENT_COUNT = """
-                SELECT
-                    g.group_id,
-                    g.group_name,
+            WITH StudentCountInGroup AS (
+            SELECT
+                g.group_id,
+                g.group_name,
                 COUNT(s.student_id) AS student_count
-                FROM
-                    school_schema.groups g
-                LEFT JOIN
-                    school_schema.students s ON g.group_id = s.group_id
-                GROUP BY
-                    g.group_id
-                HAVING
-                    COUNT(s.student_id) <= ?
+            FROM
+                school_schema.groups g
+            LEFT JOIN
+                school_schema.students s ON g.group_id = s.group_id
+            GROUP BY
+                g.group_id,
+                g.group_name
+            HAVING
+                COUNT(s.student_id) <= ?
+            )
+            SELECT
+                sc.group_id,
+                sc.group_name,
+                s.student_id
+            FROM
+                StudentCountInGroup sc
+            LEFT JOIN
+                school_schema.students s ON sc.group_id = s.group_id
             ORDER BY
-                    student_count;
-                            """;
+                sc.group_id,
+                s.student_id;
+                        """;
     public static final String FIND_STUDENTS_IN_COURSE = """
             SELECT
                 s.student_id,

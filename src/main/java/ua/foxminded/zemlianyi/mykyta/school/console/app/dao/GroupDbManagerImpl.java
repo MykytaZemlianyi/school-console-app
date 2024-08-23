@@ -6,7 +6,9 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 import javax.sql.DataSource;
@@ -72,7 +74,7 @@ public class GroupDbManagerImpl implements GroupDbManager {
 
     @Override
     public List<Group> findGroupsWithStudentCount(int studentCount) {
-        List<Group> groupList = new ArrayList<>();
+        Map<Integer, Group> groupMap = new LinkedHashMap<>();
 
         try (Connection connection = dataSource.getConnection();
                 PreparedStatement preparedStatement = connection
@@ -83,11 +85,20 @@ public class GroupDbManagerImpl implements GroupDbManager {
             try (ResultSet resultSet = preparedStatement.executeQuery()) {
 
                 while (resultSet.next()) {
-                    Group group = new Group();
-                    group.setGroupId(resultSet.getInt("group_id"));
-                    group.setGroupName(resultSet.getString("group_name"));
-                    group.setStudentCount(resultSet.getInt("student_count"));
-                    groupList.add(group);
+                    Integer groupId = resultSet.getInt("group_id");
+                    String groupName = resultSet.getString("group_name");
+                    Integer studentId = resultSet.getInt("student_id");
+
+                    Group currentGroup = groupMap.get(groupId);
+
+                    if (currentGroup == null) {
+                        currentGroup = new Group();
+                        currentGroup.setGroupId(groupId);
+                        currentGroup.setGroupName(groupName);
+                        groupMap.put(groupId, currentGroup);
+                    }
+
+                    currentGroup.addStudentId(studentId);
                 }
             }
 
@@ -95,7 +106,7 @@ public class GroupDbManagerImpl implements GroupDbManager {
             logger.error("Error when searching for groups with {} students, {}", studentCount, e);
         }
 
-        return groupList;
+        return new ArrayList<>(groupMap.values());
     }
 
 }

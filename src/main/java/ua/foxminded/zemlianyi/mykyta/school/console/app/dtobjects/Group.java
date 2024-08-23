@@ -9,7 +9,6 @@ import ua.foxmonded.zemlianyi.mykyta.school.console.app.Constants;
 public class Group {
     private int groupId;
     private String groupName;
-    private int studentCount;
     private List<Integer> studentIdList = new ArrayList<>();
 
     public String getGroupName() {
@@ -33,11 +32,7 @@ public class Group {
     }
 
     public int getStudentCount() {
-        return studentCount;
-    }
-
-    public void setStudentCount(int studentCount) {
-        this.studentCount = studentCount;
+        return studentIdList.size();
     }
 
     public List<Integer> getStudentIdList() {
@@ -69,12 +64,11 @@ public class Group {
         if (o == null || getClass() != o.getClass())
             return false;
         Group group = (Group) o;
-        return Objects.equals(groupName, group.groupName) && Objects.equals(groupId, group.groupId)
-                && Objects.equals(studentCount, group.studentCount);
+        return Objects.equals(groupName, group.groupName) && Objects.equals(groupId, group.groupId);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(groupName, groupId, studentCount);
+        return Objects.hash(groupName, groupId);
     }
 }
