@@ -164,19 +164,19 @@ class GroupDbManagerImplTest {
     void findGroupsWithStudentCount_shouldReturnCorrectGroup_wheninputCorrect() throws SQLException {
         int groupId = 0;
         String groupName = "AA-11";
-        int studentCount = 10;
+        List<Integer> studentIdList = Arrays.asList(1, 2, 3);
         when(mockPreparedStatement.executeQuery()).thenReturn(mockResultSet);
         when(mockResultSet.next()).thenReturn(true).thenReturn(false);
         when(mockResultSet.getInt("group_id")).thenReturn(groupId);
         when(mockResultSet.getString("group_name")).thenReturn(groupName);
-        when(mockResultSet.getInt("student_count")).thenReturn(studentCount);
+        when(mockResultSet.getInt("student_id")).thenReturn(1, 2, 3);
 
         Group expectedGroup = new Group();
         expectedGroup.setGroupId(groupId);
         expectedGroup.setGroupName(groupName);
-        expectedGroup.setStudentCount(studentCount);
+        expectedGroup.setStudentIdList(studentIdList);
 
-        Group actualGroup = groupDbManager.findGroupsWithStudentCount(studentCount).get(0);
+        Group actualGroup = groupDbManager.findGroupsWithStudentCount(3).get(0);
 
         assertEquals(expectedGroup, actualGroup);
     }
