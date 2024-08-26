@@ -25,13 +25,15 @@ public class Constants {
     public static final String COURSE_ID_NULL_MSG = "Course ID is null";
 
     public static final String STUDENT_OBJECT_INVALID_MSG = "Student object is invalid";
-    public static final String STUDENT_OBJECT_SKIP_MSG = "Skipping student - {}";
+    public static final String STUDENT_OBJECT_SKIP_MSG = "Skipping student - {}, {}";
     public static final String STUDENT_LIST_INVALID_MSG = "Student list is invalid";
 
     public static final String GROUP_OBJECT_INVALID_MSG = "Group object is invalid";
+    public static final String GROUP_OBJECT_SKIP_MSG = "Skipping group - {}, {}";
     public static final String GROUP_LIST_INVALID_MSG = "Group list is invalid";
 
     public static final String COURSE_OBJECT_INVALID_MSG = "Course object is invalid";
+    public static final String COURSE_OBJECT_SKIP_MSG = "Skipping course - {}, {}";
     public static final String COURSE_LIST_INVALID_MSG = "Course list is invalid";
 
     public static final String EMPTY_STRING = "";

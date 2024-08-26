@@ -37,6 +37,7 @@ public class StudentDbManagerImpl implements StudentDbManager {
                 logger.warn(Constants.STUDENT_OBJECT_SKIP_MSG, student, e);
                 return null;
             }
+
         }).filter(Objects::nonNull).toList();
 
     }

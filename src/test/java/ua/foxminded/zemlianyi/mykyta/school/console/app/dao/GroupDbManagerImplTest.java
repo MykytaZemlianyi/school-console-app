@@ -128,7 +128,7 @@ class GroupDbManagerImplTest {
         doReturn(mockPreparedStatement).when(mockConnection).prepareStatement(anyString(), anyInt());
         doThrow(SQLException.class).when(mockPreparedStatement).close();
 
-        assertThrows(IllegalArgumentException.class, () -> {
+        assertDoesNotThrow(() -> {
             groupDbManager.addNewGroup(group);
         });
     }

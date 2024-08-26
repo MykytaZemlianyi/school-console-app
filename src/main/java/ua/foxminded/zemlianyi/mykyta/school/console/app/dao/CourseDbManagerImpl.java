@@ -34,9 +34,10 @@ public class CourseDbManagerImpl implements CourseDbManager {
             try {
                 return addNewCourse(course);
             } catch (IllegalArgumentException e) {
-                logger.warn(Constants.STUDENT_OBJECT_INVALID_MSG);
+                logger.warn(Constants.COURSE_OBJECT_SKIP_MSG, e, course);
                 return null;
             }
+
         }).filter(Objects::nonNull).toList();
     }
 
