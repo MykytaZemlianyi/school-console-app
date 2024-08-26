@@ -12,7 +12,9 @@ import static org.mockito.Mockito.when;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -215,7 +217,7 @@ class DataGeneratorTest {
         Group group1 = spy(Group.class);
         Group group2 = spy(Group.class);
 
-        List<Integer> group1Students = new ArrayList<>();
+        Set<Integer> group1Students = new HashSet<>();
         for (int i = 0; i < Constants.MAX_STUDENTS_IN_GROUP; i++) {
             group1Students.add(i);
         }

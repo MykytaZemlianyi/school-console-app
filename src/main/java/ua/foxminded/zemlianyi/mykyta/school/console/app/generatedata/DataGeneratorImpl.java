@@ -151,7 +151,6 @@ public class DataGeneratorImpl implements DataGenerator {
 
                 Group potentialGroup = groupList.get(potentialGroupIndex);
 
-                // Check if the group has space and the student isn't already assigned
                 if (potentialGroup.getStudentIdList().size() < Constants.MAX_STUDENTS_IN_GROUP
                         && !potentialGroup.getStudentIdList().contains(currentStudent.getStudentId())) {
                     randomGroupIndex = potentialGroupIndex;

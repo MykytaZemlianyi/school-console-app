@@ -22,7 +22,9 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import javax.sql.DataSource;
 
@@ -54,7 +56,11 @@ class GroupDbManagerImplTest {
         group = new Group();
         group.setGroupId(1);
         group.setGroupName("AA-11");
-        group.setStudentIdList(Arrays.asList(1, 2, 3));
+        Set<Integer> studentIdList = new HashSet<>();
+        studentIdList.add(1);
+        studentIdList.add(2);
+        studentIdList.add(3);
+        group.setStudentIdList(studentIdList);
 
         groupDbManager = new GroupDbManagerImpl(mockDataSource);
 
@@ -164,7 +170,10 @@ class GroupDbManagerImplTest {
     void findGroupsWithStudentCount_shouldReturnCorrectGroup_wheninputCorrect() throws SQLException {
         int groupId = 0;
         String groupName = "AA-11";
-        List<Integer> studentIdList = Arrays.asList(1, 2, 3);
+        Set<Integer> studentIdList = new HashSet<>();
+        studentIdList.add(1);
+        studentIdList.add(2);
+        studentIdList.add(3);
         when(mockPreparedStatement.executeQuery()).thenReturn(mockResultSet);
         when(mockResultSet.next()).thenReturn(true).thenReturn(false);
         when(mockResultSet.getInt("group_id")).thenReturn(groupId);

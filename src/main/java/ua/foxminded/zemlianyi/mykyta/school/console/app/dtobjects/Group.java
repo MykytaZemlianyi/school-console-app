@@ -1,15 +1,15 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.HashSet;
 import java.util.Objects;
+import java.util.Set;
 
 import ua.foxmonded.zemlianyi.mykyta.school.console.app.Constants;
 
 public class Group {
     private int groupId;
     private String groupName;
-    private List<Integer> studentIdList = new ArrayList<>();
+    private Set<Integer> studentIdList = new HashSet<>();
 
     public String getGroupName() {
         return groupName;
@@ -35,11 +35,11 @@ public class Group {
         return studentIdList.size();
     }
 
-    public List<Integer> getStudentIdList() {
+    public Set<Integer> getStudentIdList() {
         return studentIdList;
     }
 
-    public void setStudentIdList(List<Integer> stidentIdList) {
+    public void setStudentIdList(Set<Integer> stidentIdList) {
         this.studentIdList = stidentIdList;
     }
 
