@@ -2,11 +2,11 @@ package ua.foxmonded.zemlianyi.mykyta.school.console.app;
 
 import org.postgresql.ds.PGSimpleDataSource;
 
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.DbService;
-import ua.foxminded.zemlianyi.mykyta.school.console.app.logic.MenuOptionCreator;
-import ua.foxminded.zemlianyi.mykyta.school.console.app.ui.ConsoleOperator;
-import ua.foxminded.zemlianyi.mykyta.school.console.app.ui.InputReader;
-import ua.foxminded.zemlianyi.mykyta.school.console.app.ui.Screen;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.*;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.filecontentbreaker.FileContentBreakerImpl;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.generatedata.*;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.logic.*;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.ui.*;
 
 public class Main {
     public static void main(String[] args) {
@@ -16,7 +16,18 @@ public class Main {
         dataSource.setUser(System.getenv("PG_DB_USERNAME"));
         dataSource.setPassword(System.getenv("PG_DB_PASSWORD"));
 
-        DbService dbService = new DbService(dataSource);
+        FileContentBreakerImpl fileContentBreakerImpl = new FileContentBreakerImpl();
+
+        RandomIntSupplier random = new RandomIntSupplier();
+        DataGenerator dataGenerator = new DataGeneratorImpl(random);
+        StudentDbManager studentDbManager = new StudentDbManagerImpl(dataSource);
+        GroupDbManager groupDbManager = new GroupDbManagerImpl(dataSource);
+        CourseDbManager courseDbManager = new CourseDbManagerImpl(dataSource);
+        DataProviderImpl dataProvider = new DataProviderImpl(dataGenerator, studentDbManager, groupDbManager,
+                courseDbManager);
+        DbManager dbManager = new DbManagerImpl(dataSource);
+
+        DbService dbService = new DbService(fileContentBreakerImpl, dbManager, dataProvider);
 
         dbService.prepareDbBeforeStart();
 
@@ -25,7 +36,12 @@ public class Main {
         InputReader inputReader = new InputReader();
 
         ConsoleOperator consoleOperator = new ConsoleOperator(inputReader);
-        MenuOptionCreator menuOptionCreator = new MenuOptionCreator(dbService.getResponseService(), consoleOperator);
+
+        DataPreparator dataPreparator = new DataPreparator();
+        ResponseService responceService = new ResponseService(studentDbManager, groupDbManager, courseDbManager,
+                dataPreparator);
+        MenuOptionCreator menuOptionCreator = new MenuOptionCreator(responceService, consoleOperator);
+
         Screen screen = new Screen(menuOptionCreator.createStartMenu(), inputReader, consoleOperator);
 
         screen.start();

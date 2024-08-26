@@ -11,12 +11,12 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Group;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Student;
 
 public class DataProviderImpl {
-    private DataGeneratorImpl dataGenerator;
+    private DataGenerator dataGenerator;
     private StudentDbManager studentDbManager;
     private GroupDbManager groupDbManager;
     private CourseDbManager courseDbManager;
 
-    public DataProviderImpl(DataGeneratorImpl dataGenerator, StudentDbManager studentDbManager,
+    public DataProviderImpl(DataGenerator dataGenerator, StudentDbManager studentDbManager,
             GroupDbManager groupDbManager, CourseDbManager courseDbManager) {
 
         this.dataGenerator = dataGenerator;

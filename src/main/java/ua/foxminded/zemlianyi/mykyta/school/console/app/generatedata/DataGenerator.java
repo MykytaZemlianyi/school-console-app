@@ -14,4 +14,8 @@ public interface DataGenerator {
 
     List<Group> generateGroupList(int groupListSize);
 
+    void assignStudentsToGroups(List<Student> studentList, List<Group> groupList);
+
+    void assignStudentsToCourses(List<Student> studentList, List<Course> courseList);
+
 }
