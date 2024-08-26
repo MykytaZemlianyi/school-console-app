@@ -64,7 +64,7 @@ class CourseDbManagerImplTest {
     }
 
     @Test
-    void fillCourseTableFromCourseList_shouldUpdadeStudentTable_whenStudentListValid() {
+    void addMultipleCourses_shouldUpdadeStudentTable_whenStudentListValid() {
         Course course1 = new Course();
         course1.setName("Math");
 
@@ -86,7 +86,7 @@ class CourseDbManagerImplTest {
     }
 
     @Test
-    void fillCourseTableFromCourseList_shouldThrowIllegalArgumentException_whenCourseListIsEmpty() {
+    void addMultipleCourses_shouldThrowIllegalArgumentException_whenCourseListIsEmpty() {
         List<Course> emptyStudentList = new ArrayList<>();
         assertThrows(IllegalArgumentException.class, () -> {
             courseDbManager.addMultipleCourses(emptyStudentList);
@@ -94,7 +94,7 @@ class CourseDbManagerImplTest {
     }
 
     @Test
-    void fillCourseTableFromCourseList_shouldThrowIllegalArgumentException_whenCourseListIsNull() {
+    void addMultipleCourses_shouldThrowIllegalArgumentException_whenCourseListIsNull() {
         assertThrows(IllegalArgumentException.class, () -> {
             courseDbManager.addMultipleCourses(null);
         });
@@ -111,6 +111,8 @@ class CourseDbManagerImplTest {
 
         verify(mockConnection, times(1)).prepareStatement(
                 "INSERT INTO school_schema.courses (course_name, course_description) VALUES (?,?)", 1);
+        verify(mockPreparedStatement).setString(1, "very good course");
+        verify(mockPreparedStatement).setString(2, "description of course");
         verify(mockPreparedStatement, times(1)).executeUpdate();
         verify(mockPreparedStatement, times(1)).getGeneratedKeys();
         verify(mockResultSet, times(1)).next();
