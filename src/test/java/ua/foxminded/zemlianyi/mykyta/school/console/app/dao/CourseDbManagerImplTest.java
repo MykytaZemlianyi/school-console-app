@@ -1,7 +1,6 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.dao;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -27,6 +26,7 @@ import javax.sql.DataSource;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.postgresql.ds.PGSimpleDataSource;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Course;
 
@@ -39,7 +39,7 @@ class CourseDbManagerImplTest {
     Statement mockStatement;
     PreparedStatement mockPreparedStatement;
     ResultSet mockResultSet;
-
+    PGSimpleDataSource dataSource;
     Course course;
 
     @BeforeEach
@@ -61,6 +61,11 @@ class CourseDbManagerImplTest {
         lenient().doReturn(mockPreparedStatement).when(mockConnection).prepareStatement(anyString());
         lenient().doReturn(mockStatement).when(mockConnection).createStatement();
 
+        dataSource = new PGSimpleDataSource();
+        dataSource.setURL("jdbc:postgresql://localhost:5432/school");
+        dataSource.setUser("postgres");
+        dataSource.setPassword("1234");
+
     }
 
     @Test
@@ -71,18 +76,18 @@ class CourseDbManagerImplTest {
         Course course2 = new Course();
         course2.setName("Biology");
 
-        List<Course> groupList = Arrays.asList(course1, course2);
+        List<Course> courseList = Arrays.asList(course1, course2);
 
         CourseDbManagerImpl coursedbManagerSpy = spy(courseDbManager);
 
         doReturn(course1).when(coursedbManagerSpy).addNewCourse(course1);
         doReturn(course2).when(coursedbManagerSpy).addNewCourse(course2);
 
-        coursedbManagerSpy.addMultipleCourses(groupList);
+        List<Course> updatedCourseList = coursedbManagerSpy.addMultipleCourses(courseList);
 
-        verify(coursedbManagerSpy, times(1)).addNewCourse(course1);
-        verify(coursedbManagerSpy, times(1)).addNewCourse(course2);
         verify(coursedbManagerSpy, times(2)).addNewCourse(any(Course.class));
+
+        assertArrayEquals(courseList.toArray(), updatedCourseList.toArray());
     }
 
     @Test
@@ -97,6 +102,18 @@ class CourseDbManagerImplTest {
     void addMultipleCourses_shouldThrowIllegalArgumentException_whenCourseListIsNull() {
         assertThrows(IllegalArgumentException.class, () -> {
             courseDbManager.addMultipleCourses(null);
+        });
+    }
+
+    @Test
+    void addMultipleCourses_shouldNotThrowException_whenAddNewCourseThrowsException() {
+        course = new Course();
+        List<Course> courseList = new ArrayList<>();
+
+        courseList.add(course);
+
+        assertDoesNotThrow(() -> {
+            courseDbManager.addMultipleCourses(courseList);
         });
     }
 
@@ -162,6 +179,85 @@ class CourseDbManagerImplTest {
         assertDoesNotThrow(() -> {
             courseDbManager.addNewCourse(course);
         });
+    }
+
+    @Test
+    void getCourses_shouldReturnCorrectCourseList_whenDbConnectionValid() {
+        List<Course> expectedCourseList = new ArrayList<>();
+
+        Course mathematics = new Course();
+        mathematics.setCourseId(1);
+        mathematics.setName("Mathematics");
+        expectedCourseList.add(mathematics);
+
+        Course biology = new Course();
+        biology.setCourseId(2);
+        biology.setName("Biology");
+        expectedCourseList.add(biology);
+
+        Course chemistry = new Course();
+        chemistry.setCourseId(3);
+        chemistry.setName("Chemistry");
+        expectedCourseList.add(chemistry);
+
+        Course physics = new Course();
+        physics.setCourseId(4);
+        physics.setName("Physics");
+        expectedCourseList.add(physics);
+
+        Course computerScience = new Course();
+        computerScience.setCourseId(5);
+        computerScience.setName("Computer Science");
+        expectedCourseList.add(computerScience);
+
+        Course history = new Course();
+        history.setCourseId(6);
+        history.setName("History");
+        expectedCourseList.add(history);
+
+        Course literature = new Course();
+        literature.setCourseId(7);
+        literature.setName("Literature");
+        expectedCourseList.add(literature);
+
+        Course psychology = new Course();
+        psychology.setCourseId(8);
+        psychology.setName("Psychology");
+        expectedCourseList.add(psychology);
+
+        Course economics = new Course();
+        economics.setCourseId(9);
+        economics.setName("Economics");
+        expectedCourseList.add(economics);
+
+        Course philosophy = new Course();
+        philosophy.setCourseId(10);
+        philosophy.setName("Philosophy");
+        expectedCourseList.add(philosophy);
+
+        courseDbManager = new CourseDbManagerImpl(dataSource);
+        List<Course> actualCourseList = courseDbManager.getCourses();
+
+        assertEquals(10, actualCourseList.size());
+        assertArrayEquals(expectedCourseList.toArray(), actualCourseList.toArray());
+    }
+
+    @Test
+    void getCourses_shouldNotThrowException_whenDbConnectionThrowsException() throws SQLException {
+        when(mockDataSource.getConnection()).thenThrow(SQLException.class);
+
+        assertDoesNotThrow(() -> {
+            courseDbManager.getCourses();
+        });
+    }
+
+    @Test
+    void getCourses_shouldReturnEmptyCourseList_whenDbConnectionThrowsException() throws SQLException {
+        when(mockDataSource.getConnection()).thenThrow(SQLException.class);
+
+        List<Course> actualCourseList = courseDbManager.getCourses();
+
+        assertTrue(actualCourseList.isEmpty());
     }
 
 }

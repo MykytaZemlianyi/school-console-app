@@ -118,7 +118,7 @@ public class Constants {
             ORDER BY
                  c.course_id;
             """;
-    public static final String GET_COURSE_TABLE = "SELECT * FROM school_schema.courses";
+    public static final String GET_COURSE_TABLE = "SELECT * FROM school_schema.courses ORDER BY course_id";
     public static final int MAX_STUDENTS_IN_GROUP = 30;
     public static final int MIN_COURSES_FOR_STUDENT = 1;
     public static final int MAX_COURSES_FOR_STUDENT = 3;

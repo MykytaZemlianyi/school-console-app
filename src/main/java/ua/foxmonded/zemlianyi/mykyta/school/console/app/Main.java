@@ -29,9 +29,9 @@ public class Main {
 
         DbService dbService = new DbService(fileContentBreakerImpl, dbManager, dataProvider);
 
-        dbService.prepareDbBeforeStart();
+       // dbService.prepareDbBeforeStart();
 
-        dbService.fillDBwithGeneratedData();
+       // dbService.fillDBwithGeneratedData();
 
         InputReader inputReader = new InputReader();
 

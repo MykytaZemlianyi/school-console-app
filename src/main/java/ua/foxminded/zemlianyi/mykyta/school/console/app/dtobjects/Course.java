@@ -1,8 +1,8 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.HashSet;
 import java.util.Objects;
+import java.util.Set;
 
 import ua.foxmonded.zemlianyi.mykyta.school.console.app.Constants;
 
@@ -10,10 +10,10 @@ public class Course {
     private int courseId;
     private String name;
     private String description;
-    private List<Integer> studentIdList;
+    private Set<Integer> studentIdList;
 
     public Course() {
-        this.studentIdList = new ArrayList<>();
+        this.studentIdList = new HashSet<>();
     }
 
     public int getCourseId() {
@@ -38,11 +38,11 @@ public class Course {
         }
     }
 
-    public List<Integer> getStudentIdList() {
+    public Set<Integer> getStudentIdList() {
         return studentIdList;
     }
 
-    public void setStudentIdList(List<Integer> students) {
+    public void setStudentIdList(Set<Integer> students) {
         this.studentIdList = students;
     }
 
@@ -74,7 +74,8 @@ public class Course {
             return false;
         Course course = (Course) o;
         return Objects.equals(name, course.name) && Objects.equals(description, course.description)
-                && Objects.equals(studentIdList, course.studentIdList);
+                && this.studentIdList.containsAll(course.studentIdList)
+                && course.studentIdList.containsAll(this.studentIdList);
     }
 
     @Override
