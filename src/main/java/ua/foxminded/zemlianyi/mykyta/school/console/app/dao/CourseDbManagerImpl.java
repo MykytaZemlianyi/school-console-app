@@ -27,6 +27,14 @@ public class CourseDbManagerImpl implements CourseDbManager {
         this.dataSource = dataSource;
     }
 
+    /**
+     * Adds multiple courses to the database.
+     * 
+     * @param courseList List of courses to be added.
+     * @return A list of successfully added courses. Contains only those courses
+     *         that were added successfully.
+     * @throws IllegalArgumentException if the courseList is null or empty.
+     */
     @Override
     public List<Course> addMultipleCourses(List<Course> courseList) {
         ListVerifyer.verifyList(courseList, Constants.COURSE_LIST_NAME);
@@ -42,6 +50,15 @@ public class CourseDbManagerImpl implements CourseDbManager {
         }).filter(Objects::nonNull).collect(Collectors.toCollection(ArrayList::new));
     }
 
+    /**
+     * Adds a new course to the database.
+     * 
+     * @param course The course to be added. Must not be null and should have a
+     *               valid name and description.
+     * @return The course object with an updated course ID if successfully added;
+     *         otherwise, returns the original course object.
+     * @throws IllegalArgumentException if the course object is invalid.
+     */
     @Override
     public Course addNewCourse(Course course) {
         if (course == null || !course.verify()) {
@@ -73,6 +90,12 @@ public class CourseDbManagerImpl implements CourseDbManager {
         return updatedCourse;
     }
 
+    /**
+     * Retrieves and returns a list of all courses from the database.
+     * 
+     * @return A list of all courses present in the database. Each course includes
+     *         its ID and name.
+     */
     @Override
     public List<Course> getCourses() {
         List<Course> courseList = new ArrayList<>();
@@ -97,6 +120,13 @@ public class CourseDbManagerImpl implements CourseDbManager {
         return courseList;
     }
 
+    /**
+     * Returns a list of courses that a specific student is enrolled in.
+     * 
+     * @param studentId The ID of the student whose courses are to be retrieved.
+     * @return A list of courses that the specified student is enrolled in.
+     * @throws IllegalArgumentException if the student ID is null.
+     */
     @Override
     public List<Course> getCoursesForStudent(Integer studentId) {
         List<Course> courseList = new ArrayList<>();
