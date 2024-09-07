@@ -30,6 +30,7 @@ import javax.sql.DataSource;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.postgresql.ds.PGSimpleDataSource;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Student;
 
@@ -43,6 +44,8 @@ class StudentDbManagerImplTest {
     ResultSet mockResultSet;
 
     Student student;
+
+    PGSimpleDataSource dataSource;
 
     @BeforeEach
     void setUp() throws Exception {
@@ -65,6 +68,10 @@ class StudentDbManagerImplTest {
         lenient().doReturn(mockPreparedStatement).when(mockConnection).prepareStatement(anyString());
         lenient().doReturn(mockStatement).when(mockConnection).createStatement();
 
+        dataSource = new PGSimpleDataSource();
+        dataSource.setURL("jdbc:postgresql://localhost:5432/school");
+        dataSource.setUser("postgres");
+        dataSource.setPassword("1234");
     }
 
     @Test
@@ -102,6 +109,18 @@ class StudentDbManagerImplTest {
         assertThrows(IllegalArgumentException.class, () -> {
             studentDbManager.addMultipleStudents(null);
         });
+    }
+
+    @Test
+    void addNewStudent_shouldIncrementStudentTableSizeBy1_whenAddingNewStudent() {
+        int expectedTableSizeAfterAddingStudent = DbManagerTest.getTableSize(dataSource, "students") + 1;
+
+        studentDbManager = new StudentDbManagerImpl(dataSource);
+        studentDbManager.addNewStudent(student);
+
+        int actualTableSizeAfterAddingStudent = DbManagerTest.getTableSize(dataSource, "students");
+
+        assertEquals(expectedTableSizeAfterAddingStudent, actualTableSizeAfterAddingStudent);
     }
 
     @Test
@@ -503,4 +522,5 @@ class StudentDbManagerImplTest {
         });
 
     }
+
 }

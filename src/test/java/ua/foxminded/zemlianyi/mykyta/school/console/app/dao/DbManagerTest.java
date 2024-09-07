@@ -169,10 +169,10 @@ class DbManagerTest {
 
         dbManagerImpl.executeSqlBatchStatements(queryList);
         int expectedTableSize = 0;
-        int actualStudentsTableSize = getTableSize("students");
-        int actualGroupsTableSize = getTableSize("groups");
-        int actualCoursesTableSize = getTableSize("courses");
-        int actualStudentCoursesTableSize = getTableSize("student_courses");
+        int actualStudentsTableSize = getTableSize(dataSource, "students");
+        int actualGroupsTableSize = getTableSize(dataSource, "groups");
+        int actualCoursesTableSize = getTableSize(dataSource, "courses");
+        int actualStudentCoursesTableSize = getTableSize(dataSource, "student_courses");
 
         assertEquals(expectedTableSize, actualStudentsTableSize);
         assertEquals(expectedTableSize, actualGroupsTableSize);
@@ -180,7 +180,7 @@ class DbManagerTest {
         assertEquals(expectedTableSize, actualStudentCoursesTableSize);
     }
 
-    private int getTableSize(String tableName) {
+    public static int getTableSize(DataSource dataSource, String tableName) {
         String query = "SELECT COUNT(*) FROM school_schema." + tableName;
         int rowCount = 0;
 
