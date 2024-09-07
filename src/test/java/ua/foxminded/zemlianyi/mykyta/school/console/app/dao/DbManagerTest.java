@@ -1,5 +1,6 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.dao;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -25,6 +26,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.postgresql.ds.PGSimpleDataSource;
 
 @ExtendWith(MockitoExtension.class)
 class DbManagerTest {
@@ -37,6 +39,8 @@ class DbManagerTest {
     Statement mockStatement;
     PreparedStatement mockPreparedStatement;
     ResultSet mockResultSet;
+
+    PGSimpleDataSource dataSource;
 
     @BeforeEach
     public void setUp() throws SQLException {
@@ -54,35 +58,54 @@ class DbManagerTest {
 
         queryList = new ArrayList<>();
         queryList.add("CREATE SCHEMA IF NOT EXISTS school_schema;");
-        queryList.add("DROP TABLE IF EXISTS school_schema.students;");
-        queryList.add("DROP TABLE IF EXISTS school_schema.groups;");
-        queryList.add("DROP TABLE IF EXISTS school_schema.courses;");
-
-        queryList.add("""
-                CREATE TABLE school_schema.groups (
-                    group_id INTEGER PRIMARY KEY,
-                    group_name VARCHAR(5) NOT NULL
-                );
-                """);
+        queryList.add("DROP TABLE IF EXISTS school_schema.students CASCADE;");
+        queryList.add("DROP TABLE IF EXISTS school_schema.groups CASCADE;");
+        queryList.add("DROP TABLE IF EXISTS school_schema.courses CASCADE;");
+        queryList.add("DROP TABLE IF EXISTS school_schema.student_courses CASCADE;");
 
         queryList.add("""
                 CREATE TABLE school_schema.students (
-                    student_id INTEGER PRIMARY KEY,
-                    group_id INTEGER NOT NULL,
-                    first_name VARCHAR(25) NOT NULL,
-                    last_name VARCHAR(25) NOT NULL,
-                    FOREIGN KEY (group_id) REFERENCES school_schema.groups(group_id)
+                student_id SERIAL PRIMARY KEY,
+                group_id INTEGER,
+                student_first_name VARCHAR(25) NOT NULL,
+                student_last_name VARCHAR(25) NOT NULL
+                );
+                  """);
+
+        queryList.add("""
+                CREATE TABLE school_schema.groups (
+                group_id SERIAL PRIMARY KEY,
+                group_name VARCHAR(5) NOT NULL
                 );
                 """);
 
         queryList.add("""
-                CREATE TABLE school_schema.courses (
-                    course_id INTEGER PRIMARY KEY,
-                    course_name VARCHAR(50) NOT NULL,
-                    course_description TEXT
-                );
+                 CREATE TABLE school_schema.courses (
+                 course_id SERIAL PRIMARY KEY,
+                 course_name VARCHAR(50) NOT NULL,
+                 course_description TEXT
+                 );
                 """);
 
+        queryList.add("""
+                    CREATE TABLE school_schema.student_courses (
+                    student_id INT,
+                    course_id INT,
+                    PRIMARY KEY (student_id, course_id),
+                    FOREIGN KEY (student_id) REFERENCES school_schema.students(student_id)ON DELETE CASCADE,
+                    FOREIGN KEY (course_id) REFERENCES school_schema.courses(course_id)ON DELETE CASCADE
+                );
+                """);
+        queryList.add("""
+                ALTER TABLE school_schema.students
+                ADD CONSTRAINT fk_group
+                FOREIGN KEY(group_id) REFERENCES school_schema.groups(group_id);
+                """);
+
+        dataSource = new PGSimpleDataSource();
+        dataSource.setURL("jdbc:postgresql://localhost:5432/school");
+        dataSource.setUser("postgres");
+        dataSource.setPassword("1234");
     }
 
     @Test
@@ -138,6 +161,42 @@ class DbManagerTest {
         verify(mockConnection, never()).createStatement();
         verify(mockStatement, never()).addBatch(anyString());
         verify(mockStatement, never()).executeBatch();
+    }
+
+    @Test
+    void executeSqlBatchStatements_shouldClearDbTables_whenExecutingStatements() {
+        dbManagerImpl = new DbManagerImpl(dataSource);
+
+        dbManagerImpl.executeSqlBatchStatements(queryList);
+        int expectedTableSize = 0;
+        int actualStudentsTableSize = getTableSize("students");
+        int actualGroupsTableSize = getTableSize("groups");
+        int actualCoursesTableSize = getTableSize("courses");
+        int actualStudentCoursesTableSize = getTableSize("student_courses");
+
+        assertEquals(expectedTableSize, actualStudentsTableSize);
+        assertEquals(expectedTableSize, actualGroupsTableSize);
+        assertEquals(expectedTableSize, actualCoursesTableSize);
+        assertEquals(expectedTableSize, actualStudentCoursesTableSize);
+    }
+
+    private int getTableSize(String tableName) {
+        String query = "SELECT COUNT(*) FROM school_schema." + tableName;
+        int rowCount = 0;
+
+        try (Connection connection = dataSource.getConnection();
+                PreparedStatement preparedStatement = connection.prepareStatement(query);
+                ResultSet resultSet = preparedStatement.executeQuery()) {
+
+            if (resultSet.next()) {
+                rowCount = resultSet.getInt(1);
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return rowCount;
     }
 
 }
