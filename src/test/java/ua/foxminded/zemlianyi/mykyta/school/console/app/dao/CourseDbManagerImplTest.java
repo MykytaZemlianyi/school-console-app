@@ -123,6 +123,33 @@ class CourseDbManagerImplTest {
     }
 
     @Test
+    void addNewCourse__shouldIncrementStudentTableSizeBy1_whenAddingNewCourse() {
+        int expectedTableSizeAfterAddingCourse = DbManagerTest.getTableSize(dataSource, "courses") + 1;
+
+        courseDbManager = new CourseDbManagerImpl(dataSource);
+        courseDbManager.addNewCourse(course);
+
+        int actualTableSizeAfterAddingCourse = DbManagerTest.getTableSize(dataSource, "courses");
+
+        assertEquals(expectedTableSizeAfterAddingCourse, actualTableSizeAfterAddingCourse);
+
+        removeCourse();
+    }
+
+    private void removeCourse() {
+        try (Connection connection = dataSource.getConnection();
+                PreparedStatement preparedStatement = connection
+                        .prepareStatement("DELETE FROM school_schema.courses WHERE course_name = ?")) {
+
+            preparedStatement.setString(1, "very good course");
+            preparedStatement.executeUpdate();
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+    @Test
     void addNewCourse_shouldUpdateCourse_whenCourseIsValid() throws SQLException {
 
         when(mockPreparedStatement.getGeneratedKeys()).thenReturn(mockResultSet);
@@ -142,6 +169,7 @@ class CourseDbManagerImplTest {
         verify(mockResultSet, times(1)).close();
         verify(mockPreparedStatement, times(1)).close();
         verify(mockConnection, times(1)).close();
+
     }
 
     @Test

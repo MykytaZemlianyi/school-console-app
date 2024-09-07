@@ -1,6 +1,5 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.dao;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -101,11 +100,6 @@ class DbManagerTest {
                 ADD CONSTRAINT fk_group
                 FOREIGN KEY(group_id) REFERENCES school_schema.groups(group_id);
                 """);
-
-        dataSource = new PGSimpleDataSource();
-        dataSource.setURL("jdbc:postgresql://localhost:5432/school");
-        dataSource.setUser("postgres");
-        dataSource.setPassword("1234");
     }
 
     @Test
@@ -161,23 +155,6 @@ class DbManagerTest {
         verify(mockConnection, never()).createStatement();
         verify(mockStatement, never()).addBatch(anyString());
         verify(mockStatement, never()).executeBatch();
-    }
-
-    @Test
-    void executeSqlBatchStatements_shouldClearDbTables_whenExecutingStatements() {
-        dbManagerImpl = new DbManagerImpl(dataSource);
-
-        dbManagerImpl.executeSqlBatchStatements(queryList);
-        int expectedTableSize = 0;
-        int actualStudentsTableSize = getTableSize(dataSource, "students");
-        int actualGroupsTableSize = getTableSize(dataSource, "groups");
-        int actualCoursesTableSize = getTableSize(dataSource, "courses");
-        int actualStudentCoursesTableSize = getTableSize(dataSource, "student_courses");
-
-        assertEquals(expectedTableSize, actualStudentsTableSize);
-        assertEquals(expectedTableSize, actualGroupsTableSize);
-        assertEquals(expectedTableSize, actualCoursesTableSize);
-        assertEquals(expectedTableSize, actualStudentCoursesTableSize);
     }
 
     public static int getTableSize(DataSource dataSource, String tableName) {

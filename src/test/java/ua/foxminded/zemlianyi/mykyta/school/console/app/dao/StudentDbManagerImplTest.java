@@ -303,7 +303,7 @@ class StudentDbManagerImplTest {
         verify(mockPreparedStatement).setInt(2, courseList.get(0));
         verify(mockPreparedStatement).setInt(2, courseList.get(1));
 
-        verify(mockPreparedStatement).executeUpdate();
+        verify(mockPreparedStatement).executeBatch();
     }
 
     @Test
