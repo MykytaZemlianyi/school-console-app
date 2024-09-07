@@ -29,6 +29,15 @@ public class GroupDbManagerImpl implements GroupDbManager {
         this.dataSource = dataSource;
     }
 
+    /**
+     * Adds multiple groups to the database. Each group in the provided list is
+     * added individually.
+     * 
+     * @param groupList List of groups to be added. Must not be null or empty.
+     * @return A list of successfully added groups. Contains only those groups that
+     *         were added successfully.
+     * @throws IllegalArgumentException if the groupList is null or empty.
+     */
     @Override
     public List<Group> addMultipleGroups(List<Group> groupList) {
         ListVerifyer.verifyList(groupList, Constants.GROUP_LIST_NAME);
@@ -44,6 +53,15 @@ public class GroupDbManagerImpl implements GroupDbManager {
         }).filter(Objects::nonNull).collect(Collectors.toCollection(ArrayList::new));
     }
 
+    /**
+     * Adds a new group to the database.
+     * 
+     * @param group The group to be added. Must not be null and should have a valid
+     *              group name.
+     * @return The group object with an updated group ID if successfully added;
+     *         otherwise, returns the original group object.
+     * @throws IllegalArgumentException if the group object is invalid.
+     */
     @Override
     public Group addNewGroup(Group group) {
         if (group == null || !group.verifyName()) {
@@ -73,6 +91,12 @@ public class GroupDbManagerImpl implements GroupDbManager {
         return updatedGroup;
     }
 
+    /**
+     * Finds and returns a list of groups that have a specific number of students.
+     * 
+     * @param studentCount The number of students to match in groups.
+     * @return A list of groups that have exactly the specified number of students.
+     */
     @Override
     public List<Group> findGroupsWithStudentCount(int studentCount) {
         Map<Integer, Group> groupMap = new LinkedHashMap<>();
