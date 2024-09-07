@@ -2,6 +2,8 @@ package ua.foxmonded.zemlianyi.mykyta.school.console.app;
 
 import org.postgresql.ds.PGSimpleDataSource;
 
+import ua.foxminded.zemlianyi.mykyta.formula1reports.filereader.FileReaderService;
+import ua.foxminded.zemlianyi.mykyta.formula1reports.filereader.FileReaderServiceImpl;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.*;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.filecontentbreaker.FileContentBreakerImpl;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.generatedata.*;
@@ -16,6 +18,7 @@ public class Main {
         dataSource.setUser(System.getenv("PG_DB_USERNAME"));
         dataSource.setPassword(System.getenv("PG_DB_PASSWORD"));
 
+        FileReaderService fileReaderService = new FileReaderServiceImpl();
         FileContentBreakerImpl fileContentBreakerImpl = new FileContentBreakerImpl();
 
         RandomIntSupplier random = new RandomIntSupplier();
@@ -27,11 +30,11 @@ public class Main {
                 courseDbManager);
         DbManager dbManager = new DbManagerImpl(dataSource);
 
-        DbService dbService = new DbService(fileContentBreakerImpl, dbManager, dataProvider);
+        DbService dbService = new DbService(fileReaderService, fileContentBreakerImpl, dbManager, dataProvider);
 
-       // dbService.prepareDbBeforeStart();
+        dbService.prepareDbBeforeStart();
 
-       // dbService.fillDBwithGeneratedData();
+        dbService.fillDBwithGeneratedData();
 
         InputReader inputReader = new InputReader();
 

@@ -1,6 +1,5 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.generatedata;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.CourseDbManager;
@@ -33,9 +32,9 @@ public class DataProviderImpl {
 
         List<Course> courseList = dataGenerator.generateCourseList(coursesNamesList);
 
-        groupList = new ArrayList<>(groupDbManager.addMultipleGroups(groupList));
-        studentList = new ArrayList<>(studentDbManager.addMultipleStudents(studentList));
-        courseList = new ArrayList<>(courseDbManager.addMultipleCourses(courseList));
+        groupList = groupDbManager.addMultipleGroups(groupList);
+        studentList = studentDbManager.addMultipleStudents(studentList);
+        courseList = courseDbManager.addMultipleCourses(courseList);
 
         dataGenerator.assignStudentsToGroups(studentList, groupList);
         dataGenerator.assignStudentsToCourses(studentList, courseList);

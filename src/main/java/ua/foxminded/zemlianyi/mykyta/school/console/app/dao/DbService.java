@@ -18,8 +18,9 @@ public class DbService {
     FileContentBreaker fileContentBreakerImpl;
     DataProviderImpl dataProvider;
 
-    public DbService(FileContentBreaker fileContentBreakerImpl, DbManager dbManager, DataProviderImpl dataProvider) {
-
+    public DbService(FileReaderService fileReaderService, FileContentBreaker fileContentBreakerImpl,
+            DbManager dbManager, DataProviderImpl dataProvider) {
+        this.fileReaderService = fileReaderService;
         this.fileContentBreakerImpl = fileContentBreakerImpl;
         this.dbManager = dbManager;
         this.dataProvider = dataProvider;
