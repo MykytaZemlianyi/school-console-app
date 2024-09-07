@@ -30,6 +30,7 @@ import javax.sql.DataSource;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.postgresql.ds.PGSimpleDataSource;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Group;
 
@@ -44,6 +45,8 @@ class GroupDbManagerImplTest {
     ResultSet mockResultSet;
 
     Group group;
+
+    PGSimpleDataSource dataSource;
 
     @BeforeEach
     void setUp() throws Exception {
@@ -68,6 +71,10 @@ class GroupDbManagerImplTest {
         lenient().doReturn(mockPreparedStatement).when(mockConnection).prepareStatement(anyString());
         lenient().doReturn(mockStatement).when(mockConnection).createStatement();
 
+        dataSource = new PGSimpleDataSource();
+        dataSource.setURL("jdbc:postgresql://localhost:5432/school");
+        dataSource.setUser("postgres");
+        dataSource.setPassword("1234");
     }
 
     @Test
@@ -103,6 +110,18 @@ class GroupDbManagerImplTest {
         assertThrows(IllegalArgumentException.class, () -> {
             groupDbManager.addMultipleGroups(null);
         });
+    }
+
+    @Test
+    void addNewGroup_shouldIncreaseTableSizeBy1_whenAddingNewGroup() {
+        int expectedTableSizeAfterAddingGroup = DbManagerTest.getTableSize(dataSource, "groups") + 1;
+
+        groupDbManager = new GroupDbManagerImpl(dataSource);
+        groupDbManager.addNewGroup(group);
+
+        int actualTableSizeAfterAddingGroup = DbManagerTest.getTableSize(dataSource, "groups");
+
+        assertEquals(expectedTableSizeAfterAddingGroup, actualTableSizeAfterAddingGroup);
     }
 
     @Test
@@ -164,6 +183,18 @@ class GroupDbManagerImplTest {
         assertDoesNotThrow(() -> {
             groupDbManager.addNewGroup(group);
         });
+    }
+
+    @Test
+    void findGroupsWithStudentCount_shouldReturnCorrectGroupCount_wheninputCorrect() {
+        int expectedGroupCount = DbManagerTest.getTableSize(dataSource, "groups");
+        groupDbManager = new GroupDbManagerImpl(dataSource);
+
+        List<Group> actualGroupList = groupDbManager.findGroupsWithStudentCount(30);
+
+        int actualGroupCount = actualGroupList.size();
+
+        assertEquals(expectedGroupCount, actualGroupCount);
     }
 
     @Test

@@ -359,7 +359,6 @@ class StudentDbManagerImplTest {
 
     @Test
     void updateStudentCourseRelationsInDB_shouldUpdateAllList_whenInputListIsCorrect() {
-        // TODO fix this method
         Student student1 = spy(new Student());
         Student student2 = spy(new Student());
         Student student3 = spy(new Student());
@@ -481,7 +480,7 @@ class StudentDbManagerImplTest {
     }
 
     @Test
-    void findStudentsThatAreNotOnCourse_shouldThrowIllegalArgumentException_whenCourseIdIsNull() throws Exception {
+    void findStudentsThatAreNotOnCourse_shouldThrowIllegalArgumentException_whenCourseIdIsNull() {
 
         assertThrows(IllegalArgumentException.class, () -> {
             studentDbManager.findStudentsThatAreNotOnCourse(null);
