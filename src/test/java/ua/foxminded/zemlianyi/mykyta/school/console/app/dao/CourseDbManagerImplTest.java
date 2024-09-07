@@ -1,6 +1,7 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.dao;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -29,6 +30,8 @@ import org.junit.jupiter.api.Test;
 import org.postgresql.ds.PGSimpleDataSource;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Course;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Student;
+import ua.foxmonded.zemlianyi.mykyta.school.console.app.Constants;
 
 class CourseDbManagerImplTest {
 
@@ -258,6 +261,51 @@ class CourseDbManagerImplTest {
         List<Course> actualCourseList = courseDbManager.getCourses();
 
         assertTrue(actualCourseList.isEmpty());
+    }
+
+    @Test
+    void getCoursesForStudent_shouldReturnCorrectCoursesList_whenStudentExists() {
+        List<Course> expectedCourseList = new ArrayList<>();
+
+        Course course1 = new Course();
+        course1.setCourseId(1);
+        course1.setName("Mathematics");
+
+        Course course2 = new Course();
+        course2.setCourseId(2);
+        course2.setName("Biology");
+
+        Course course3 = new Course();
+        course3.setCourseId(3);
+        course3.setName("Chemistry");
+
+        expectedCourseList.add(course1);
+        expectedCourseList.add(course2);
+        expectedCourseList.add(course3);
+
+        Student preparedStudent = prepareStudentInDb();
+
+        courseDbManager = new CourseDbManagerImpl(dataSource);
+
+        List<Course> actualCourseList = courseDbManager.getCoursesForStudent(preparedStudent.getStudentId());
+
+        assertArrayEquals(expectedCourseList.toArray(), actualCourseList.toArray());
+    }
+
+    private Student prepareStudentInDb() {
+        Student student = new Student();
+        student.setFirstName("Mykyta");
+        student.setLastName("Zemlianyi");
+        student.setGroupId(1);
+        student.setCourseIdList(Arrays.asList(1, 2, 3));
+
+        StudentDbManagerImpl studentDbManager = new StudentDbManagerImpl(dataSource);
+
+        student = studentDbManager.addNewStudent(student);
+
+        studentDbManager.assignStudentToCourses(student);
+
+        return student;
     }
 
 }

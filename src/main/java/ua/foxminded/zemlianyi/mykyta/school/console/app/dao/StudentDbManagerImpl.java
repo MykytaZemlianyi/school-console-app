@@ -145,7 +145,7 @@ public class StudentDbManagerImpl implements StudentDbManager {
                 logger.debug(Constants.LOGGER_DB_EXECUTION_INFO_MSG, preparedStatement);
                 preparedStatement.addBatch();
             }
-            preparedStatement.executeUpdate();
+            preparedStatement.executeBatch();
         } catch (SQLException e) {
             logger.error("there is an error occured when updating student-course relations - {}, {}", student, e);
         }
