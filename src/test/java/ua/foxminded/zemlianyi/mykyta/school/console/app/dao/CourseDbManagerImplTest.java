@@ -1,7 +1,10 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.dao;
 
-import static org.junit.jupiter.api.Assertions.*;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -31,7 +34,6 @@ import org.postgresql.ds.PGSimpleDataSource;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Course;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Student;
-import ua.foxmonded.zemlianyi.mykyta.school.console.app.Constants;
 
 class CourseDbManagerImplTest {
 
