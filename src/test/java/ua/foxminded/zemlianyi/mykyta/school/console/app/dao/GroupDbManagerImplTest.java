@@ -113,15 +113,54 @@ class GroupDbManagerImplTest {
     }
 
     @Test
-    void addNewGroup_shouldIncreaseTableSizeBy1_whenAddingNewGroup() {
-        int expectedTableSizeAfterAddingGroup = DbManagerTest.getTableSize(dataSource, "groups") + 1;
+    void addNewGroup_shouldAddNewGroup_whenAddingNewGroup() {
+        group.setStudentIdList(new HashSet<>());
 
         groupDbManager = new GroupDbManagerImpl(dataSource);
-        groupDbManager.addNewGroup(group);
+        Group expectedGroup = groupDbManager.addNewGroup(group);
 
-        int actualTableSizeAfterAddingGroup = DbManagerTest.getTableSize(dataSource, "groups");
+        Group actualGroup = findGroup(expectedGroup.getGroupId());
 
-        assertEquals(expectedTableSizeAfterAddingGroup, actualTableSizeAfterAddingGroup);
+        assertEquals(expectedGroup, actualGroup);
+
+        removeGroup(expectedGroup.getGroupId());
+    }
+
+    private Group findGroup(int groupId) {
+        Group actualGroup = new Group();
+
+        try (Connection connection = dataSource.getConnection();
+                PreparedStatement preparedStatement = connection
+                        .prepareStatement("Select * From school_schema.groups WHERE group_id = ?")) {
+
+            preparedStatement.setInt(1, groupId);
+
+            try (ResultSet resultSet = preparedStatement.executeQuery()) {
+
+                if (resultSet.next()) {
+                    actualGroup.setGroupId(resultSet.getInt("group_id"));
+                    actualGroup.setGroupName(resultSet.getString("group_name"));
+                }
+
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return actualGroup;
+    }
+
+    private void removeGroup(int groupId) {
+        try (Connection connection = dataSource.getConnection();
+                PreparedStatement preparedStatement = connection
+                        .prepareStatement("DELETE FROM school_schema.groups WHERE group_id = ?")) {
+
+            preparedStatement.setInt(1, groupId);
+            preparedStatement.executeUpdate();
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
     }
 
     @Test
