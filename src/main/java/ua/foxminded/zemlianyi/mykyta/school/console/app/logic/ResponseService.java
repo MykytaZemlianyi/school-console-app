@@ -50,9 +50,16 @@ public class ResponseService {
 
     public List<String> addStudentToCourse(int studentId, int courseId) {
         List<String> lines = new ArrayList<>();
-        studentDbManager.assignStudentToCourses(dataPreparator.prepareStudent(studentId, courseId));
+        studentDbManager.assignStudentToCourses(prepareStudent(studentId, courseId));
         lines.add("Student added to the course successfully");
         return lines;
+    }
+
+    private Student prepareStudent(int studentId, int courseId) {
+        Student student = new Student();
+        student.addCourseId(courseId);
+        student.setStudentId(studentId);
+        return student;
     }
 
     public List<String> getFormattedCourseList() {
