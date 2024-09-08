@@ -123,17 +123,39 @@ class CourseDbManagerImplTest {
     }
 
     @Test
-    void addNewCourse__shouldIncrementStudentTableSizeBy1_whenAddingNewCourse() {
-        int expectedTableSizeAfterAddingCourse = DbManagerTest.getTableSize(dataSource, "courses") + 1;
+    void addNewCourse__shouldAddCourse_whenAddingNewCourse() {
 
         courseDbManager = new CourseDbManagerImpl(dataSource);
-        courseDbManager.addNewCourse(course);
+        Course expectedCourse = courseDbManager.addNewCourse(course);
 
-        int actualTableSizeAfterAddingCourse = DbManagerTest.getTableSize(dataSource, "courses");
+        Course actualCourse = findCourse(expectedCourse.getCourseId());
 
-        assertEquals(expectedTableSizeAfterAddingCourse, actualTableSizeAfterAddingCourse);
+        assertEquals(expectedCourse, actualCourse);
 
         removeCourse();
+    }
+
+    private Course findCourse(int courseId) {
+        Course actualCourse = new Course();
+
+        try (Connection connection = dataSource.getConnection();
+                PreparedStatement preparedStatement = connection
+                        .prepareStatement("SELECT * FROM school_schema.courses WHERE course_id = ?")) {
+
+            preparedStatement.setInt(1, courseId);
+
+            try (ResultSet resultSet = preparedStatement.executeQuery()) {
+
+                resultSet.next();
+                actualCourse.setCourseId(resultSet.getInt("course_id"));
+                actualCourse.setName(resultSet.getString("course_name"));
+                actualCourse.setCourseDescription(resultSet.getString("course_description"));
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return actualCourse;
     }
 
     private void removeCourse() {
@@ -313,13 +335,20 @@ class CourseDbManagerImplTest {
         expectedCourseList.add(course2);
         expectedCourseList.add(course3);
 
+        StudentDbManagerImpl studentDbManager = new StudentDbManagerImpl(dataSource);
+
         Student preparedStudent = prepareStudentInDb();
+
+        preparedStudent = studentDbManager.addNewStudent(preparedStudent);
+        studentDbManager.assignStudentToCourses(preparedStudent);
 
         courseDbManager = new CourseDbManagerImpl(dataSource);
 
         List<Course> actualCourseList = courseDbManager.getCoursesForStudent(preparedStudent.getStudentId());
 
         assertArrayEquals(expectedCourseList.toArray(), actualCourseList.toArray());
+
+        studentDbManager.deleteStudent(preparedStudent.getStudentId());
     }
 
     private Student prepareStudentInDb() {
@@ -328,13 +357,6 @@ class CourseDbManagerImplTest {
         student.setLastName("Zemlianyi");
         student.setGroupId(1);
         student.setCourseIdList(Arrays.asList(1, 2, 3));
-
-        StudentDbManagerImpl studentDbManager = new StudentDbManagerImpl(dataSource);
-
-        student = studentDbManager.addNewStudent(student);
-
-        studentDbManager.assignStudentToCourses(student);
-
         return student;
     }
 
