@@ -1,8 +1,8 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.dao;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -112,15 +112,41 @@ class StudentDbManagerImplTest {
     }
 
     @Test
-    void addNewStudent_shouldIncrementStudentTableSizeBy1_whenAddingNewStudent() {
-        int expectedTableSizeAfterAddingStudent = DbManagerTest.getTableSize(dataSource, "students") + 1;
+    void addNewStudent_shouldAddNewStudent_whenAddingNewStudent() {
+        student.setCourseIdList(new ArrayList<>());
 
         studentDbManager = new StudentDbManagerImpl(dataSource);
-        studentDbManager.addNewStudent(student);
+        Student expectedStudent = studentDbManager.addNewStudent(student);
 
-        int actualTableSizeAfterAddingStudent = DbManagerTest.getTableSize(dataSource, "students");
+        Student actualStudent = findStudent(expectedStudent.getStudentId());
 
-        assertEquals(expectedTableSizeAfterAddingStudent, actualTableSizeAfterAddingStudent);
+        assertEquals(expectedStudent, actualStudent);
+
+        studentDbManager.deleteStudent(expectedStudent.getStudentId());
+    }
+
+    private Student findStudent(int studentId) {
+        Student actualStudent = new Student();
+
+        try (Connection connection = dataSource.getConnection();
+                PreparedStatement preparedStatement = connection
+                        .prepareStatement("Select * From school_schema.students Where student_id = ?")) {
+            preparedStatement.setInt(1, studentId);
+
+            try (ResultSet resultSet = preparedStatement.executeQuery()) {
+
+                if (resultSet.next()) {
+                    actualStudent.setStudentId(resultSet.getInt("student_id"));
+                    actualStudent.setFirstName(resultSet.getString("student_first_name"));
+                    actualStudent.setLastName(resultSet.getString("student_last_name"));
+                    actualStudent.setGroupId(resultSet.getInt("group_id"));
+                }
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return actualStudent;
     }
 
     @Test
@@ -448,6 +474,23 @@ class StudentDbManagerImplTest {
         assertDoesNotThrow(() -> {
             studentDbManager.findStudentsByCourseName(courseName);
         });
+    }
+
+    @Test
+    void deleteStudent_shouldDeleteStudent_whenStudentIdIsCorrect() {
+        studentDbManager = new StudentDbManagerImpl(dataSource);
+        Student expectedStudent = studentDbManager.addNewStudent(student);
+        int studentId = expectedStudent.getStudentId();
+
+        if (expectedStudent.equals(findStudent(studentId))) {
+
+            studentDbManager.deleteStudent(studentId);
+
+            Student emptyStudentNotFound = new Student();
+            Student actualStudent = findStudent(studentId);
+
+            assertEquals(emptyStudentNotFound, actualStudent);
+        }
     }
 
     @Test

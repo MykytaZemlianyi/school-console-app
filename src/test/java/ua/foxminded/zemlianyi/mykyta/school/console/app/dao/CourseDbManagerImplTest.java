@@ -146,10 +146,12 @@ class CourseDbManagerImplTest {
 
             try (ResultSet resultSet = preparedStatement.executeQuery()) {
 
-                resultSet.next();
-                actualCourse.setCourseId(resultSet.getInt("course_id"));
-                actualCourse.setName(resultSet.getString("course_name"));
-                actualCourse.setCourseDescription(resultSet.getString("course_description"));
+                if (resultSet.next()) {
+                    actualCourse.setCourseId(resultSet.getInt("course_id"));
+                    actualCourse.setName(resultSet.getString("course_name"));
+                    actualCourse.setCourseDescription(resultSet.getString("course_description"));
+                }
+
             }
 
         } catch (SQLException e) {
