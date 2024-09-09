@@ -69,8 +69,8 @@ public class ConsoleOperator {
         return inputReader.readUserInteger();
     }
 
-    public int askToChooseCourseId(List<String> courseList) {
-        printToConsole(courseList);
+    public int askToChooseCourseId(List<String> formattedCoursesList) {
+        printToConsole(formattedCoursesList);
         System.out.print("Select course: ");
         return inputReader.readUserInteger();
     }
