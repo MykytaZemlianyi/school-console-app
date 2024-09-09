@@ -82,15 +82,12 @@ class StudentDbManagerImplDbIntegrationTest {
         Student expectedStudent = studentDbManager.addNewStudent(student);
         int studentId = expectedStudent.getStudentId();
 
-        if (expectedStudent.equals(findStudent(studentId))) {
+        studentDbManager.deleteStudent(studentId);
 
-            studentDbManager.deleteStudent(studentId);
+        Student emptyStudentNotFound = new Student();
+        Student actualStudent = findStudent(studentId);
 
-            Student emptyStudentNotFound = new Student();
-            Student actualStudent = findStudent(studentId);
-
-            assertEquals(emptyStudentNotFound, actualStudent);
-        }
+        assertEquals(emptyStudentNotFound, actualStudent);
     }
 
 }
