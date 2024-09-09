@@ -40,10 +40,24 @@ public class ConsoleOperator {
 
     public Student askForNewStudentInfo() {
         Student newStudent = new Student();
-        System.out.print("Please enter student first name: ");
-        newStudent.setFirstName(inputReader.readUserInput());
-        System.out.print("Please enter student last name: ");
-        newStudent.setLastName(inputReader.readUserInput());
+        while (newStudent.getFirstName() == null) {
+            try {
+                System.out.print("Please enter student first name: ");
+                newStudent.setFirstName(inputReader.readUserInput());
+            } catch (IllegalArgumentException e) {
+                System.out.println(e.getMessage());
+            }
+        }
+
+        while (newStudent.getLastName() == null) {
+            try {
+                System.out.print("Please enter student last name: ");
+                newStudent.setLastName(inputReader.readUserInput());
+            } catch (IllegalArgumentException e) {
+                System.out.println(e.getMessage());
+            }
+        }
+
         System.out.print("Please enter groupId for student: ");
         newStudent.setGroupId(inputReader.readUserInteger());
 
