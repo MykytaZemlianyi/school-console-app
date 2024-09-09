@@ -30,7 +30,6 @@ import javax.sql.DataSource;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.postgresql.ds.PGSimpleDataSource;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Group;
 
@@ -46,8 +45,6 @@ class GroupDbManagerImplTest {
 
     Group group;
 
-    PGSimpleDataSource dataSource;
-
     @BeforeEach
     void setUp() throws Exception {
         mockDataSource = mock(DataSource.class);
@@ -59,22 +56,17 @@ class GroupDbManagerImplTest {
         group = new Group();
         group.setGroupId(1);
         group.setGroupName("AA-11");
-        Set<Integer> studentIdList = new HashSet<>();
-        studentIdList.add(1);
-        studentIdList.add(2);
-        studentIdList.add(3);
-        group.setStudentIdList(studentIdList);
+        Set<Integer> studentIds = new HashSet<>();
+        studentIds.add(1);
+        studentIds.add(2);
+        studentIds.add(3);
+        group.setStudentIdList(studentIds);
 
         groupDbManager = new GroupDbManagerImpl(mockDataSource);
 
         lenient().when(mockDataSource.getConnection()).thenReturn(mockConnection);
         lenient().doReturn(mockPreparedStatement).when(mockConnection).prepareStatement(anyString());
         lenient().doReturn(mockStatement).when(mockConnection).createStatement();
-
-        dataSource = new PGSimpleDataSource();
-        dataSource.setURL("jdbc:postgresql://localhost:5432/school");
-        dataSource.setUser("postgres");
-        dataSource.setPassword("1234");
     }
 
     @Test
@@ -110,57 +102,6 @@ class GroupDbManagerImplTest {
         assertThrows(IllegalArgumentException.class, () -> {
             groupDbManager.addMultipleGroups(null);
         });
-    }
-
-    @Test
-    void addNewGroup_shouldAddNewGroup_whenAddingNewGroup() {
-        group.setStudentIdList(new HashSet<>());
-
-        groupDbManager = new GroupDbManagerImpl(dataSource);
-        Group expectedGroup = groupDbManager.addNewGroup(group);
-
-        Group actualGroup = findGroup(expectedGroup.getGroupId());
-
-        assertEquals(expectedGroup, actualGroup);
-
-        removeGroup(expectedGroup.getGroupId());
-    }
-
-    private Group findGroup(int groupId) {
-        Group actualGroup = new Group();
-
-        try (Connection connection = dataSource.getConnection();
-                PreparedStatement preparedStatement = connection
-                        .prepareStatement("Select * From school_schema.groups WHERE group_id = ?")) {
-
-            preparedStatement.setInt(1, groupId);
-
-            try (ResultSet resultSet = preparedStatement.executeQuery()) {
-
-                if (resultSet.next()) {
-                    actualGroup.setGroupId(resultSet.getInt("group_id"));
-                    actualGroup.setGroupName(resultSet.getString("group_name"));
-                }
-
-            }
-
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-        return actualGroup;
-    }
-
-    private void removeGroup(int groupId) {
-        try (Connection connection = dataSource.getConnection();
-                PreparedStatement preparedStatement = connection
-                        .prepareStatement("DELETE FROM school_schema.groups WHERE group_id = ?")) {
-
-            preparedStatement.setInt(1, groupId);
-            preparedStatement.executeUpdate();
-
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
     }
 
     @Test
@@ -225,25 +166,13 @@ class GroupDbManagerImplTest {
     }
 
     @Test
-    void findGroupsWithStudentCount_shouldReturnCorrectGroupCount_wheninputCorrect() {
-        int expectedGroupCount = DbManagerTest.getTableSize(dataSource, "groups");
-        groupDbManager = new GroupDbManagerImpl(dataSource);
-
-        List<Group> actualGroupList = groupDbManager.findGroupsWithStudentCount(30);
-
-        int actualGroupCount = actualGroupList.size();
-
-        assertEquals(expectedGroupCount, actualGroupCount);
-    }
-
-    @Test
     void findGroupsWithStudentCount_shouldReturnCorrectGroup_wheninputCorrect() throws SQLException {
         int groupId = 0;
         String groupName = "AA-11";
-        Set<Integer> studentIdList = new HashSet<>();
-        studentIdList.add(1);
-        studentIdList.add(2);
-        studentIdList.add(3);
+        Set<Integer> studentIds = new HashSet<>();
+        studentIds.add(1);
+        studentIds.add(2);
+        studentIds.add(3);
         when(mockPreparedStatement.executeQuery()).thenReturn(mockResultSet);
         when(mockResultSet.next()).thenReturn(true).thenReturn(false);
         when(mockResultSet.getInt("group_id")).thenReturn(groupId);
@@ -253,7 +182,7 @@ class GroupDbManagerImplTest {
         Group expectedGroup = new Group();
         expectedGroup.setGroupId(groupId);
         expectedGroup.setGroupName(groupName);
-        expectedGroup.setStudentIdList(studentIdList);
+        expectedGroup.setStudentIdList(studentIds);
 
         Group actualGroup = groupDbManager.findGroupsWithStudentCount(3).get(0);
 

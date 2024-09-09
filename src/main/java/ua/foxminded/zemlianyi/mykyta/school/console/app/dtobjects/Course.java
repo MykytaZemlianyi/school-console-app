@@ -10,10 +10,10 @@ public class Course {
     private int courseId;
     private String name;
     private String description;
-    private Set<Integer> studentIdList;
+    private Set<Integer> studentIds;
 
     public Course() {
-        this.studentIdList = new HashSet<>();
+        this.studentIds = new HashSet<>();
     }
 
     public int getCourseId() {
@@ -38,12 +38,12 @@ public class Course {
         }
     }
 
-    public Set<Integer> getStudentIdList() {
-        return studentIdList;
+    public Set<Integer> getStudentIds() {
+        return studentIds;
     }
 
-    public void setStudentIdList(Set<Integer> students) {
-        this.studentIdList = students;
+    public void setStudentIds(Set<Integer> students) {
+        this.studentIds = students;
     }
 
     public String getCourseDescription() {
@@ -59,7 +59,7 @@ public class Course {
     }
 
     public void addStudentId(Integer newStudentId) {
-        this.studentIdList.add(newStudentId);
+        this.studentIds.add(newStudentId);
     }
 
     public boolean verify() {
@@ -74,13 +74,12 @@ public class Course {
             return false;
         Course course = (Course) o;
         return Objects.equals(name, course.name) && Objects.equals(description, course.description)
-                && this.studentIdList.containsAll(course.studentIdList)
-                && course.studentIdList.containsAll(this.studentIdList);
+                && Objects.equals(this.getStudentIds(), course.getStudentIds());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(name, description, studentIdList);
+        return Objects.hash(name, description, studentIds);
     }
 
 }

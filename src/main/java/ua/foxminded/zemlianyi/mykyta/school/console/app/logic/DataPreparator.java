@@ -23,12 +23,8 @@ public class DataPreparator {
 
         List<String> lines = new ArrayList<>();
         lines.add("ID | Group | Students");
-        for (Group group : groupList) {
 
-            if (group == null || group.getGroupName() == null) {
-                logger.warn("Skipping invalid group");
-                continue;
-            }
+        groupList.stream().filter(group -> group != null && group.getGroupName() != null).forEach(group -> {
             StringBuilder builder = new StringBuilder();
             builder.append(group.getGroupId());
             builder.append(calculateSpacesForIndexColumn(group.getGroupId()));
@@ -42,7 +38,8 @@ public class DataPreparator {
 
             builder.append(group.getStudentCount());
             lines.add(builder.toString());
-        }
+        });
+
         return lines;
     }
 
@@ -84,13 +81,7 @@ public class DataPreparator {
         List<String> lines = new ArrayList<>();
         lines.add("ID | Course");
 
-        for (Course course : courseList) {
-
-            if (course == null || course.getName() == null) {
-                logger.warn("Skipping invalid course");
-                continue;
-            }
-
+        courseList.stream().filter(course -> course != null && course.getName() != null).forEach(course -> {
             StringBuilder builder = new StringBuilder();
 
             builder.append(course.getCourseId());
@@ -99,12 +90,12 @@ public class DataPreparator {
             builder.append(Constants.SPACE);
             builder.append(course.getName());
             lines.add(builder.toString());
-        }
+        });
 
         return lines;
     }
 
-    public String calculateSpacesForIndexColumn(int i) {
+    private String calculateSpacesForIndexColumn(int i) {
         int spacesAmount = Constants.INDEX_COLUMN_WIDTH - String.valueOf(i).length();
         StringBuilder builder = new StringBuilder();
         for (int j = 0; j < spacesAmount; j++) {

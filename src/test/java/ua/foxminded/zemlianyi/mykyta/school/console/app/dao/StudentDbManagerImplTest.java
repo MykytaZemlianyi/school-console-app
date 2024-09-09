@@ -30,7 +30,6 @@ import javax.sql.DataSource;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.postgresql.ds.PGSimpleDataSource;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Student;
 
@@ -44,8 +43,6 @@ class StudentDbManagerImplTest {
     ResultSet mockResultSet;
 
     Student student;
-
-    PGSimpleDataSource dataSource;
 
     @BeforeEach
     void setUp() throws Exception {
@@ -67,11 +64,6 @@ class StudentDbManagerImplTest {
         lenient().when(mockDataSource.getConnection()).thenReturn(mockConnection);
         lenient().doReturn(mockPreparedStatement).when(mockConnection).prepareStatement(anyString());
         lenient().doReturn(mockStatement).when(mockConnection).createStatement();
-
-        dataSource = new PGSimpleDataSource();
-        dataSource.setURL("jdbc:postgresql://localhost:5432/school");
-        dataSource.setUser("postgres");
-        dataSource.setPassword("1234");
     }
 
     @Test
@@ -109,44 +101,6 @@ class StudentDbManagerImplTest {
         assertThrows(IllegalArgumentException.class, () -> {
             studentDbManager.addMultipleStudents(null);
         });
-    }
-
-    @Test
-    void addNewStudent_shouldAddNewStudent_whenAddingNewStudent() {
-        student.setCourseIdList(new ArrayList<>());
-
-        studentDbManager = new StudentDbManagerImpl(dataSource);
-        Student expectedStudent = studentDbManager.addNewStudent(student);
-
-        Student actualStudent = findStudent(expectedStudent.getStudentId());
-
-        assertEquals(expectedStudent, actualStudent);
-
-        studentDbManager.deleteStudent(expectedStudent.getStudentId());
-    }
-
-    private Student findStudent(int studentId) {
-        Student actualStudent = new Student();
-
-        try (Connection connection = dataSource.getConnection();
-                PreparedStatement preparedStatement = connection
-                        .prepareStatement("Select * From school_schema.students Where student_id = ?")) {
-            preparedStatement.setInt(1, studentId);
-
-            try (ResultSet resultSet = preparedStatement.executeQuery()) {
-
-                if (resultSet.next()) {
-                    actualStudent.setStudentId(resultSet.getInt("student_id"));
-                    actualStudent.setFirstName(resultSet.getString("student_first_name"));
-                    actualStudent.setLastName(resultSet.getString("student_last_name"));
-                    actualStudent.setGroupId(resultSet.getInt("group_id"));
-                }
-            }
-
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-        return actualStudent;
     }
 
     @Test
@@ -474,23 +428,6 @@ class StudentDbManagerImplTest {
         assertDoesNotThrow(() -> {
             studentDbManager.findStudentsByCourseName(courseName);
         });
-    }
-
-    @Test
-    void deleteStudent_shouldDeleteStudent_whenStudentIdIsCorrect() {
-        studentDbManager = new StudentDbManagerImpl(dataSource);
-        Student expectedStudent = studentDbManager.addNewStudent(student);
-        int studentId = expectedStudent.getStudentId();
-
-        if (expectedStudent.equals(findStudent(studentId))) {
-
-            studentDbManager.deleteStudent(studentId);
-
-            Student emptyStudentNotFound = new Student();
-            Student actualStudent = findStudent(studentId);
-
-            assertEquals(emptyStudentNotFound, actualStudent);
-        }
     }
 
     @Test

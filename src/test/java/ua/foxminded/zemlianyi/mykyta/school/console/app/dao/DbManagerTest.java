@@ -157,23 +157,5 @@ class DbManagerTest {
         verify(mockStatement, never()).executeBatch();
     }
 
-    public static int getTableSize(DataSource dataSource, String tableName) {
-        String query = "SELECT COUNT(*) FROM school_schema." + tableName;
-        int rowCount = 0;
-
-        try (Connection connection = dataSource.getConnection();
-                PreparedStatement preparedStatement = connection.prepareStatement(query);
-                ResultSet resultSet = preparedStatement.executeQuery()) {
-
-            if (resultSet.next()) {
-                rowCount = resultSet.getInt(1);
-            }
-
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-
-        return rowCount;
-    }
-
+    
 }

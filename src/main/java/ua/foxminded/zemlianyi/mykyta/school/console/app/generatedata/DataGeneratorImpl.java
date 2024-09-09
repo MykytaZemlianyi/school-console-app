@@ -155,7 +155,7 @@ public class DataGeneratorImpl implements DataGenerator {
                         && !potentialGroup.getStudentIdList().contains(currentStudent.getStudentId())) {
                     randomGroupIndex = potentialGroupIndex;
                 } else {
-                    logger.warn("Cannot assign student with id: {} to group with id: {}. \n studentIdList size - {}",
+                    logger.warn("Cannot assign student with id: {} to group with id: {}. \n studentIds size - {}",
                             currentStudent.getStudentId(), potentialGroup.getGroupId(),
                             potentialGroup.getStudentIdList().size());
                 }

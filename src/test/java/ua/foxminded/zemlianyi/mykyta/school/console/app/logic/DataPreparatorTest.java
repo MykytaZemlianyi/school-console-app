@@ -1,8 +1,8 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.logic;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -285,29 +285,6 @@ class DataPreparatorTest {
         assertThrows(IllegalArgumentException.class, () -> {
             dataPreparator.prepareCourseListToPrint(null);
         });
-    }
-
-    @Test
-    void calculateSpacesForIndexColumn_shouldReturnCorrectAmountOfSpaces() {
-        int input = 5;
-        String expectedString = "  ";
-        String actualString = dataPreparator.calculateSpacesForIndexColumn(input);
-        assertEquals(expectedString, actualString);
-
-        input = 12;
-        expectedString = " ";
-        actualString = dataPreparator.calculateSpacesForIndexColumn(input);
-        assertEquals(expectedString, actualString);
-
-        input = 123;
-        expectedString = "";
-        actualString = dataPreparator.calculateSpacesForIndexColumn(input);
-        assertEquals(expectedString, actualString);
-
-        input = 1234;
-        expectedString = "";
-        actualString = dataPreparator.calculateSpacesForIndexColumn(input);
-        assertEquals(expectedString, actualString);
     }
 
 }
