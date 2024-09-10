@@ -1,4 +1,4 @@
-package ua.foxminded.zemlianyi.mykyta.school.console.app.filecontentbreaker;
+package ua.foxminded.zemlianyi.mykyta.school.console.app.fileoperators;
 
 import java.util.ArrayList;
 import java.util.List;

@@ -3,9 +3,9 @@ package ua.foxmonded.zemlianyi.mykyta.school.console.app;
 import org.postgresql.ds.PGSimpleDataSource;
 
 import ua.foxminded.zemlianyi.mykyta.formula1reports.filereader.FileReaderService;
-import ua.foxminded.zemlianyi.mykyta.formula1reports.filereader.FileReaderServiceImpl;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.*;
-import ua.foxminded.zemlianyi.mykyta.school.console.app.filecontentbreaker.FileContentBreakerImpl;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.fileoperators.FileContentBreakerImpl;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.fileoperators.FileReaderServiceImpl;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.generatedata.*;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.logic.*;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.ui.*;

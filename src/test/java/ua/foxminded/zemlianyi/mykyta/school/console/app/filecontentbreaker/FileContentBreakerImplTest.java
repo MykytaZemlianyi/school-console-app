@@ -9,6 +9,8 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
+import ua.foxminded.zemlianyi.mykyta.school.console.app.fileoperators.FileContentBreakerImpl;
+
 class FileContentBreakerImplTest {
     List<String> inputList;
     List<String> expectedQueryList = new ArrayList<>();

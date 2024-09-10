@@ -4,7 +4,7 @@ import java.io.File;
 import java.util.List;
 
 import ua.foxminded.zemlianyi.mykyta.formula1reports.filereader.FileReaderService;
-import ua.foxminded.zemlianyi.mykyta.school.console.app.filecontentbreaker.FileContentBreaker;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.fileoperators.FileContentBreaker;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.generatedata.DataProviderImpl;
 import ua.foxmonded.zemlianyi.mykyta.school.console.app.Constants;
 
