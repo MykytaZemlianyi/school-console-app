@@ -138,4 +138,6 @@ public class Constants {
     public static final int COURSE_DESCRIPTION_WORD_MAX_LENGHT = 10;
     public static final char COURSE_DESCRIPTION_WORD_START_ASCII_CODE = 97;
     public static final int COURSE_DESCRIPTION_WORD_END_ASCII_CODE = 122;
+    public static final String QUIT = "q";
+    public static final String BACK = "b";
 }

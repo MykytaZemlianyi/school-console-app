@@ -38,15 +38,15 @@ public class Screen {
         consoleOperator.printStartScreen(startScreen);
 
         String menuNavigation = Constants.EMPTY_STRING;
-        while (!menuNavigation.equals("q")) {
+        while (!menuNavigation.equals(Constants.QUIT)) {
 
-            if (menuNavigation.equals("b")) {
+            if (menuNavigation.equals(Constants.BACK)) {
                 consoleOperator.printStartScreen(startScreen);
             }
 
             MenuOption menuOption = null;
             while (menuOption == null) {
-                menuOption = getChoiceFromList(inputReader.readUserInteger());
+                menuOption = getOptionFromList(inputReader.readUserInteger());
             }
             setResultScreen(menuOption.execute());
             consoleOperator.printResultScreen(resultScreen, menuOperations);
@@ -60,12 +60,12 @@ public class Screen {
         return startScreen;
     }
 
-    public Map<Integer, MenuOption> getChoiceList() {
-        return optionList;
+    public MenuOption getOptionFromList(int choiceId) {
+        return optionList.get(choiceId);
     }
 
-    public MenuOption getChoiceFromList(int choiceId) {
-        return optionList.get(choiceId);
+    public List<String> getResultScreen() {
+        return resultScreen;
     }
 
     public void setResultScreen(List<String> resultScreen) {
