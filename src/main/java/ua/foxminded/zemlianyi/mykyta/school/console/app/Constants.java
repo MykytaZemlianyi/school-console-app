@@ -1,4 +1,4 @@
-package ua.foxmonded.zemlianyi.mykyta.school.console.app;
+package ua.foxminded.zemlianyi.mykyta.school.console.app;
 
 public class Constants {
     private Constants() {

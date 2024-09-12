@@ -17,9 +17,9 @@ import javax.sql.DataSource;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import ua.foxminded.zemlianyi.mykyta.school.console.app.Constants;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Group;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.logic.ListVerifyer;
-import ua.foxmonded.zemlianyi.mykyta.school.console.app.Constants;
 
 public class GroupDbManagerImpl implements GroupDbManager {
     private DataSource dataSource;

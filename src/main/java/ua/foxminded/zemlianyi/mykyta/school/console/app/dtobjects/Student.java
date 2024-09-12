@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-import ua.foxmonded.zemlianyi.mykyta.school.console.app.Constants;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.Constants;
 
 public class Student {
     private Integer studentId;

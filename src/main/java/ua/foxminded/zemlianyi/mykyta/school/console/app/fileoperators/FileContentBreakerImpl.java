@@ -6,7 +6,7 @@ import java.util.List;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import ua.foxmonded.zemlianyi.mykyta.school.console.app.Constants;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.Constants;
 
 public class FileContentBreakerImpl implements FileContentBreaker {
     private static Logger logger = LogManager.getLogger(FileContentBreakerImpl.class);

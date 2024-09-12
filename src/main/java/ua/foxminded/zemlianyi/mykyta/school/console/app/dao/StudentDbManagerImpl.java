@@ -15,9 +15,9 @@ import javax.sql.DataSource;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import ua.foxminded.zemlianyi.mykyta.school.console.app.Constants;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Student;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.logic.ListVerifyer;
-import ua.foxmonded.zemlianyi.mykyta.school.console.app.Constants;
 
 public class StudentDbManagerImpl implements StudentDbManager {
     private DataSource dataSource;
