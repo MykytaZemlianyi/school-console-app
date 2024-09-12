@@ -10,8 +10,9 @@ import org.springframework.context.annotation.Configuration;
 public class DataSourceConfig {
 
     @Bean
+    public
     DataSource getDataSource() {
-        DataSourceBuilder dataSourceBuilder = DataSourceBuilder.create();
+        DataSourceBuilder<?> dataSourceBuilder = DataSourceBuilder.create();
         dataSourceBuilder.driverClassName("org.postgresql.ds.PGSimpleDataSource");
         dataSourceBuilder.url(System.getenv("PG_DB_URL"));
         dataSourceBuilder.username(System.getenv("PG_DB_USERNAME"));
