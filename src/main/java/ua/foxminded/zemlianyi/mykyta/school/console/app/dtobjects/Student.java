@@ -4,8 +4,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
+import org.springframework.stereotype.Component;
+
 import ua.foxminded.zemlianyi.mykyta.school.console.app.Constants;
 
+@Component
 public class Student {
     private Integer studentId;
     private Integer groupId;

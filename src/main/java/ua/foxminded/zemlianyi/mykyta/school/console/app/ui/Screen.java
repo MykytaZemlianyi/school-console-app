@@ -6,10 +6,12 @@ import java.util.Map;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.springframework.stereotype.Component;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.Constants;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.logic.MenuOption;
 
+@Component
 public class Screen {
     private static Logger logger = LogManager.getLogger(Screen.class.getName());
     InputReader inputReader;

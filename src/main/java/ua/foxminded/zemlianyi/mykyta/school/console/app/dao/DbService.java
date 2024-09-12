@@ -3,11 +3,14 @@ package ua.foxminded.zemlianyi.mykyta.school.console.app.dao;
 import java.io.File;
 import java.util.List;
 
+import org.springframework.stereotype.Component;
+
 import ua.foxminded.zemlianyi.mykyta.formula1reports.filereader.FileReaderService;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.Constants;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.fileoperators.FileContentBreaker;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.generatedata.DataProviderImpl;
 
+@Component
 public class DbService {
     DbManager dbManager;
     FileReaderService fileReaderService;

@@ -3,6 +3,9 @@ package ua.foxminded.zemlianyi.mykyta.school.console.app.logic;
 import java.util.List;
 import java.util.function.Supplier;
 
+import org.springframework.stereotype.Component;
+
+@Component
 public class MenuOption {
     private String name;
     private Supplier<List<String>> function;

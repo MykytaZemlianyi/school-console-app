@@ -16,11 +16,13 @@ import javax.sql.DataSource;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.springframework.stereotype.Component;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.Constants;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Group;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.logic.ListVerifyer;
 
+@Component
 public class GroupDbManagerImpl implements GroupDbManager {
     private DataSource dataSource;
     private static Logger logger = LogManager.getLogger(GroupDbManagerImpl.class.getName());

@@ -1,4 +1,3 @@
-
 ## Java
 .mtj.tmp/
 *.class
@@ -9,31 +8,55 @@
 hs_err_pid*
 replay_pid*
 
+# Log file
+*.log
 
-## Maven
+### Maven ###
 target/
 pom.xml.tag
+pom.xml.bak
+pom.xml.next
+release.properties
 pom.xml.releaseBackup
 pom.xml.versionsBackup
-pom.xml.next
-pom.xml.bak
-release.properties
-dependency-reduced-pom.xml
 buildNumber.properties
 .mvn/timing.properties
+dependency-reduced-pom.xml
 .mvn/wrapper/maven-wrapper.jar
 
+
 ## Eclipse
-.settings/
 bin/
 tmp/
-.metadata
-.classpath
-.project
-*.tmp
 *.bak
+*.tmp
 *.swp
 *~.nib
-local.properties
+.metadata
+.classpath
+.settings/
+.project
 .loadpath
 .factorypath
+.recommenders
+local.properties
+
+## Git
+*.orig
+*.BACKUP.*
+*.BASE.*
+*.LOCAL.*
+*.REMOTE.*
+*_BACKUP_*.txt
+*_BASE_*.txt
+*_LOCAL_*.txt
+*_REMOTE_*.txt
+
+# Package Files #
+*.jar
+*.war
+*.nar
+*.ear
+*.zip
+*.rar
+*.tar.gz

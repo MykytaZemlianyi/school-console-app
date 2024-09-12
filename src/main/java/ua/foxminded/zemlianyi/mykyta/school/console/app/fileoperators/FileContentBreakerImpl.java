@@ -5,9 +5,11 @@ import java.util.List;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.springframework.stereotype.Component;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.Constants;
 
+@Component
 public class FileContentBreakerImpl implements FileContentBreaker {
     private static Logger logger = LogManager.getLogger(FileContentBreakerImpl.class);
 

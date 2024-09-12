@@ -14,11 +14,13 @@ import javax.sql.DataSource;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.springframework.stereotype.Component;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.Constants;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Course;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.logic.ListVerifyer;
 
+@Component
 public class CourseDbManagerImpl implements CourseDbManager {
     private DataSource dataSource;
     private static Logger logger = LogManager.getLogger(CourseDbManagerImpl.class.getName());

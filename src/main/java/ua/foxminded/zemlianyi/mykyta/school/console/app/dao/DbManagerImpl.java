@@ -9,7 +9,9 @@ import javax.sql.DataSource;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.springframework.stereotype.Component;
 
+@Component
 public class DbManagerImpl implements DbManager {
     private DataSource dataSource;
     private static Logger logger = LogManager.getLogger(DbManagerImpl.class.getName());

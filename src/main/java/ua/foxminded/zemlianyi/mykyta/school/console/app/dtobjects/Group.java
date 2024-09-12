@@ -4,8 +4,10 @@ import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 
-import ua.foxminded.zemlianyi.mykyta.school.console.app.Constants;
+import org.springframework.stereotype.Component;
 
+import ua.foxminded.zemlianyi.mykyta.school.console.app.Constants;
+@Component
 public class Group {
     private int groupId;
     private String groupName;
