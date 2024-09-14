@@ -236,27 +236,7 @@ public class StudentDbManagerImpl implements StudentDbManager {
      * @return A list of students enrolled in the specified course.
      */
     public List<Student> findStudentsByCourseName(String courseName) {
-        List<Student> studentList = new ArrayList<>();
-
-        try (Connection connection = dataSource.getConnection();
-                PreparedStatement preparedStatement = connection.prepareStatement(Constants.FIND_STUDENTS_IN_COURSE)) {
-            preparedStatement.setString(1, courseName);
-
-            try (ResultSet resultSet = preparedStatement.executeQuery()) {
-
-                while (resultSet.next()) {
-                    Student student = new Student();
-                    student.setStudentId(resultSet.getInt("student_id"));
-                    student.setFirstName(resultSet.getString("student_first_name"));
-                    student.setLastName(resultSet.getString("student_last_name"));
-                    studentList.add(student);
-                }
-            }
-
-        } catch (SQLException e) {
-            logger.error("Error when searching for student with course name {} students, {}, ", courseName, e);
-        }
-        return studentList;
+        return jdbcTemplate.query(Constants.FIND_STUDENTS_IN_COURSE, studentRowMapper, courseName);
     }
 
     /**
@@ -271,16 +251,7 @@ public class StudentDbManagerImpl implements StudentDbManager {
             throw new IllegalArgumentException(Constants.STUDENT_ID_NULL_MSG);
         }
 
-        try (Connection connection = dataSource.getConnection();
-                PreparedStatement preparedStatement = connection.prepareStatement(Constants.DELETE_STUDENT)) {
-
-            preparedStatement.setInt(1, studentId);
-            logger.debug(Constants.LOGGER_DB_EXECUTION_INFO_MSG, preparedStatement);
-            preparedStatement.executeUpdate();
-
-        } catch (SQLException e) {
-            logger.error("there is an error occured when deleting student - {} ,\n student ID : {}", e, studentId);
-        }
+        jdbcTemplate.update(Constants.DELETE_STUDENT, studentId);
     }
 
     /**
