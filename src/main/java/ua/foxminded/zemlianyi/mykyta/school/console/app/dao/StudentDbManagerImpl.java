@@ -174,22 +174,11 @@ public class StudentDbManagerImpl implements StudentDbManager {
             throw new IllegalArgumentException(Constants.STUDENT_OBJECT_INVALID_MSG);
         }
 
-        List<Integer> studentCourseList = student.getCourseIdList();
-
-        try (Connection connection = dataSource.getConnection();
-                PreparedStatement preparedStatement = connection
-                        .prepareStatement(Constants.INSERT_INTO_STUDENT_COURSES)) {
-            for (int j = 0; j < studentCourseList.size(); j++) {
-
-                preparedStatement.setInt(1, student.getStudentId());
-                preparedStatement.setInt(2, studentCourseList.get(j));
-                logger.debug(Constants.LOGGER_DB_EXECUTION_INFO_MSG, preparedStatement);
-                preparedStatement.addBatch();
-            }
-            preparedStatement.executeBatch();
-        } catch (SQLException e) {
-            logger.error("there is an error occured when updating student-course relations - {}, {}", student, e);
-        }
+        jdbcTemplate.batchUpdate(Constants.INSERT_INTO_STUDENT_COURSES, student.getCourseIdList(),
+                student.getCourseIdList().size(), (ps, courseId) -> {
+                    ps.setInt(1, student.getStudentId());
+                    ps.setInt(2, courseId);
+                });
 
     }
 
