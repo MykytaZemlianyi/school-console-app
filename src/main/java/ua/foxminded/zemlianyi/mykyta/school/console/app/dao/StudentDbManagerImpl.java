@@ -212,19 +212,7 @@ public class StudentDbManagerImpl implements StudentDbManager {
             throw new IllegalArgumentException(Constants.COURSE_ID_NULL_MSG);
         }
 
-        try (Connection connection = dataSource.getConnection();
-                PreparedStatement preparedStatement = connection
-                        .prepareStatement(Constants.DELETE_STUDENT_FROM_COURSE)) {
-
-            preparedStatement.setInt(1, studentId);
-            preparedStatement.setInt(2, courseId);
-
-            logger.debug(Constants.LOGGER_DB_EXECUTION_INFO_MSG, preparedStatement);
-            preparedStatement.executeUpdate();
-
-        } catch (SQLException e) {
-            logger.error("there is an error occured - {} ,\n student ID : {}", e, studentId);
-        }
+        jdbcTemplate.update(Constants.DELETE_STUDENT_FROM_COURSE, studentId, courseId);
 
     }
 
