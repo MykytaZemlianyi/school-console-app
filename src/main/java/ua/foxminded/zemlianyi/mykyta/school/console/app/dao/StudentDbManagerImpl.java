@@ -4,9 +4,10 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
@@ -14,19 +15,27 @@ import javax.sql.DataSource;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.springframework.stereotype.Component;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
+import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
+import org.springframework.stereotype.Repository;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.Constants;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Student;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.StudentMapper;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.logic.ListVerifyer;
 
-@Component
+@Repository
 public class StudentDbManagerImpl implements StudentDbManager {
     private DataSource dataSource;
     private static Logger logger = LogManager.getLogger(StudentDbManagerImpl.class.getName());
 
-    public StudentDbManagerImpl(DataSource dataSource) {
+    private final JdbcTemplate jdbcTemplate;
+    private final RowMapper<Student> studentRowMapper = new StudentMapper();
+
+    public StudentDbManagerImpl(DataSource dataSource, JdbcTemplate jdbcTemplate) {
         this.dataSource = dataSource;
+        this.jdbcTemplate = jdbcTemplate;
     }
 
     /**
@@ -70,34 +79,18 @@ public class StudentDbManagerImpl implements StudentDbManager {
             throw new IllegalArgumentException(Constants.STUDENT_OBJECT_INVALID_MSG);
         }
 
-        try (Connection connection = dataSource.getConnection();
-                PreparedStatement preparedStatement = connection.prepareStatement(Constants.INSERT_INTO_STUDENT,
-                        Statement.RETURN_GENERATED_KEYS)) {
+        Map<String, Object> parameters = new HashMap<>();
+        parameters.put("student_first_name", newStudent.getFirstName());
+        parameters.put("student_last_name", newStudent.getLastName());
+        parameters.put("group_id", newStudent.getGroupId());
 
-            preparedStatement.setString(1, newStudent.getFirstName());
-            preparedStatement.setString(2, newStudent.getLastName());
-            if (newStudent.getGroupId() != null) {
-                preparedStatement.setInt(3, newStudent.getGroupId());
-            } else {
-                preparedStatement.setNull(3, java.sql.Types.INTEGER);
-            }
-            logger.debug(Constants.LOGGER_DB_EXECUTION_INFO_MSG, preparedStatement);
+        SimpleJdbcInsert simpleJdbcInsert = new SimpleJdbcInsert(dataSource).withSchemaName("school_schema")
+                .withTableName("students").usingGeneratedKeyColumns("student_id");
 
-            preparedStatement.executeUpdate();
+        Number id = simpleJdbcInsert.executeAndReturnKey(parameters);
 
-            try (ResultSet resultSet = preparedStatement.getGeneratedKeys()) {
-                if (resultSet.next()) {
-                    newStudent.setStudentId(resultSet.getInt(1));
-                    logger.debug("student_id: {}. for student: {}", newStudent.getStudentId(),
-                            newStudent.getFirstName());
-                    return newStudent;
-                }
-            }
+        newStudent.setStudentId(id.intValue());
 
-        } catch (SQLException e) {
-            logger.error("there is an error occured - {} ,\n first name: {}, \n last name: {}", e,
-                    newStudent.getFirstName(), newStudent.getLastName());
-        }
         return newStudent;
     }
 
