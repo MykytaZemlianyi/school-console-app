@@ -1,9 +1,5 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.dao;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -126,19 +122,7 @@ public class StudentDbManagerImpl implements StudentDbManager {
             logger.error(Constants.STUDENT_OBJECT_INVALID_MSG);
             throw new IllegalArgumentException(Constants.STUDENT_OBJECT_INVALID_MSG);
         }
-
-        try (Connection connection = dataSource.getConnection();
-                PreparedStatement preparedStatement = connection
-                        .prepareStatement(Constants.UPDATE_GROUP_ID_IN_STUDENT)) {
-
-            preparedStatement.setInt(1, student.getGroupId());
-            preparedStatement.setInt(2, student.getStudentId());
-            logger.debug(Constants.LOGGER_DB_EXECUTION_INFO_MSG, preparedStatement);
-
-            preparedStatement.executeUpdate();
-        } catch (SQLException e) {
-            logger.error("error when updating student: {},{}", student, e);
-        }
+        jdbcTemplate.update(Constants.UPDATE_GROUP_ID_IN_STUDENT, student.getGroupId(), student.getStudentId());
     }
 
     /**
@@ -175,9 +159,9 @@ public class StudentDbManagerImpl implements StudentDbManager {
         }
 
         jdbcTemplate.batchUpdate(Constants.INSERT_INTO_STUDENT_COURSES, student.getCourseIdList(),
-                student.getCourseIdList().size(), (ps, courseId) -> {
-                    ps.setInt(1, student.getStudentId());
-                    ps.setInt(2, courseId);
+                student.getCourseIdList().size(), (preparedStatement, courseId) -> {
+                    preparedStatement.setInt(1, student.getStudentId());
+                    preparedStatement.setInt(2, courseId);
                 });
 
     }
