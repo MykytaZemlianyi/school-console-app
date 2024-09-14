@@ -255,28 +255,6 @@ public class StudentDbManagerImpl implements StudentDbManager {
             logger.error(Constants.STUDENT_ID_NULL_MSG);
             throw new IllegalArgumentException(Constants.COURSE_ID_NULL_MSG);
         }
-        List<Student> studentList = new ArrayList<>();
-
-        try (Connection connection = dataSource.getConnection();
-                PreparedStatement preparedStatement = connection
-                        .prepareStatement(Constants.FIND_STUDENTS_THAT_ARE_NOT_ON_COURSE)) {
-
-            preparedStatement.setInt(1, courseId);
-            try (ResultSet resultSet = preparedStatement.executeQuery()) {
-
-                while (resultSet.next()) {
-                    Student student = new Student();
-                    student.setStudentId(resultSet.getInt("student_id"));
-                    student.setFirstName(resultSet.getString("student_first_name"));
-                    student.setLastName(resultSet.getString("student_last_name"));
-                    studentList.add(student);
-                }
-            }
-
-        } catch (SQLException e) {
-            logger.error("Error when searching for student with group name {} students, {}", courseId, e);
-
-        }
-        return studentList;
+        return jdbcTemplate.query(Constants.FIND_STUDENTS_THAT_ARE_NOT_ON_COURSE, studentRowMapper, courseId);
     }
 }
