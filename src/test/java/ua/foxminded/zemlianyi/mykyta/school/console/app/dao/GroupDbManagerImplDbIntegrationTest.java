@@ -34,7 +34,7 @@ class GroupDbManagerImplDbIntegrationTest {
         studentIds.add(1);
         studentIds.add(2);
         studentIds.add(3);
-        group.setStudentIdList(studentIds);
+        group.setStudentIds(studentIds);
 
         dataSource = new PGSimpleDataSource();
         dataSource.setURL("jdbc:postgresql://localhost:5432/school");
@@ -76,7 +76,7 @@ class GroupDbManagerImplDbIntegrationTest {
 
     @Test
     void addNewGroup_shouldAddNewGroup_whenGroupIsValid() {
-        group.setStudentIdList(new HashSet<>());
+        group.setStudentIds(new HashSet<>());
 
         Group expectedGroup = groupDbManager.addNewGroup(group);
 

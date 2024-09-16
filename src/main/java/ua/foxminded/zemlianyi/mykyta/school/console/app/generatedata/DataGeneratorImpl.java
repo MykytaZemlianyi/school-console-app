@@ -153,13 +153,13 @@ public class DataGeneratorImpl implements DataGenerator {
 
                 Group potentialGroup = groupList.get(potentialGroupIndex);
 
-                if (potentialGroup.getStudentIdList().size() < Constants.MAX_STUDENTS_IN_GROUP
-                        && !potentialGroup.getStudentIdList().contains(currentStudent.getStudentId())) {
+                if (potentialGroup.getStudentIds().size() < Constants.MAX_STUDENTS_IN_GROUP
+                        && !potentialGroup.getStudentIds().contains(currentStudent.getStudentId())) {
                     randomGroupIndex = potentialGroupIndex;
                 } else {
                     logger.warn("Cannot assign student with id: {} to group with id: {}. \n studentIds size - {}",
                             currentStudent.getStudentId(), potentialGroup.getGroupId(),
-                            potentialGroup.getStudentIdList().size());
+                            potentialGroup.getStudentIds().size());
                 }
             }
 

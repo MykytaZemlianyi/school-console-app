@@ -223,7 +223,7 @@ class DataGeneratorTest {
         }
 
         group1.setGroupId(group1Id);
-        group1.setStudentIdList(group1Students);
+        group1.setStudentIds(group1Students);
 
         group2.setGroupId(group2Id);
 

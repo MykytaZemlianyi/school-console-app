@@ -60,7 +60,7 @@ class GroupDbManagerImplTest {
         studentIds.add(1);
         studentIds.add(2);
         studentIds.add(3);
-        group.setStudentIdList(studentIds);
+        group.setStudentIds(studentIds);
 
         groupDbManager = new GroupDbManagerImpl(mockDataSource);
 
@@ -182,7 +182,7 @@ class GroupDbManagerImplTest {
         Group expectedGroup = new Group();
         expectedGroup.setGroupId(groupId);
         expectedGroup.setGroupName(groupName);
-        expectedGroup.setStudentIdList(studentIds);
+        expectedGroup.setStudentIds(studentIds);
 
         Group actualGroup = groupDbManager.findGroupsWithStudentCount(3).get(0);
 

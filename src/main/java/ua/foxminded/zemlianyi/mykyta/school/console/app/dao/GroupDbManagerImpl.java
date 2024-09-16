@@ -1,11 +1,7 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.dao;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -16,10 +12,14 @@ import javax.sql.DataSource;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
+import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
 import org.springframework.stereotype.Component;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.Constants;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Group;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.GroupMapper;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.logic.ListVerifyer;
 
 @Component
@@ -27,8 +27,12 @@ public class GroupDbManagerImpl implements GroupDbManager {
     private DataSource dataSource;
     private static Logger logger = LogManager.getLogger(GroupDbManagerImpl.class.getName());
 
-    public GroupDbManagerImpl(DataSource dataSource) {
+    private final JdbcTemplate jdbcTemplate;
+    private final RowMapper<Group> groupMapper = new GroupMapper();
+
+    public GroupDbManagerImpl(DataSource dataSource, JdbcTemplate jdbcTemplate) {
         this.dataSource = dataSource;
+        this.jdbcTemplate = jdbcTemplate;
     }
 
     /**
@@ -72,24 +76,16 @@ public class GroupDbManagerImpl implements GroupDbManager {
         }
 
         Group updatedGroup = group;
-        try (Connection connection = dataSource.getConnection();
-                PreparedStatement preparedStatement = connection.prepareStatement(Constants.INSERT_INTO_GROUPS,
-                        Statement.RETURN_GENERATED_KEYS)) {
 
-            preparedStatement.setString(1, updatedGroup.getGroupName());
-            logger.debug(Constants.LOGGER_DB_EXECUTION_INFO_MSG, preparedStatement);
-            preparedStatement.executeUpdate();
+        Map<String, Object> parameters = new HashMap<>();
+        parameters.put("group_name", updatedGroup.getGroupName());
 
-            try (ResultSet resultSet = preparedStatement.getGeneratedKeys()) {
-                if (resultSet.next()) {
-                    updatedGroup.setGroupId(resultSet.getInt(1));
-                    logger.debug("group_id: {} for group: {}", updatedGroup.getGroupId(), updatedGroup.getGroupName());
-                }
-            }
+        SimpleJdbcInsert simpleJdbcInsert = new SimpleJdbcInsert(dataSource).withSchemaName("school_schema")
+                .withTableName("groups").usingGeneratedKeyColumns("group_id");
 
-        } catch (SQLException e) {
-            logger.error("there is an error occured - {} ,\n name: {}", e, updatedGroup.getGroupName());
-        }
+        Number id = simpleJdbcInsert.executeAndReturnKey(parameters);
+
+        updatedGroup.setGroupId(id.intValue());
         return updatedGroup;
     }
 
@@ -97,42 +93,24 @@ public class GroupDbManagerImpl implements GroupDbManager {
      * Finds and returns a list of groups that have a specific number of students.
      * 
      * @param studentCount The number of students to match in groups.
-     * @return A list of groups that have exactly the specified number of students.
+     * @return A list of groups that have less or equals to specified students
+     *         number enrolled.
      */
     @Override
     public List<Group> findGroupsWithStudentCount(int studentCount) {
         Map<Integer, Group> groupMap = new LinkedHashMap<>();
 
-        try (Connection connection = dataSource.getConnection();
-                PreparedStatement preparedStatement = connection
-                        .prepareStatement(Constants.FIND_GROUPS_BY_STUDENT_COUNT)) {
+        List<Group> groups = jdbcTemplate.query(Constants.FIND_GROUPS_BY_STUDENT_COUNT, groupMapper, studentCount);
 
-            preparedStatement.setInt(1, studentCount);
+        for (Group group : groups) {
+            Group existingGroup = groupMap.get(group.getGroupId());
 
-            try (ResultSet resultSet = preparedStatement.executeQuery()) {
-
-                while (resultSet.next()) {
-                    Integer groupId = resultSet.getInt("group_id");
-                    String groupName = resultSet.getString("group_name");
-                    Integer studentId = resultSet.getInt("student_id");
-
-                    Group currentGroup = groupMap.get(groupId);
-
-                    if (currentGroup == null) {
-                        currentGroup = new Group();
-                        currentGroup.setGroupId(groupId);
-                        currentGroup.setGroupName(groupName);
-                        groupMap.put(groupId, currentGroup);
-                    }
-
-                    currentGroup.addStudentId(studentId);
-                }
+            if (existingGroup == null) {
+                groupMap.put(group.getGroupId(), group);
+            } else {
+                existingGroup.addStudentId(group.getStudentIds().iterator().next());
             }
-
-        } catch (SQLException e) {
-            logger.error("Error when searching for groups with {} students, {}", studentCount, e);
         }
-
         return new ArrayList<>(groupMap.values());
     }
 

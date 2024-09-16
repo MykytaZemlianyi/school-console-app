@@ -27,7 +27,7 @@ public class StudentDbManagerImpl implements StudentDbManager {
     private static Logger logger = LogManager.getLogger(StudentDbManagerImpl.class.getName());
 
     private final JdbcTemplate jdbcTemplate;
-    private final RowMapper<Student> studentRowMapper = new StudentMapper();
+    private final RowMapper<Student> studentMapper = new StudentMapper();
 
     public StudentDbManagerImpl(DataSource dataSource, JdbcTemplate jdbcTemplate) {
         this.dataSource = dataSource;
@@ -197,7 +197,7 @@ public class StudentDbManagerImpl implements StudentDbManager {
      * @return A list of students enrolled in the specified course.
      */
     public List<Student> findStudentsByCourseName(String courseName) {
-        return jdbcTemplate.query(Constants.FIND_STUDENTS_IN_COURSE, studentRowMapper, courseName);
+        return jdbcTemplate.query(Constants.FIND_STUDENTS_IN_COURSE, studentMapper, courseName);
     }
 
     /**
@@ -228,6 +228,6 @@ public class StudentDbManagerImpl implements StudentDbManager {
             logger.error(Constants.STUDENT_ID_NULL_MSG);
             throw new IllegalArgumentException(Constants.COURSE_ID_NULL_MSG);
         }
-        return jdbcTemplate.query(Constants.FIND_STUDENTS_THAT_ARE_NOT_ON_COURSE, studentRowMapper, courseId);
+        return jdbcTemplate.query(Constants.FIND_STUDENTS_THAT_ARE_NOT_ON_COURSE, studentMapper, courseId);
     }
 }

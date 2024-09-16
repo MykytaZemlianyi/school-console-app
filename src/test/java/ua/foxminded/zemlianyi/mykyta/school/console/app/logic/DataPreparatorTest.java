@@ -27,12 +27,12 @@ class DataPreparatorTest {
         Group group1 = new Group();
         group1.setGroupId(1);
         group1.setGroupName("AA-11");
-        group1.setStudentIdList(Set.of(1, 2, 3, 4, 5));
+        group1.setStudentIds(Set.of(1, 2, 3, 4, 5));
 
         Group group2 = new Group();
         group2.setGroupId(2);
         group2.setGroupName("AB-12");
-        group2.setStudentIdList(Set.of(1, 2, 3));
+        group2.setStudentIds(Set.of(1, 2, 3));
 
         groupList.add(group1);
         groupList.add(group2);
@@ -52,7 +52,7 @@ class DataPreparatorTest {
         Group group1 = new Group();
         group1.setGroupId(1);
         group1.setGroupName("AA-11");
-        group1.setStudentIdList(Set.of(1, 2, 3, 4, 5));
+        group1.setStudentIds(Set.of(1, 2, 3, 4, 5));
 
         Group group2 = new Group();
 
@@ -74,7 +74,7 @@ class DataPreparatorTest {
         Group group1 = new Group();
         group1.setGroupId(1);
         group1.setGroupName("AA-11");
-        group1.setStudentIdList(Set.of(1, 2, 3, 4, 5));
+        group1.setStudentIds(Set.of(1, 2, 3, 4, 5));
 
         groupList.add(group1);
         groupList.add(null);

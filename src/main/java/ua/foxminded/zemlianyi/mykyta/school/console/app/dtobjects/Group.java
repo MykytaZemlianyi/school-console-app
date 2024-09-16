@@ -8,12 +8,13 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.Constants;
+
 @Component
 @Scope("prototype")
 public class Group {
     private int groupId;
     private String groupName;
-    private Set<Integer> studentIdList = new HashSet<>();
+    private Set<Integer> studentIds = new HashSet<>();
 
     public String getGroupName() {
         return groupName;
@@ -36,20 +37,20 @@ public class Group {
     }
 
     public int getStudentCount() {
-        return studentIdList.size();
+        return studentIds.size();
     }
 
-    public Set<Integer> getStudentIdList() {
-        return studentIdList;
+    public Set<Integer> getStudentIds() {
+        return studentIds;
     }
 
-    public void setStudentIdList(Set<Integer> stidentIdList) {
-        this.studentIdList = stidentIdList;
+    public void setStudentIds(Set<Integer> stidentIdList) {
+        this.studentIds = stidentIdList;
     }
 
     public void addStudentId(Integer studentId) {
 
-        this.studentIdList.add(studentId);
+        this.studentIds.add(studentId);
     }
 
     public boolean verifyName() {
