@@ -5,12 +5,14 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import javax.sql.DataSource;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.springframework.data.repository.CrudRepository;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
@@ -230,4 +232,11 @@ public class StudentDbManagerImpl implements StudentDbManager {
         }
         return jdbcTemplate.query(Constants.FIND_STUDENTS_THAT_ARE_NOT_ON_COURSE, studentMapper, courseId);
     }
+
+    @Override
+    public List<Student> findById(Integer studentId) {
+        return jdbcTemplate.query("SELECT * FROM school_schema.students WHERE student_id = ?", studentMapper,
+                studentId);
+    }
+
 }

@@ -24,4 +24,6 @@ public interface StudentDbManager {
     void deleteStudent(Integer studentId);
 
     List<Student> findStudentsThatAreNotOnCourse(Integer courseId);
+
+    List<Student> findById(Integer studentId);
 }

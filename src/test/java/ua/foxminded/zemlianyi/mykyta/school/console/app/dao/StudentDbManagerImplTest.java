@@ -30,6 +30,8 @@ import javax.sql.DataSource;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Student;
 
@@ -44,6 +46,9 @@ class StudentDbManagerImplTest {
 
     Student student;
 
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
     @BeforeEach
     void setUp() throws Exception {
         mockDataSource = mock(DataSource.class);
@@ -52,7 +57,7 @@ class StudentDbManagerImplTest {
         mockStatement = mock(Statement.class);
         mockResultSet = mock(ResultSet.class);
 
-        studentDbManager = new StudentDbManagerImpl(mockDataSource);
+        studentDbManager = new StudentDbManagerImpl(mockDataSource, jdbcTemplate);
 
         student = new Student();
         student.setFirstName("Mykyta");
@@ -343,7 +348,7 @@ class StudentDbManagerImplTest {
         Student student2 = spy(new Student());
         Student student3 = spy(new Student());
 
-        studentDbManager = spy(new StudentDbManagerImpl(mockDataSource));
+        studentDbManager = spy(new StudentDbManagerImpl(mockDataSource, jdbcTemplate));
 
         doNothing().when(studentDbManager).assignStudentToCourses(any());
 

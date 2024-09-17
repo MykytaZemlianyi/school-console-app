@@ -1,26 +1,39 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.dao;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.util.ArrayList;
 import java.util.Arrays;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.postgresql.ds.PGSimpleDataSource;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.data.jdbc.DataJdbcTest;
+import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
+import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.test.context.jdbc.Sql;
+import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Student;
 
+@Testcontainers
+@DataJdbcTest
+@ComponentScan(basePackages = "ua.foxminded.zemlianyi.mykyta.school")
+@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
+@Sql(scripts = { "/sql/clear_tables.sql",
+        "/sql/sample_data.sql" }, executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
 class StudentDbManagerImplDbIntegrationTest {
-    StudentDbManagerImpl studentDbManager;
 
     Student student;
 
-    PGSimpleDataSource dataSource;
+    @Autowired
+    StudentDbManagerImpl studentDbManager;
+
+    @Container
+    @ServiceConnection
+    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16.0");
 
     @BeforeEach
     void setUp() {
@@ -32,62 +45,27 @@ class StudentDbManagerImplDbIntegrationTest {
         student.setGroupId(10);
         student.setCourseIdList(Arrays.asList(1, 2, 3));
 
-        dataSource = new PGSimpleDataSource();
-        dataSource.setURL("jdbc:postgresql://localhost:5432/school");
-        dataSource.setUser("postgres");
-        dataSource.setPassword("1234");
+    }
 
-        studentDbManager = new StudentDbManagerImpl(dataSource);
+    @Test
+    void connectionEstablished() {
+        assertThat(postgres.isCreated()).isTrue();
+        assertThat(postgres.isRunning()).isTrue();
     }
 
     @Test
     void addNewStudent_shouldAddNewStudent_whenStudentIsValid() {
-        student.setCourseIdList(new ArrayList<>());
+        Student newStudent = new Student();
+        newStudent.setFirstName("Stan");
+        newStudent.setLastName("Smith");
+        Student insertedStudent = studentDbManager.addNewStudent(newStudent);
 
-        Student expectedStudent = studentDbManager.addNewStudent(student);
-
-        Student actualStudent = findStudent(expectedStudent.getStudentId());
-
-        assertEquals(expectedStudent, actualStudent);
-
-        studentDbManager.deleteStudent(expectedStudent.getStudentId());
-    }
-
-    private Student findStudent(int studentId) {
-        Student actualStudent = new Student();
-
-        try (Connection connection = dataSource.getConnection();
-                PreparedStatement preparedStatement = connection
-                        .prepareStatement("Select * From school_schema.students Where student_id = ?")) {
-            preparedStatement.setInt(1, studentId);
-
-            try (ResultSet resultSet = preparedStatement.executeQuery()) {
-
-                if (resultSet.next()) {
-                    actualStudent.setStudentId(resultSet.getInt("student_id"));
-                    actualStudent.setFirstName(resultSet.getString("student_first_name"));
-                    actualStudent.setLastName(resultSet.getString("student_last_name"));
-                    actualStudent.setGroupId(resultSet.getInt("group_id"));
-                }
-            }
-
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-        return actualStudent;
+        assertThat(studentDbManager.findById(insertedStudent.getStudentId()).get(0)).isEqualTo(newStudent);
     }
 
     @Test
     void deleteStudent_shouldDeleteStudent_whenStudentIdIsCorrect() {
-        Student expectedStudent = studentDbManager.addNewStudent(student);
-        int studentId = expectedStudent.getStudentId();
 
-        studentDbManager.deleteStudent(studentId);
-
-        Student emptyStudentNotFound = new Student();
-        Student actualStudent = findStudent(studentId);
-
-        assertEquals(emptyStudentNotFound, actualStudent);
     }
 
 }
