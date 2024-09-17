@@ -45,6 +45,7 @@ public class Constants {
     public static final String UPDATE_GROUP_ID_IN_STUDENT = "UPDATE school_schema.students set group_id =? where student_id =?";
     public static final String DELETE_STUDENT = "DELETE FROM school_schema.students WHERE student_id = ?";
     public static final String DELETE_STUDENT_FROM_COURSE = "DELETE FROM school_schema.student_courses WHERE student_id = ? AND course_id = ?";
+    public static final String FIND_STUDENT_BY_ID = "SELECT * FROM school_schema.students WHERE student_id = ?";
     public static final String FIND_GROUPS_BY_STUDENT_COUNT = """
             WITH StudentCountInGroup AS (
             SELECT
