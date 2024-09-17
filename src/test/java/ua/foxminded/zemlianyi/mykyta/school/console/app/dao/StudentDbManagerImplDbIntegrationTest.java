@@ -1,6 +1,7 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.dao;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.Assert.assertTrue;
 
 import java.util.Arrays;
 
@@ -65,7 +66,10 @@ class StudentDbManagerImplDbIntegrationTest {
 
     @Test
     void deleteStudent_shouldDeleteStudent_whenStudentIdIsCorrect() {
+        Integer studentIdToDelete = 1;
 
+        studentDbManager.deleteStudent(studentIdToDelete);
+        assertTrue(studentDbManager.findById(studentIdToDelete).isEmpty());
     }
 
 }
