@@ -1,6 +1,7 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.dao;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 import java.util.Arrays;
@@ -59,9 +60,12 @@ class StudentDbManagerImplDbIntegrationTest {
         Student newStudent = new Student();
         newStudent.setFirstName("Stan");
         newStudent.setLastName("Smith");
+        newStudent.setGroupId(null);
         Student insertedStudent = studentDbManager.addNewStudent(newStudent);
 
-        assertThat(studentDbManager.findById(insertedStudent.getStudentId()).get(0)).isEqualTo(newStudent);
+        Student actualStudent = studentDbManager.findById(insertedStudent.getStudentId()).get(0);
+
+        assertEquals(insertedStudent, actualStudent);
     }
 
     @Test
@@ -70,6 +74,22 @@ class StudentDbManagerImplDbIntegrationTest {
 
         studentDbManager.deleteStudent(studentIdToDelete);
         assertTrue(studentDbManager.findById(studentIdToDelete).isEmpty());
+    }
+
+    @Test
+    void assignStudentToGroup_shouldUpdateGroupId_whenInputCorrectStudentId() {
+        Student updateStudent = new Student();
+        updateStudent.setStudentId(1);
+        updateStudent.setFirstName("Ivan");
+        updateStudent.setLastName("Ivanov");
+        updateStudent.setGroupId(2);
+
+        studentDbManager.assignStudentToGroup(updateStudent);
+
+        Integer updatedGroupId = studentDbManager.findById(updateStudent.getStudentId()).get(0).getGroupId();
+
+        assertEquals(updateStudent.getGroupId(), updatedGroupId);
+
     }
 
 }

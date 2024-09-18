@@ -14,6 +14,9 @@ public class StudentMapper implements RowMapper<Student> {
         student.setFirstName(rs.getString("student_first_name"));
         student.setLastName(rs.getString("student_last_name"));
 
+        Integer groupId = rs.getInt("group_id");
+        student.setGroupId((groupId == 0) ? null : groupId);
+
         return student;
     }
 

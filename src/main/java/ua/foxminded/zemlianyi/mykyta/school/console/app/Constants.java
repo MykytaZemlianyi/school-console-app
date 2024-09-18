@@ -79,6 +79,7 @@ public class Constants {
                 s.student_id,
                 s.student_first_name,
                 s.student_last_name,
+                s.group_id,
                 sc.course_id
             FROM
                 school_schema.students s
@@ -95,7 +96,8 @@ public class Constants {
             SELECT
                 s.student_id,
                 s.student_first_name,
-                s.student_last_name
+                s.student_last_name,
+                s.group_id
             FROM
                 school_schema.students s
             LEFT JOIN
