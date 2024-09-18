@@ -111,7 +111,9 @@ public class Constants {
             """;
     public static final String FIND_COURSES_FOR_STUDENT = """
             SELECT
-                c.course_id, c.course_name
+                c.course_id,
+                c.course_name,
+                c.course_description
             FROM
                 school_schema.courses c
             JOIN
