@@ -15,14 +15,31 @@ import javax.sql.DataSource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.postgresql.ds.PGSimpleDataSource;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.data.jdbc.DataJdbcTest;
+import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.jdbc.Sql;
+import org.testcontainers.junit.jupiter.Testcontainers;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Group;
 
+@Testcontainers
+@DataJdbcTest
+@ComponentScan(basePackages = "ua.foxminded.zemlianyi.mykyta.school")
+@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
+@Sql(scripts = { "/sql/clear_tables.sql",
+        "/sql/sample_data.sql" }, executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
 class GroupDbManagerImplDbIntegrationTest {
 
+    @Autowired
     GroupDbManagerImpl groupDbManager;
+
+    @Autowired
+    JdbcTemplate jdbcTemplate;
+
     Group group;
-    PGSimpleDataSource dataSource;
 
     @BeforeEach
     void setUp() {
@@ -36,42 +53,28 @@ class GroupDbManagerImplDbIntegrationTest {
         studentIds.add(3);
         group.setStudentIds(studentIds);
 
-        dataSource = new PGSimpleDataSource();
-        dataSource.setURL("jdbc:postgresql://localhost:5432/school");
-        dataSource.setUser("postgres");
-        dataSource.setPassword("1234");
-
-        groupDbManager = new GroupDbManagerImpl(dataSource);
     }
 
     @Test
-    void findGroupsWithStudentCount_shouldReturnCorrectGroupCount_wheninputCorrect() {
-        int expectedGroupCount = getTableSize(dataSource, "groups");
+    void findGroupsWithStudentCount_shouldReturnCorrectStudentCount_whenStudentCountIsMaxNumberOfStudentsInGroups() {
+        int expectedGroupCount = 2;
 
-        List<Group> actualGroupList = groupDbManager.findGroupsWithStudentCount(30);
+        List<Group> actualGroupList = groupDbManager.findGroupsWithStudentCount(3);
 
         int actualGroupCount = actualGroupList.size();
 
         assertEquals(expectedGroupCount, actualGroupCount);
     }
 
-    private static int getTableSize(DataSource dataSource, String tableName) {
-        String query = "SELECT COUNT(*) FROM school_schema." + tableName;
-        int rowCount = 0;
+    @Test
+    void findGroupsWithStudentCount_shouldReturnCorrectStudentCount_whenStudentCountIsLessThanStudentsNumberInSomeGroups() {
+        int expectedGroupCount = 1;
 
-        try (Connection connection = dataSource.getConnection();
-                PreparedStatement preparedStatement = connection.prepareStatement(query);
-                ResultSet resultSet = preparedStatement.executeQuery()) {
+        List<Group> actualGroupList = groupDbManager.findGroupsWithStudentCount(1);
 
-            if (resultSet.next()) {
-                rowCount = resultSet.getInt(1);
-            }
+        int actualGroupCount = actualGroupList.size();
 
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-
-        return rowCount;
+        assertEquals(expectedGroupCount, actualGroupCount);
     }
 
     @Test
@@ -84,44 +87,16 @@ class GroupDbManagerImplDbIntegrationTest {
 
         assertEquals(expectedGroup, actualGroup);
 
-        removeGroup(expectedGroup.getGroupId());
     }
 
     private Group findGroup(int groupId) {
-        Group actualGroup = new Group();
-
-        try (Connection connection = dataSource.getConnection();
-                PreparedStatement preparedStatement = connection
-                        .prepareStatement("Select * From school_schema.groups WHERE group_id = ?")) {
-
-            preparedStatement.setInt(1, groupId);
-
-            try (ResultSet resultSet = preparedStatement.executeQuery()) {
-
-                if (resultSet.next()) {
-                    actualGroup.setGroupId(resultSet.getInt("group_id"));
-                    actualGroup.setGroupName(resultSet.getString("group_name"));
-                }
-
-            }
-
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-        return actualGroup;
-    }
-
-    private void removeGroup(int groupId) {
-        try (Connection connection = dataSource.getConnection();
-                PreparedStatement preparedStatement = connection
-                        .prepareStatement("DELETE FROM school_schema.groups WHERE group_id = ?")) {
-
-            preparedStatement.setInt(1, groupId);
-            preparedStatement.executeUpdate();
-
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
+        String sql = "SELECT * From school_schema.groups Where group_id = ?";
+        return jdbcTemplate.query(sql, (rs, rowNum) -> {
+            Group actualGroup = new Group();
+            actualGroup.setGroupId(rs.getInt("group_id"));
+            actualGroup.setGroupName(rs.getString("group_name"));
+            return actualGroup;
+        }, groupId).get(0);
     }
 
 }
