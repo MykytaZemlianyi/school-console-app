@@ -7,6 +7,8 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Student;
 public interface StudentDbManager {
     List<Student> addMultipleStudents(List<Student> studentList);
 
+    List<Student> findById(Integer studentId);
+
     Student addNewStudent(Student student);
 
     void updateStudentGroupRelationsInDB(List<Student> studentList);
@@ -17,13 +19,12 @@ public interface StudentDbManager {
 
     void assignStudentToCourses(Student student);
 
+    void deleteStudent(Integer studentId);
+
     void removeStudentFromCourse(Integer studentId, Integer courseId);
 
     List<Student> findStudentsByCourseName(String courseName);
 
-    void deleteStudent(Integer studentId);
-
     List<Student> findStudentsThatAreNotOnCourse(Integer courseId);
 
-    List<Student> findById(Integer studentId);
 }

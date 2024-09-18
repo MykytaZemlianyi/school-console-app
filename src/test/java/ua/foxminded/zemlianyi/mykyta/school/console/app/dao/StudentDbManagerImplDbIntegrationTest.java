@@ -5,6 +5,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 import java.util.Arrays;
+import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -13,6 +14,7 @@ import org.springframework.boot.test.autoconfigure.data.jdbc.DataJdbcTest;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.annotation.ComponentScan;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.jdbc.Sql;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
@@ -27,11 +29,12 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Student;
 @Sql(scripts = { "/sql/clear_tables.sql",
         "/sql/sample_data.sql" }, executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
 class StudentDbManagerImplDbIntegrationTest {
-
-    Student student;
-
+    Student student = new Student();
     @Autowired
     StudentDbManagerImpl studentDbManager;
+
+    @Autowired
+    JdbcTemplate jdbcTemplate;
 
     @Container
     @ServiceConnection
@@ -39,13 +42,6 @@ class StudentDbManagerImplDbIntegrationTest {
 
     @BeforeEach
     void setUp() {
-
-        student = new Student();
-        student.setFirstName("Mykyta");
-        student.setLastName("Zemlianyi");
-        student.setStudentId(1);
-        student.setGroupId(10);
-        student.setCourseIdList(Arrays.asList(1, 2, 3));
 
     }
 
@@ -57,11 +53,11 @@ class StudentDbManagerImplDbIntegrationTest {
 
     @Test
     void addNewStudent_shouldAddNewStudent_whenStudentIsValid() {
-        Student newStudent = new Student();
-        newStudent.setFirstName("Stan");
-        newStudent.setLastName("Smith");
-        newStudent.setGroupId(null);
-        Student insertedStudent = studentDbManager.addNewStudent(newStudent);
+        student.setFirstName("Stan");
+        student.setLastName("Smith");
+        student.setGroupId(null);
+
+        Student insertedStudent = studentDbManager.addNewStudent(student);
 
         Student actualStudent = studentDbManager.findById(insertedStudent.getStudentId()).get(0);
 
@@ -78,18 +74,33 @@ class StudentDbManagerImplDbIntegrationTest {
 
     @Test
     void assignStudentToGroup_shouldUpdateGroupId_whenInputCorrectStudentId() {
-        Student updateStudent = new Student();
-        updateStudent.setStudentId(1);
-        updateStudent.setFirstName("Ivan");
-        updateStudent.setLastName("Ivanov");
-        updateStudent.setGroupId(2);
+        student.setStudentId(1);
+        student.setFirstName("Ivan");
+        student.setLastName("Ivanov");
+        student.setGroupId(2);
 
-        studentDbManager.assignStudentToGroup(updateStudent);
+        studentDbManager.assignStudentToGroup(student);
 
-        Integer updatedGroupId = studentDbManager.findById(updateStudent.getStudentId()).get(0).getGroupId();
+        Integer updatedGroupId = studentDbManager.findById(student.getStudentId()).get(0).getGroupId();
 
-        assertEquals(updateStudent.getGroupId(), updatedGroupId);
+        assertEquals(student.getGroupId(), updatedGroupId);
 
+    }
+
+    @Test
+    void assignStudentToCourses_shouldUpdateCourseIdForStudent_whenInputCorrectStudentId() {
+        student.setStudentId(2);
+        student.setCourseIdList(Arrays.asList(2));
+
+        studentDbManager.assignStudentToCourses(student);
+
+        List<Integer> expectedStudentIdList = Arrays.asList(1, 2);
+
+        List<Integer> actualStudentIdList = jdbcTemplate.query(
+                "Select course_Id From school_schema.student_courses Where student_id = ?",
+                (rs, rowNum) -> rs.getInt("course_id"), student.getStudentId());
+
+        assertEquals(expectedStudentIdList, actualStudentIdList);
     }
 
 }
