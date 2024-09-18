@@ -1,6 +1,7 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.dao;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -96,11 +97,28 @@ class StudentDbManagerImplDbIntegrationTest {
 
         List<Integer> expectedStudentIdList = Arrays.asList(1, 2);
 
-        List<Integer> actualStudentIdList = jdbcTemplate.query(
-                "Select course_Id From school_schema.student_courses Where student_id = ?",
-                (rs, rowNum) -> rs.getInt("course_id"), student.getStudentId());
+        List<Integer> actualStudentIdList = findCourseIdListForStudent(student.getStudentId());
 
-        assertEquals(expectedStudentIdList, actualStudentIdList);
+        assertArrayEquals(expectedStudentIdList.toArray(), actualStudentIdList.toArray());
+    }
+
+    @Test
+    void removeStudentFromCourse_shouldRemoveStudentFromCourse_whenInputCOrrectStudentId() {
+        Integer studentId = 1;
+        Integer courseId = 2;
+
+        studentDbManager.removeStudentFromCourse(studentId, courseId);
+
+        List<Integer> expectedStudentIdList = Arrays.asList(1);
+
+        List<Integer> actualStudentIdList = findCourseIdListForStudent(studentId);
+
+        assertArrayEquals(expectedStudentIdList.toArray(), actualStudentIdList.toArray());
+    }
+
+    private List<Integer> findCourseIdListForStudent(Integer studentId) {
+        return jdbcTemplate.query("Select course_Id From school_schema.student_courses Where student_id = ?",
+                (rs, rowNum) -> rs.getInt("course_id"), studentId);
     }
 
 }
