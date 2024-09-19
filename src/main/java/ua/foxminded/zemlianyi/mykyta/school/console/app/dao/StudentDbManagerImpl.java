@@ -1,19 +1,18 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.dao;
 
+import java.sql.PreparedStatement;
+import java.sql.Statement;
+import java.sql.Types;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
-
-import javax.sql.DataSource;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
-import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
+import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.stereotype.Repository;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.Constants;
@@ -23,14 +22,12 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.logic.ListVerifyer;
 
 @Repository
 public class StudentDbManagerImpl implements StudentDbManager {
-    private DataSource dataSource;
     private static Logger logger = LogManager.getLogger(StudentDbManagerImpl.class.getName());
 
     private final JdbcTemplate jdbcTemplate;
     private final RowMapper<Student> studentMapper = new StudentMapper();
 
-    public StudentDbManagerImpl(DataSource dataSource, JdbcTemplate jdbcTemplate) {
-        this.dataSource = dataSource;
+    public StudentDbManagerImpl(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }
 
@@ -75,17 +72,23 @@ public class StudentDbManagerImpl implements StudentDbManager {
             throw new IllegalArgumentException(Constants.STUDENT_OBJECT_INVALID_MSG);
         }
 
-        Map<String, Object> parameters = new HashMap<>();
-        parameters.put("student_first_name", newStudent.getFirstName());
-        parameters.put("student_last_name", newStudent.getLastName());
-        parameters.put("group_id", newStudent.getGroupId());
+        GeneratedKeyHolder keyHolder = new GeneratedKeyHolder();
 
-        SimpleJdbcInsert simpleJdbcInsert = new SimpleJdbcInsert(dataSource).withSchemaName("school_schema")
-                .withTableName("students").usingGeneratedKeyColumns("student_id");
+        jdbcTemplate.update(connection -> {
+            PreparedStatement ps = connection.prepareStatement(Constants.INSERT_INTO_STUDENT,
+                    Statement.RETURN_GENERATED_KEYS);
+            ps.setString(1, newStudent.getFirstName());
+            ps.setString(2, newStudent.getLastName());
 
-        Number id = simpleJdbcInsert.executeAndReturnKey(parameters);
+            if (newStudent.getGroupId() == null) {
+                ps.setNull(3, Types.INTEGER);
+            } else {
+                ps.setInt(3, newStudent.getGroupId());
+            }
+            return ps;
+        }, keyHolder);
 
-        newStudent.setStudentId(id.intValue());
+        newStudent.setStudentId((Integer) keyHolder.getKey());
 
         return newStudent;
     }
