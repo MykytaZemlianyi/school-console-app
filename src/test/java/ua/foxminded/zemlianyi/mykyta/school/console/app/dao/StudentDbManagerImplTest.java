@@ -15,7 +15,6 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -35,9 +34,6 @@ class StudentDbManagerImplTest {
     StudentDbManagerImpl studentDbManager;
 
     Student student;
-
-    @Mock
-    GeneratedKeyHolder mockKeyHolder = mock(GeneratedKeyHolder.class);
 
     @Mock
     private JdbcTemplate mockJdbcTemplate = mock(JdbcTemplate.class);
@@ -147,7 +143,7 @@ class StudentDbManagerImplTest {
     }
 
     @Test
-    void assignStudentToGroup_shouldAssignStudent_whenInputCorrectStudent() throws SQLException {
+    void assignStudentToGroup_shouldAssignStudent_whenInputCorrectStudent() {
 
         studentDbManager.assignStudentToGroup(student);
 
@@ -183,7 +179,7 @@ class StudentDbManagerImplTest {
 
     @SuppressWarnings("unchecked")
     @Test
-    void assignStudentToCourses_shouldAssignStudentToCourseWhenInputCorrectStudentObject() throws SQLException {
+    void assignStudentToCourses_shouldAssignStudentToCourseWhenInputCorrectStudentObject() {
         int studentId = 1;
         List<Integer> courseList = Arrays.asList(2, 4);
 
@@ -305,7 +301,7 @@ class StudentDbManagerImplTest {
     }
 
     @Test
-    void deleteStudent_shouldExecuteUpdate_whenStudentIdIsCorrect() throws SQLException {
+    void deleteStudent_shouldExecuteUpdate_whenStudentIdIsCorrect() {
         int studentId = 10;
         studentDbManager.deleteStudent(studentId);
 

@@ -1,31 +1,22 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.dao;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
-
-import javax.sql.DataSource;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.postgresql.ds.PGSimpleDataSource;
+import org.springframework.jdbc.core.JdbcTemplate;
 
 @ExtendWith(MockitoExtension.class)
 class DbManagerTest {
@@ -33,27 +24,15 @@ class DbManagerTest {
     List<String> queryList;
     DbManagerImpl dbManagerImpl;
 
-    DataSource mockDataSource;
-    Connection mockConnection;
-    Statement mockStatement;
-    PreparedStatement mockPreparedStatement;
-    ResultSet mockResultSet;
+    @Mock
+    JdbcTemplate mockJdbcTemplate = mock(JdbcTemplate.class);
 
     PGSimpleDataSource dataSource;
 
     @BeforeEach
     public void setUp() throws SQLException {
 
-        mockDataSource = mock(DataSource.class);
-        mockConnection = mock(Connection.class);
-        mockPreparedStatement = mock(PreparedStatement.class);
-        mockStatement = mock(Statement.class);
-
-        dbManagerImpl = new DbManagerImpl(mockDataSource);
-
-        lenient().when(mockDataSource.getConnection()).thenReturn(mockConnection);
-        lenient().doReturn(mockPreparedStatement).when(mockConnection).prepareStatement(anyString());
-        lenient().doReturn(mockStatement).when(mockConnection).createStatement();
+        dbManagerImpl = new DbManagerImpl(mockJdbcTemplate);
 
         queryList = new ArrayList<>();
         queryList.add("CREATE SCHEMA IF NOT EXISTS school_schema;");
@@ -103,17 +82,12 @@ class DbManagerTest {
     }
 
     @Test
-    void executeSqlStatement_shouldCreateTables_whenInputCorrectQueryList() throws SQLException {
+    void executeSqlStatement_shouldCreateTables_whenInputCorrectQueryList() {
 
         dbManagerImpl.executeSqlBatchStatements(queryList);
-
         for (String query : queryList) {
-            verify(mockStatement).addBatch(query);
+            verify(mockJdbcTemplate).update(query);
         }
-
-        verify(mockStatement).executeBatch();
-        verify(mockStatement).close();
-        verify(mockConnection).close();
 
     }
 
@@ -125,37 +99,11 @@ class DbManagerTest {
     }
 
     @Test
-    void executeSqlBatchStatements_shouldLogException_whenIncorrectDataSource() throws SQLException {
-        when(mockDataSource.getConnection()).thenThrow(SQLException.class);
-
-        assertDoesNotThrow(() -> {
-            dbManagerImpl.executeSqlBatchStatements(queryList);
-        });
-
-        verify(mockStatement, never()).addBatch(anyString());
-        verify(mockStatement, never()).executeBatch();
-
-    }
-
-    @Test
-    void executeSqlBatchStatements_shouldLogException_whenUnableToCloseConnection() throws SQLException {
-        doThrow(SQLException.class).when(mockStatement).close();
-
-        dbManagerImpl.executeSqlBatchStatements(queryList);
-        verify(mockStatement, times(1)).close();
-    }
-
-    @Test
-    void executeSqlBatchStatements_shouldReturnImmidiately_whenQueryListIsEmpty() throws SQLException {
-
+    void executeSqlBatchStatements_shouldReturnImmidiately_whenQueryListIsEmpty() {
         List<String> emptyQueryList = new ArrayList<>();
         dbManagerImpl.executeSqlBatchStatements(emptyQueryList);
 
-        verify(mockDataSource, never()).getConnection();
-        verify(mockConnection, never()).createStatement();
-        verify(mockStatement, never()).addBatch(anyString());
-        verify(mockStatement, never()).executeBatch();
+        verify(mockJdbcTemplate, never()).update(anyString());
     }
 
-    
 }

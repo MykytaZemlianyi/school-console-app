@@ -1,20 +1,19 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.dao;
 
+import java.sql.PreparedStatement;
+import java.sql.Statement;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
-import javax.sql.DataSource;
-
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
-import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
+import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.stereotype.Component;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.Constants;
@@ -24,14 +23,12 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.logic.ListVerifyer;
 
 @Component
 public class GroupDbManagerImpl implements GroupDbManager {
-    private DataSource dataSource;
     private static Logger logger = LogManager.getLogger(GroupDbManagerImpl.class.getName());
 
     private final JdbcTemplate jdbcTemplate;
     private final RowMapper<Group> groupMapper = new GroupMapper();
 
-    public GroupDbManagerImpl(DataSource dataSource, JdbcTemplate jdbcTemplate) {
-        this.dataSource = dataSource;
+    public GroupDbManagerImpl(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }
 
@@ -77,15 +74,17 @@ public class GroupDbManagerImpl implements GroupDbManager {
 
         Group updatedGroup = group;
 
-        Map<String, Object> parameters = new HashMap<>();
-        parameters.put("group_name", updatedGroup.getGroupName());
+        GeneratedKeyHolder keyHolder = new GeneratedKeyHolder();
 
-        SimpleJdbcInsert simpleJdbcInsert = new SimpleJdbcInsert(dataSource).withSchemaName("school_schema")
-                .withTableName("groups").usingGeneratedKeyColumns("group_id");
+        jdbcTemplate.update(connection -> {
+            PreparedStatement ps = connection.prepareStatement(Constants.INSERT_INTO_GROUPS,
+                    Statement.RETURN_GENERATED_KEYS);
+            ps.setString(1, updatedGroup.getGroupName());
+            return ps;
+        }, keyHolder);
 
-        Number id = simpleJdbcInsert.executeAndReturnKey(parameters);
+        updatedGroup.setGroupId((Integer) keyHolder.getKey());
 
-        updatedGroup.setGroupId(id.intValue());
         return updatedGroup;
     }
 

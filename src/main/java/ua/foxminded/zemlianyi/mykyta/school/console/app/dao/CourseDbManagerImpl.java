@@ -1,19 +1,17 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.dao;
 
+import java.sql.PreparedStatement;
+import java.sql.Statement;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
-
-import javax.sql.DataSource;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
-import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
+import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.stereotype.Component;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.Constants;
@@ -23,13 +21,11 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.logic.ListVerifyer;
 
 @Component
 public class CourseDbManagerImpl implements CourseDbManager {
-    private DataSource dataSource;
     private static Logger logger = LogManager.getLogger(CourseDbManagerImpl.class.getName());
     private final JdbcTemplate jdbcTemplate;
     private final RowMapper<Course> courseMapper = new CourseMapper();
 
-    public CourseDbManagerImpl(DataSource dataSource, JdbcTemplate jdbcTemplate) {
-        this.dataSource = dataSource;
+    public CourseDbManagerImpl(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }
 
@@ -72,17 +68,17 @@ public class CourseDbManagerImpl implements CourseDbManager {
             throw new IllegalArgumentException(Constants.COURSE_OBJECT_INVALID_MSG);
         }
         Course updatedCourse = course;
+        GeneratedKeyHolder keyHolder = new GeneratedKeyHolder();
 
-        Map<String, Object> parameters = new HashMap<>();
-        parameters.put("course_name", updatedCourse.getName());
-        parameters.put("course_description", updatedCourse.getCourseDescription());
+        jdbcTemplate.update(connection -> {
+            PreparedStatement ps = connection.prepareStatement(Constants.INSERT_INTO_COURSE,
+                    Statement.RETURN_GENERATED_KEYS);
+            ps.setString(1, updatedCourse.getName());
+            ps.setString(2, updatedCourse.getCourseDescription());
+            return ps;
+        }, keyHolder);
 
-        SimpleJdbcInsert simpleJdbcInsert = new SimpleJdbcInsert(dataSource).withSchemaName("school_schema")
-                .withTableName("courses").usingGeneratedKeyColumns("course_id");
-
-        Number id = simpleJdbcInsert.executeAndReturnKey(parameters);
-
-        updatedCourse.setCourseId(id.intValue());
+        updatedCourse.setCourseId((Integer) keyHolder.getKey());
 
         return updatedCourse;
     }
