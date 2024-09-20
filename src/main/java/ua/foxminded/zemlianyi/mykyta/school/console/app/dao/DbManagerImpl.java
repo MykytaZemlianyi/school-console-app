@@ -7,6 +7,8 @@ import org.apache.logging.log4j.Logger;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
+import ua.foxminded.zemlianyi.mykyta.school.console.app.Constants;
+
 @Component
 public class DbManagerImpl implements DbManager {
     private static Logger logger = LogManager.getLogger(DbManagerImpl.class.getName());
@@ -16,7 +18,7 @@ public class DbManagerImpl implements DbManager {
     public DbManagerImpl(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }
-
+@Override
     public void executeSqlBatchStatements(List<String> queryList) {
         if (queryList == null) {
             logger.error("query list is null");
@@ -28,5 +30,9 @@ public class DbManagerImpl implements DbManager {
         }
 
         queryList.stream().forEach(jdbcTemplate::update);
+    }
+@Override
+    public Integer getRowCount() {
+        return jdbcTemplate.queryForObject(Constants.GET_ROW_COUNT, Integer.class);
     }
 }

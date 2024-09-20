@@ -15,9 +15,9 @@ public class Main {
 
         DbService dbService = context.getBean("dbService", DbService.class);
 
-        dbService.prepareDbBeforeStart();
-
-        dbService.fillDBwithGeneratedData();
+        if (dbService.isEmpty()) {
+            dbService.fillDBwithGeneratedData();
+        }
 
         Screen screen = context.getBean("screen", Screen.class);
 

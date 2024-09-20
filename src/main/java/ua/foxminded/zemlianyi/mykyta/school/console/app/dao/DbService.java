@@ -51,4 +51,8 @@ public class DbService {
                 Constants.GROUP_LIST_MAX_CAPACITY, Constants.STUDENT_LIST_MAX_CAPACITY);
     }
 
+    public boolean isEmpty() {
+        return (dbManager.getRowCount() == 0);
+    }
+
 }

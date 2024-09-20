@@ -123,6 +123,13 @@ public class Constants {
             ORDER BY
                  c.course_id;
             """;
+    public static final String GET_ROW_COUNT = """
+            SELECT COUNT(*)
+            FROM school_schema.students s
+            JOIN school_schema.student_courses sc ON s.student_id = sc.student_id
+            JOIN school_schema.courses c ON sc.course_id = c.course_id
+            JOIN school_schema.groups g ON s.group_id = g.group_id;
+                        """;
     public static final String GET_COURSE_TABLE = "SELECT * FROM school_schema.courses ORDER BY course_id";
     public static final int MAX_STUDENTS_IN_GROUP = 30;
     public static final int MIN_COURSES_FOR_STUDENT = 1;
