@@ -123,7 +123,7 @@ public class Constants {
             ORDER BY
                  c.course_id;
             """;
-    public static final String GET_ROW_COUNT = """
+    public static final String GET_ROW_COUNT_FROM_ALL_TABLES = """
             SELECT COUNT(*)
             FROM school_schema.students s
             JOIN school_schema.student_courses sc ON s.student_id = sc.student_id

@@ -6,14 +6,16 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.data.jdbc.DataJdbcTest;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
+import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.jdbc.Sql;
+import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Course;
@@ -30,18 +32,18 @@ class CourseDbManagerImplDbIntegrationTest {
     CourseDbManagerImpl courseDbManager;
     @Autowired
     JdbcTemplate jdbcTemplate;
+
     Course course;
 
-    @BeforeEach
-    void setUp() {
-
-        course = new Course();
-        course.setName("very good course");
-        course.setCourseDescription("description of course");
-    }
+    @Container
+    @ServiceConnection
+    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16.0");
 
     @Test
     void addNewCourse__shouldAddCourse_whenCourseIsValid() {
+        course = new Course();
+        course.setName("very good course");
+        course.setCourseDescription("description of course");
 
         Course expectedCourse = courseDbManager.addNewCourse(course);
 

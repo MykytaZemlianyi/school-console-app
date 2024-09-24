@@ -8,11 +8,10 @@ import static org.junit.Assert.assertTrue;
 import java.util.Arrays;
 import java.util.List;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.data.jdbc.DataJdbcTest;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
+import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -24,7 +23,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Student;
 
 @Testcontainers
-@DataJdbcTest
+@SpringBootTest
 @ComponentScan(basePackages = "ua.foxminded.zemlianyi.mykyta.school")
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Sql(scripts = { "/sql/clear_tables.sql",
@@ -40,11 +39,6 @@ class StudentDbManagerImplDbIntegrationTest {
     @Container
     @ServiceConnection
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16.0");
-
-    @BeforeEach
-    void setUp() {
-
-    }
 
     @Test
     void connectionEstablished() {

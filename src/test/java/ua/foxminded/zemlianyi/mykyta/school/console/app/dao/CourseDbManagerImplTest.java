@@ -17,13 +17,18 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Course;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.CourseMapper;
 
 class CourseDbManagerImplTest {
 
     CourseDbManagerImpl courseDbManager;
+
+    @Autowired
+    CourseMapper courseMapper;
 
     @Mock
     JdbcTemplate mockJdbcTemplate = mock(JdbcTemplate.class);
@@ -37,7 +42,7 @@ class CourseDbManagerImplTest {
         course.setName("very good course");
         course.setCourseDescription("description of course");
 
-        courseDbManager = new CourseDbManagerImpl(mockJdbcTemplate);
+        courseDbManager = new CourseDbManagerImpl(mockJdbcTemplate, courseMapper);
 
     }
 

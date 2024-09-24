@@ -17,7 +17,6 @@ import org.springframework.stereotype.Repository;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.Constants;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Student;
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.StudentMapper;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.logic.ListVerifyer;
 
 @Repository
@@ -25,10 +24,11 @@ public class StudentDbManagerImpl implements StudentDbManager {
     private static Logger logger = LogManager.getLogger(StudentDbManagerImpl.class.getName());
 
     private final JdbcTemplate jdbcTemplate;
-    private final RowMapper<Student> studentMapper = new StudentMapper();
+    private final RowMapper<Student> studentMapper;
 
-    public StudentDbManagerImpl(JdbcTemplate jdbcTemplate) {
+    public StudentDbManagerImpl(JdbcTemplate jdbcTemplate, RowMapper<Student> studentMapper) {
         this.jdbcTemplate = jdbcTemplate;
+        this.studentMapper = studentMapper;
     }
 
     /**

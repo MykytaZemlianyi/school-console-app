@@ -33,6 +33,6 @@ public class DbManagerImpl implements DbManager {
     }
 @Override
     public Integer getRowCount() {
-        return jdbcTemplate.queryForObject(Constants.GET_ROW_COUNT, Integer.class);
+        return jdbcTemplate.queryForObject(Constants.GET_ROW_COUNT_FROM_ALL_TABLES, Integer.class);
     }
 }

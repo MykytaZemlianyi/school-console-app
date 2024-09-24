@@ -18,16 +18,19 @@ import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Group;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.GroupMapper;
 
 class GroupDbManagerImplTest {
 
     @Mock
     JdbcTemplate mockJdbcTemplate = mock(JdbcTemplate.class);
-
-    GroupDbManagerImpl groupDbManager = new GroupDbManagerImpl(mockJdbcTemplate);
+    @Autowired
+    GroupMapper groupMapper;
+    GroupDbManagerImpl groupDbManager = new GroupDbManagerImpl(mockJdbcTemplate, groupMapper);
 
     Group group;
 

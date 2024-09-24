@@ -18,7 +18,6 @@ import org.springframework.stereotype.Component;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.Constants;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Group;
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.GroupMapper;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.logic.ListVerifyer;
 
 @Component
@@ -26,10 +25,11 @@ public class GroupDbManagerImpl implements GroupDbManager {
     private static Logger logger = LogManager.getLogger(GroupDbManagerImpl.class.getName());
 
     private final JdbcTemplate jdbcTemplate;
-    private final RowMapper<Group> groupMapper = new GroupMapper();
+    private final RowMapper<Group> groupMapper;
 
-    public GroupDbManagerImpl(JdbcTemplate jdbcTemplate) {
+    public GroupDbManagerImpl(JdbcTemplate jdbcTemplate, RowMapper<Group> groupMapper) {
         this.jdbcTemplate = jdbcTemplate;
+        this.groupMapper = groupMapper;
     }
 
     /**

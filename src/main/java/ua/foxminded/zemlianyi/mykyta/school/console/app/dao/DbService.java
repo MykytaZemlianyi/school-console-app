@@ -3,8 +3,10 @@ package ua.foxminded.zemlianyi.mykyta.school.console.app.dao;
 import java.io.File;
 import java.util.List;
 
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
+import jakarta.annotation.PostConstruct;
 import ua.foxminded.zemlianyi.mykyta.formula1reports.filereader.FileReaderService;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.Constants;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.fileoperators.FileContentBreaker;
@@ -33,10 +35,12 @@ public class DbService {
         dbManager.executeSqlBatchStatements(getSqlFileContent());
     }
 
-    private List<String> getSqlFileContent() {
-
-        File sqlFile = new File(Constants.TABLE_CREATION_SQL_FILE_PATH);
-        return fileContentBreakerImpl.breakQueryFile(fileReaderService.getFileContent(sqlFile));
+    @PostConstruct
+    @Order(1)
+    public void init() {
+        if (isEmpty()) {
+            fillDBwithGeneratedData();
+        }
     }
 
     public void fillDBwithGeneratedData() {
@@ -51,7 +55,13 @@ public class DbService {
                 Constants.GROUP_LIST_MAX_CAPACITY, Constants.STUDENT_LIST_MAX_CAPACITY);
     }
 
-    public boolean isEmpty() {
+    private List<String> getSqlFileContent() {
+
+        File sqlFile = new File(Constants.TABLE_CREATION_SQL_FILE_PATH);
+        return fileContentBreakerImpl.breakQueryFile(fileReaderService.getFileContent(sqlFile));
+    }
+
+    private boolean isEmpty() {
         return (dbManager.getRowCount() == 0);
     }
 

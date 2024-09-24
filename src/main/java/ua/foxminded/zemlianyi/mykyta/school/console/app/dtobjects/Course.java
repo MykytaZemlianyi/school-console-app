@@ -4,13 +4,8 @@ import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 
-import org.springframework.context.annotation.Scope;
-import org.springframework.stereotype.Component;
-
 import ua.foxminded.zemlianyi.mykyta.school.console.app.Constants;
 
-@Component
-@Scope("prototype")
 public class Course {
     private int courseId;
     private String name;

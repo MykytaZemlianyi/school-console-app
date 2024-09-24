@@ -22,11 +22,13 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.ParameterizedPreparedStatementSetter;
 import org.springframework.jdbc.core.PreparedStatementCreator;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 
+import ua.foxminded.zemlianyi.mykyta.school.console.app.Constants;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Student;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.StudentMapper;
 
@@ -38,10 +40,13 @@ class StudentDbManagerImplTest {
     @Mock
     private JdbcTemplate mockJdbcTemplate = mock(JdbcTemplate.class);
 
+    @Autowired
+    StudentMapper studentMapper;
+
     @BeforeEach
     void setUp() {
 
-        studentDbManager = new StudentDbManagerImpl(mockJdbcTemplate);
+        studentDbManager = new StudentDbManagerImpl(mockJdbcTemplate, studentMapper);
 
         student = new Student();
         student.setFirstName("Mykyta");
@@ -269,7 +274,7 @@ class StudentDbManagerImplTest {
 
         studentDbManager.removeStudentFromCourse(studentId, courseId);
 
-        verify(mockJdbcTemplate).update(anyString(), anyInt(), anyInt());
+        verify(mockJdbcTemplate).update(Constants.DELETE_STUDENT_FROM_COURSE, studentId, courseId);
     }
 
     @Test
@@ -285,7 +290,7 @@ class StudentDbManagerImplTest {
         expectedStudent.setFirstName(studentFirstName);
         expectedStudent.setLastName(studentLastName);
 
-        when(mockJdbcTemplate.query(anyString(), any(StudentMapper.class), anyString()))
+        when(mockJdbcTemplate.query(Constants.FIND_STUDENTS_IN_COURSE, studentMapper, courseName))
                 .thenReturn(Arrays.asList(expectedStudent));
 
         Student actualStudent = studentDbManager.findStudentsByCourseName(courseName).get(0);
@@ -305,7 +310,7 @@ class StudentDbManagerImplTest {
         int studentId = 10;
         studentDbManager.deleteStudent(studentId);
 
-        verify(mockJdbcTemplate).update(anyString(), anyInt());
+        verify(mockJdbcTemplate).update(Constants.DELETE_STUDENT, studentId);
     }
 
     @Test
@@ -328,7 +333,7 @@ class StudentDbManagerImplTest {
         expectedStudent.setFirstName(studentFirstName);
         expectedStudent.setLastName(studentLastName);
 
-        when(mockJdbcTemplate.query(anyString(), any(StudentMapper.class), anyInt()))
+        when(mockJdbcTemplate.query(Constants.FIND_STUDENTS_THAT_ARE_NOT_ON_COURSE, studentMapper, courseId))
                 .thenReturn(Arrays.asList(expectedStudent));
 
         Student actualStudent = studentDbManager.findStudentsThatAreNotOnCourse(courseId).get(0);

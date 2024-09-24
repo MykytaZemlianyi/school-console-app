@@ -4,13 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-import org.springframework.context.annotation.Scope;
-import org.springframework.stereotype.Component;
-
 import ua.foxminded.zemlianyi.mykyta.school.console.app.Constants;
 
-@Component
-@Scope("prototype")
 public class Student {
     private Integer studentId;
     private Integer groupId;

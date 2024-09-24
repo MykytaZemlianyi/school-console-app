@@ -16,17 +16,17 @@ import org.springframework.stereotype.Component;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.Constants;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Course;
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.CourseMapper;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.logic.ListVerifyer;
 
 @Component
 public class CourseDbManagerImpl implements CourseDbManager {
     private static Logger logger = LogManager.getLogger(CourseDbManagerImpl.class.getName());
     private final JdbcTemplate jdbcTemplate;
-    private final RowMapper<Course> courseMapper = new CourseMapper();
+    private final RowMapper<Course> courseMapper;
 
-    public CourseDbManagerImpl(JdbcTemplate jdbcTemplate) {
+    public CourseDbManagerImpl(JdbcTemplate jdbcTemplate, RowMapper<Course> courseMapper) {
         this.jdbcTemplate = jdbcTemplate;
+        this.courseMapper = courseMapper;
     }
 
     /**
