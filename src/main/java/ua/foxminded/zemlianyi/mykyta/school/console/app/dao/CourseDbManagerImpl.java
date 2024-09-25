@@ -14,9 +14,9 @@ import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.stereotype.Component;
 
-import ua.foxminded.zemlianyi.mykyta.school.console.app.Constants;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Course;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.logic.ListVerifyer;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Constants;
 
 @Component
 public class CourseDbManagerImpl implements CourseDbManager {

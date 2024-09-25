@@ -8,9 +8,9 @@ import org.springframework.stereotype.Component;
 
 import jakarta.annotation.PostConstruct;
 import ua.foxminded.zemlianyi.mykyta.formula1reports.filereader.FileReaderService;
-import ua.foxminded.zemlianyi.mykyta.school.console.app.Constants;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.fileoperators.FileContentBreaker;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.generatedata.DataProviderImpl;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Constants;
 
 @Component
 public class DbService {

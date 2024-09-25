@@ -7,7 +7,7 @@ import org.apache.logging.log4j.Logger;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
-import ua.foxminded.zemlianyi.mykyta.school.console.app.Constants;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Constants;
 
 @Component
 public class DbManagerImpl implements DbManager {

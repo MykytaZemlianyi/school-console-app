@@ -1,12 +1,7 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.ui;
 
-import static org.junit.jupiter.api.Assertions.*;
-
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-
-import ua.foxminded.zemlianyi.mykyta.school.console.app.logic.MenuOption;
-
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -15,6 +10,11 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import ua.foxminded.zemlianyi.mykyta.school.console.app.logic.MenuOption;
 
 class ScreenTest {
 

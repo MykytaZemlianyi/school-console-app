@@ -5,6 +5,7 @@ import java.sql.SQLException;
 
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Component;
+
 @Component
 public class StudentMapper implements RowMapper<Student> {
 
@@ -16,7 +17,12 @@ public class StudentMapper implements RowMapper<Student> {
         student.setLastName(rs.getString("student_last_name"));
 
         Integer groupId = rs.getInt("group_id");
-        student.setGroupId((groupId == 0) ? null : groupId);
+
+        if (rs.wasNull()) {
+            student.setGroupId(null);
+        } else {
+            student.setGroupId(groupId);
+        }
 
         return student;
     }

@@ -3,9 +3,7 @@ package ua.foxminded.zemlianyi.mykyta.school.console.app.config;
 import java.util.Map;
 
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.PropertySource;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.logic.MenuOption;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.logic.MenuOptionCreator;
@@ -14,8 +12,6 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.ui.InputReader;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.ui.Screen;
 
 @Configuration
-@ComponentScan("ua.foxminded.zemlianyi.mykyta.school.console.app")
-@PropertySource("classpath:application.properties")
 public class ApplicationContextProperties {
 
     @Bean

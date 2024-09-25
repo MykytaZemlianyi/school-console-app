@@ -4,7 +4,7 @@ import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 
-import ua.foxminded.zemlianyi.mykyta.school.console.app.Constants;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Constants;
 
 public class Group {
     private int groupId;
