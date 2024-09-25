@@ -15,15 +15,18 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.jdbc.Sql;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Student;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Main;
 
 @Testcontainers
-@SpringBootTest
+@SpringBootTest(classes = { Main.class })
+@ActiveProfiles("test")
 @ComponentScan(basePackages = "ua.foxminded.zemlianyi.mykyta.school.console.app")
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Sql(scripts = { "/sql/clear_tables.sql",

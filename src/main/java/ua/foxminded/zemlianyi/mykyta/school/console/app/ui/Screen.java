@@ -6,14 +6,10 @@ import java.util.Map;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.springframework.core.annotation.Order;
-import org.springframework.stereotype.Component;
 
-import jakarta.annotation.PostConstruct;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.logic.MenuOption;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Constants;
 
-@Component
 public class Screen {
     private static Logger logger = LogManager.getLogger(Screen.class.getName());
     InputReader inputReader;
@@ -38,8 +34,6 @@ public class Screen {
         this.menuOperations = createMenuOperations();
     }
 
-    @PostConstruct
-    @Order(2)
     public void start() {
         consoleOperator.printStartScreen(startScreen);
 
