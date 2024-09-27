@@ -12,7 +12,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Student;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Student;
 
 class ConsoleOperatorTest {
 

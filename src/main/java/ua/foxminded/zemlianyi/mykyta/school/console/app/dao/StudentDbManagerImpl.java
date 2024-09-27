@@ -15,7 +15,7 @@ import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.stereotype.Repository;
 
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Student;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Student;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.logic.ListVerifyer;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Constants;
 

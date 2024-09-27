@@ -21,8 +21,8 @@ import org.mockito.Mock;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Group;
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.GroupMapper;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Group;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.GroupMapper;
 
 class GroupDbManagerImplTest {
 

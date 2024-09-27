@@ -20,8 +20,8 @@ import org.mockito.Mock;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Course;
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.CourseMapper;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Course;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.CourseMapper;
 
 class CourseDbManagerImplTest {
 

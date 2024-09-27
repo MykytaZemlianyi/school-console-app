@@ -1,4 +1,4 @@
-package ua.foxminded.zemlianyi.mykyta.school.console.app.dao;
+package ua.foxminded.zemlianyi.mykyta.school.console.app.logic;
 
 import java.io.File;
 import java.util.List;
@@ -6,6 +6,10 @@ import java.util.List;
 import org.springframework.stereotype.Component;
 
 import ua.foxminded.zemlianyi.mykyta.formula1reports.filereader.FileReaderService;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.CourseDbManager;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.DbManager;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.GroupDbManager;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.StudentDbManager;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.fileoperators.FileContentBreaker;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.generatedata.DataProviderImpl;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Constants;

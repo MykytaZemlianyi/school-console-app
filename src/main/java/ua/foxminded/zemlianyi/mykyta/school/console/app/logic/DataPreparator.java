@@ -8,9 +8,9 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.stereotype.Component;
 
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Course;
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Group;
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Student;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Course;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Group;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Student;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Constants;
 @Component
 public class DataPreparator {

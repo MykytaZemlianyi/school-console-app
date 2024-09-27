@@ -1,4 +1,4 @@
-package ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects;
+package ua.foxminded.zemlianyi.mykyta.school.console.app.dto;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;

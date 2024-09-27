@@ -28,8 +28,8 @@ import org.springframework.jdbc.core.ParameterizedPreparedStatementSetter;
 import org.springframework.jdbc.core.PreparedStatementCreator;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Student;
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.StudentMapper;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Student;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.StudentMapper;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Constants;
 
 class StudentDbManagerImplTest {

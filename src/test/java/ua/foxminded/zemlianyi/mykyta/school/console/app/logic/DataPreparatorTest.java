@@ -9,9 +9,9 @@ import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Course;
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Group;
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Student;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Course;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Group;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Student;
 
 class DataPreparatorTest {
     DataPreparator dataPreparator = new DataPreparator();

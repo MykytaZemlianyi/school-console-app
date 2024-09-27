@@ -19,8 +19,8 @@ import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Course;
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.CourseMapper;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Course;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.CourseMapper;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Main;
 
 @Testcontainers

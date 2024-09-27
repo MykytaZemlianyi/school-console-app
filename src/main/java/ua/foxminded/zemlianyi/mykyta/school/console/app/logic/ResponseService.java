@@ -8,8 +8,8 @@ import org.springframework.stereotype.Component;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.CourseDbManager;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.GroupDbManager;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.StudentDbManager;
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Course;
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Student;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Course;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Student;
 
 @Component
 public class ResponseService {

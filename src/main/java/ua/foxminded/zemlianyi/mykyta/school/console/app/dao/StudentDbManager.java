@@ -2,7 +2,7 @@ package ua.foxminded.zemlianyi.mykyta.school.console.app.dao;
 
 import java.util.List;
 
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Student;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Student;
 
 public interface StudentDbManager {
     List<Student> addMultipleStudents(List<Student> studentList);

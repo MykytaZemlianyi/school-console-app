@@ -2,7 +2,7 @@ package ua.foxminded.zemlianyi.mykyta.school.console.app.dao;
 
 import java.util.List;
 
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dtobjects.Course;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Course;
 
 public interface CourseDbManager {
     List<Course> addMultipleCourses(List<Course> courseList);
