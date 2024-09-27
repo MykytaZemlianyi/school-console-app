@@ -12,10 +12,11 @@ import java.util.stream.Collectors;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
 
 import ua.foxminded.zemlianyi.mykyta.formula1reports.filereader.FileReaderService;
-@Component
+
+@Service
 public class FileReaderServiceImpl implements FileReaderService {
     private static Logger logger = LogManager.getLogger(FileReaderServiceImpl.class.getName());
 

@@ -2,9 +2,9 @@ package ua.foxminded.zemlianyi.mykyta.school.console.app.generatedata;
 
 import java.util.Random;
 
-import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
 
-@Component
+@Service
 public class RandomIntSupplier {
     Random random;
 

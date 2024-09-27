@@ -4,12 +4,12 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Student;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.ui.ConsoleOperator;
 
-@Component
+@Service
 public class MenuOptionCreator {
     ResponseService responseService;
     ConsoleOperator consoleOperator;

@@ -2,7 +2,7 @@ package ua.foxminded.zemlianyi.mykyta.school.console.app.generatedata;
 
 import java.util.List;
 
-import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.CourseDbManager;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.GroupDbManager;
@@ -11,7 +11,7 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Course;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Group;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Student;
 
-@Component
+@Service
 public class DataProviderImpl {
     private DataGenerator dataGenerator;
     private StudentDbManager studentDbManager;

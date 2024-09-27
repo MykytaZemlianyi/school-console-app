@@ -3,7 +3,7 @@ package ua.foxminded.zemlianyi.mykyta.school.console.app.logic;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.CourseDbManager;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.GroupDbManager;
@@ -11,7 +11,7 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.StudentDbManager;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Course;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Student;
 
-@Component
+@Service
 public class ResponseService {
     private StudentDbManager studentDbManager;
     private GroupDbManager groupDbManager;
