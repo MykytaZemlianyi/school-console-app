@@ -1,16 +1,16 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.main;
 
+import org.springframework.boot.ApplicationArguments;
+import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
-import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
-import jakarta.annotation.PostConstruct;
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.DbService;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.logic.DbService;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.ui.Screen;
 
 @Profile("!test")
 @Component
-public class ApplicationInitializer {
+public class ApplicationInitializer implements ApplicationRunner {
     private Screen screen;
     private DbService dbService;
 
@@ -19,17 +19,21 @@ public class ApplicationInitializer {
         this.dbService = dbService;
     }
 
-    @PostConstruct
-    @Order(1)
-    public void populateDatabase() {
+    @Override
+    public void run(ApplicationArguments args) throws Exception {
+        populateDatabase();
+
+        startApplication();
+
+    }
+
+    private void populateDatabase() {
         if (dbService.isEmpty()) {
             dbService.fillDBwithGeneratedData();
         }
     }
 
-    @PostConstruct
-    @Order(2)
-    public void startApplication() {
+    private void startApplication() {
         screen.start();
     }
 
