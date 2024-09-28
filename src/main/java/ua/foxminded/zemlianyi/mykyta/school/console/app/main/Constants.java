@@ -10,6 +10,7 @@ public class Constants {
     public static final String LAST_NAME_FILE_PATH = "src\\main\\resources\\lastName.txt";
     public static final String COURSES_NAME_FILE_PATH = "src\\main\\resources\\coursesName.txt";
 
+    public static final String DAO_EXCEPTION = "Error when executing query - {}";
     public static final String LOGGER_DB_CLOSE_CONNECTION_ERROR_MSG = "Unable to close connection or statement - {}: {}, {}";
     public static final String LOGGER_DB_EXECUTION_INFO_MSG = "executing prepared statement - {}";
 

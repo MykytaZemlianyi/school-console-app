@@ -7,6 +7,7 @@ import java.util.stream.Collectors;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.CourseDbManager;
@@ -15,7 +16,7 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.logic.ListVerifyer;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Constants;
 
 @Service
-public class CourseServiceImpl {
+public class CourseServiceImpl implements CourseService {
     private static Logger logger = LogManager.getLogger(CourseServiceImpl.class.getName());
     CourseDbManager courseDbManager;
 
@@ -23,12 +24,18 @@ public class CourseServiceImpl {
         this.courseDbManager = courseDbManager;
     }
 
+    @Override
     public Course addNewCourse(Course course) {
         if (course == null || !course.verify()) {
             logger.warn(Constants.COURSE_OBJECT_INVALID_MSG);
             throw new IllegalArgumentException(Constants.COURSE_OBJECT_INVALID_MSG);
         }
-        return courseDbManager.addNewCourse(course);
+        try {
+            return courseDbManager.addNewCourse(course);
+        } catch (DataAccessException e) {
+            logger.error(Constants.DAO_EXCEPTION, e.getMessage());
+            return course;
+        }
     }
 
     /**
@@ -38,6 +45,7 @@ public class CourseServiceImpl {
      * @return A list of successfully added courses. Contains only those courses
      *         that were added successfully.
      */
+    @Override
     public List<Course> addMultipleCourses(List<Course> courseList) {
         ListVerifyer.verifyList(courseList, "courseList");
 
@@ -51,11 +59,25 @@ public class CourseServiceImpl {
         }).filter(Objects::nonNull).collect(Collectors.toCollection(ArrayList::new));
     }
 
+    @Override
     public List<Course> getCourses() {
-        return courseDbManager.getCourses();
+        List<Course> courseList = new ArrayList<>();
+        try {
+            courseList = courseDbManager.getCourses();
+        } catch (DataAccessException e) {
+            logger.error(Constants.DAO_EXCEPTION, e.getMessage());
+        }
+        return courseList;
     }
 
+    @Override
     public List<Course> getCoursesForStudent(Integer studentId) {
-        return courseDbManager.getCoursesForStudent(studentId);
+        List<Course> courseList = new ArrayList<>();
+        try {
+            courseList = courseDbManager.getCoursesForStudent(studentId);
+        } catch (DataAccessException e) {
+            logger.error(Constants.DAO_EXCEPTION, e.getMessage());
+        }
+        return courseList;
     }
 }

@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
@@ -16,6 +17,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.dao.EmptyResultDataAccessException;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.CourseDbManagerImpl;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Course;
@@ -107,6 +109,15 @@ class CourseServiceImplTest {
         List<Course> actualCourseList = courseServiceImpl.getCourses();
 
         assertArrayEquals(expectedCourseList.toArray(), actualCourseList.toArray());
+    }
+
+    @Test
+    void getCourses_shouldNotThrowException_whenJdbcTemplateThrowsDataAccessException() {
+        doThrow(new EmptyResultDataAccessException(1)).when(courseDbManager).getCourses();
+
+        assertDoesNotThrow(() -> {
+            courseServiceImpl.getCourses();
+        });
     }
 
     @Test
