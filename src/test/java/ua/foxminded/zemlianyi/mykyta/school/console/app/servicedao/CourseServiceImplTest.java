@@ -92,4 +92,39 @@ class CourseServiceImplTest {
 
     }
 
+    @Test
+    void getCourses_shouldReturnExpectedCourseList_whenCourseDbManagerReturnsExpectedCourse() {
+        List<Course> expectedCourseList = new ArrayList<>();
+        Course course1 = new Course();
+        course1.setName("course 1");
+        Course course2 = new Course();
+        course1.setName("course 2");
+        expectedCourseList.add(course1);
+        expectedCourseList.add(course2);
+
+        doReturn(expectedCourseList).when(courseDbManager).getCourses();
+
+        List<Course> actualCourseList = courseServiceImpl.getCourses();
+
+        assertArrayEquals(expectedCourseList.toArray(), actualCourseList.toArray());
+    }
+
+    @Test
+    void getCoursesForStudent_shouldReturnExpectedCourseList_whenCourseDbManagerReturnsExpectedCourse() {
+        int studentId = 1;
+        List<Course> expectedCourseList = new ArrayList<>();
+        Course course1 = new Course();
+        course1.setName("course 1");
+        Course course2 = new Course();
+        course1.setName("course 2");
+        expectedCourseList.add(course1);
+        expectedCourseList.add(course2);
+
+        doReturn(expectedCourseList).when(courseDbManager).getCoursesForStudent(studentId);
+
+        List<Course> actualCourseList = courseServiceImpl.getCoursesForStudent(studentId);
+
+        assertArrayEquals(expectedCourseList.toArray(), actualCourseList.toArray());
+    }
+
 }
