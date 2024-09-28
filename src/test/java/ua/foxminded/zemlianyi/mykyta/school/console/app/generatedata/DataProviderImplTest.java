@@ -9,20 +9,20 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.GroupDbManager;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.StudentDbManager;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Course;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Group;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Student;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.servicedao.CourseService;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.servicedao.GroupService;
 
 class DataProviderImplTest {
 
     private DataGeneratorImpl dataGenerator = mock(DataGeneratorImpl.class);
     private StudentDbManager studentDbManager = mock(StudentDbManager.class);
-    private GroupDbManager groupDbManager = mock(GroupDbManager.class);
+    private GroupService groupService = mock(GroupService.class);
     private CourseService courseService = mock(CourseService.class);
-    private DataProviderImpl dataProvider = new DataProviderImpl(dataGenerator, studentDbManager, groupDbManager,
+    private DataProviderImpl dataProvider = new DataProviderImpl(dataGenerator, studentDbManager, groupService,
             courseService);
 
     @Test
@@ -42,7 +42,7 @@ class DataProviderImplTest {
                 .thenReturn(mockStudentList);
         when(dataGenerator.generateCourseList(coursesNamesList)).thenReturn(mockCourseList);
 
-        when(groupDbManager.addMultipleGroups(mockGroupList)).thenReturn(mockGroupList);
+        when(groupService.addMultipleGroups(mockGroupList)).thenReturn(mockGroupList);
         when(studentDbManager.addMultipleStudents(mockStudentList)).thenReturn(mockStudentList);
         when(courseService.addMultipleCourses(mockCourseList)).thenReturn(mockCourseList);
 
@@ -53,7 +53,7 @@ class DataProviderImplTest {
         verify(dataGenerator).generateStudentList(firstNamesList, lastNamesList, studentListSize);
         verify(dataGenerator).generateCourseList(coursesNamesList);
 
-        verify(groupDbManager).addMultipleGroups(mockGroupList);
+        verify(groupService).addMultipleGroups(mockGroupList);
         verify(studentDbManager).addMultipleStudents(mockStudentList);
         verify(courseService).addMultipleCourses(mockCourseList);
 

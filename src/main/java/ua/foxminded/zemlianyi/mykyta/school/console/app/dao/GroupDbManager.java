@@ -6,11 +6,8 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Group;
 
 public interface GroupDbManager {
 
-    List<Group> addMultipleGroups(List<Group> groupList);
-
     Group addNewGroup(Group group);
 
     List<Group> findGroupsWithStudentCount(int studentCount);
-    
-    
+
 }

@@ -5,30 +5,30 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.GroupDbManager;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.StudentDbManager;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Course;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Student;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.servicedao.CourseService;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.servicedao.GroupService;
 
 @Service
 public class ResponseService {
     private StudentDbManager studentDbManager;
-    private GroupDbManager groupDbManager;
+    private GroupService groupService;
     private CourseService courseService;
     private DataPreparator dataPreparator;
 
-    public ResponseService(StudentDbManager studentDbManager, GroupDbManager groupDbManager,
-            CourseService courseService, DataPreparator dataPreparator) {
+    public ResponseService(StudentDbManager studentDbManager, GroupService groupService, CourseService courseService,
+            DataPreparator dataPreparator) {
         this.studentDbManager = studentDbManager;
-        this.groupDbManager = groupDbManager;
+        this.groupService = groupService;
         this.courseService = courseService;
         this.dataPreparator = dataPreparator;
 
     }
 
     public List<String> findGroupWithLessOrEqualStudent(Integer maxStudentsInGroup) {
-        return dataPreparator.prepareStudentInGroupList(groupDbManager.findGroupsWithStudentCount(maxStudentsInGroup));
+        return dataPreparator.prepareStudentInGroupList(groupService.findGroupsWithStudentCount(maxStudentsInGroup));
     }
 
     public List<String> findAllStudentsInCourse(String courseName) {

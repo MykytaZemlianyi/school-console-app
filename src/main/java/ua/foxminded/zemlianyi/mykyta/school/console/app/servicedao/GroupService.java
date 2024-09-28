@@ -1,0 +1,14 @@
+package ua.foxminded.zemlianyi.mykyta.school.console.app.servicedao;
+
+import java.util.List;
+
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Group;
+
+public interface GroupService {
+    
+    List<Group> addMultipleGroups(List<Group> groupList);
+
+    Group addNewGroup(Group group);
+
+    List<Group> findGroupsWithStudentCount(int studentCount);
+}
