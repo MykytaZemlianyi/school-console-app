@@ -2,25 +2,18 @@ package ua.foxminded.zemlianyi.mykyta.school.console.app.dao;
 
 import java.sql.PreparedStatement;
 import java.sql.Statement;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
-import java.util.stream.Collectors;
 
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.stereotype.Component;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Course;
-import ua.foxminded.zemlianyi.mykyta.school.console.app.logic.ListVerifyer;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Constants;
 
 @Component
 public class CourseDbManagerImpl implements CourseDbManager {
-    private static Logger logger = LogManager.getLogger(CourseDbManagerImpl.class.getName());
     private final JdbcTemplate jdbcTemplate;
     private final RowMapper<Course> courseMapper;
 
@@ -30,47 +23,19 @@ public class CourseDbManagerImpl implements CourseDbManager {
     }
 
     /**
-     * Adds multiple courses to the database.
-     * 
-     * @param courseList List of courses to be added.
-     * @return A list of successfully added courses. Contains only those courses
-     *         that were added successfully.
-     * @throws IllegalArgumentException if the courseList is null or empty.
-     */
-    @Override
-    public List<Course> addMultipleCourses(List<Course> courseList) {
-        ListVerifyer.verifyList(courseList, Constants.COURSE_LIST_NAME);
-
-        return courseList.stream().map(course -> {
-            try {
-                return addNewCourse(course);
-            } catch (IllegalArgumentException e) {
-                logger.warn(Constants.COURSE_OBJECT_SKIP_MSG, e, course);
-                return null;
-            }
-
-        }).filter(Objects::nonNull).collect(Collectors.toCollection(ArrayList::new));
-    }
-
-    /**
      * Adds a new course to the database.
      * 
      * @param course The course to be added. Must not be null and should have a
      *               valid name and description.
      * @return The course object with an updated course ID if successfully added;
      *         otherwise, returns the original course object.
-     * @throws IllegalArgumentException if the course object is invalid.
      */
     @Override
     public Course addNewCourse(Course course) {
-        if (course == null || !course.verify()) {
-            logger.warn(Constants.COURSE_OBJECT_INVALID_MSG);
-            throw new IllegalArgumentException(Constants.COURSE_OBJECT_INVALID_MSG);
-        }
         Course updatedCourse = course;
         GeneratedKeyHolder keyHolder = new GeneratedKeyHolder();
 
-        jdbcTemplate.update(connection -> {
+        int rowsAffected = jdbcTemplate.update(connection -> {
             PreparedStatement ps = connection.prepareStatement(Constants.INSERT_INTO_COURSE,
                     Statement.RETURN_GENERATED_KEYS);
             ps.setString(1, updatedCourse.getName());
@@ -78,9 +43,12 @@ public class CourseDbManagerImpl implements CourseDbManager {
             return ps;
         }, keyHolder);
 
-        updatedCourse.setCourseId((Integer) keyHolder.getKey());
-
-        return updatedCourse;
+        if (rowsAffected != 0) {
+            updatedCourse.setCourseId((Integer) keyHolder.getKey());
+            return updatedCourse;
+        } else {
+            return null;
+        }
     }
 
     /**

@@ -4,27 +4,27 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.CourseDbManager;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.GroupDbManager;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.StudentDbManager;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Course;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Group;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Student;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.servicedao.CourseService;
 
 @Service
 public class DataProviderImpl {
     private DataGenerator dataGenerator;
     private StudentDbManager studentDbManager;
     private GroupDbManager groupDbManager;
-    private CourseDbManager courseDbManager;
+    private CourseService courseService;
 
     public DataProviderImpl(DataGenerator dataGenerator, StudentDbManager studentDbManager,
-            GroupDbManager groupDbManager, CourseDbManager courseDbManager) {
+            GroupDbManager groupDbManager, CourseService courseServiceImpl) {
 
         this.dataGenerator = dataGenerator;
         this.studentDbManager = studentDbManager;
         this.groupDbManager = groupDbManager;
-        this.courseDbManager = courseDbManager;
+        this.courseService = courseServiceImpl;
     }
 
     public void generateAndPushToDB(List<String> firstNamesList, List<String> lastNamesList,
@@ -37,7 +37,7 @@ public class DataProviderImpl {
 
         groupList = groupDbManager.addMultipleGroups(groupList);
         studentList = studentDbManager.addMultipleStudents(studentList);
-        courseList = courseDbManager.addMultipleCourses(courseList);
+        courseList = courseService.addMultipleCourses(courseList);
 
         dataGenerator.assignStudentsToGroups(studentList, groupList);
         dataGenerator.assignStudentsToCourses(studentList, courseList);

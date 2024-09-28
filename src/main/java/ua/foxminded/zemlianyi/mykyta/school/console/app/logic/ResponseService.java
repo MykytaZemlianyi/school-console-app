@@ -5,24 +5,24 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.CourseDbManager;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.GroupDbManager;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.StudentDbManager;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Course;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Student;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.servicedao.CourseService;
 
 @Service
 public class ResponseService {
     private StudentDbManager studentDbManager;
     private GroupDbManager groupDbManager;
-    private CourseDbManager courseDbManager;
+    private CourseService courseService;
     private DataPreparator dataPreparator;
 
     public ResponseService(StudentDbManager studentDbManager, GroupDbManager groupDbManager,
-            CourseDbManager courseDbManager, DataPreparator dataPreparator) {
+            CourseService courseService, DataPreparator dataPreparator) {
         this.studentDbManager = studentDbManager;
         this.groupDbManager = groupDbManager;
-        this.courseDbManager = courseDbManager;
+        this.courseService = courseService;
         this.dataPreparator = dataPreparator;
 
     }
@@ -70,7 +70,7 @@ public class ResponseService {
     }
 
     private List<Course> getCourseList() {
-        return courseDbManager.getCourses();
+        return courseService.getCourses();
     }
 
     public List<String> getFormattedStudentListForStudentsNotOnCourse(int courseId) {
@@ -80,7 +80,7 @@ public class ResponseService {
 
     public List<String> getFormattedCourseListForStudent(int studentId) {
 
-        return dataPreparator.prepareCourseListToPrint(courseDbManager.getCoursesForStudent(studentId));
+        return dataPreparator.prepareCourseListToPrint(courseService.getCoursesForStudent(studentId));
     }
 
     public List<String> deleteStudentFromCourse(int studentId, int courseId) {

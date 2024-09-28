@@ -1,0 +1,95 @@
+package ua.foxminded.zemlianyi.mykyta.school.console.app.servicedao;
+
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
+
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.CourseDbManagerImpl;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Course;
+
+@SpringBootTest(classes = { CourseServiceImpl.class })
+class CourseServiceImplTest {
+    @MockBean
+    CourseDbManagerImpl courseDbManager;
+
+    @Autowired
+    CourseServiceImpl courseServiceImpl;
+
+    @Test
+    void addMultipleCourses_shouldUpdadeStudentTable_whenStudentListValid() {
+        Course course1 = new Course();
+        course1.setName("Math");
+
+        Course course2 = new Course();
+        course2.setName("Biology");
+
+        List<Course> courseList = Arrays.asList(course1, course2);
+
+        doReturn(course1).when(courseDbManager).addNewCourse(course1);
+        doReturn(course2).when(courseDbManager).addNewCourse(course2);
+
+        List<Course> updatedCourseList = courseServiceImpl.addMultipleCourses(courseList);
+
+        verify(courseDbManager, times(2)).addNewCourse(any(Course.class));
+
+        assertArrayEquals(courseList.toArray(), updatedCourseList.toArray());
+    }
+
+    @Test
+    void addMultipleCourses_shouldThrowIllegalArgumentException_whenCourseListIsNull() {
+        assertThrows(IllegalArgumentException.class, () -> {
+            courseServiceImpl.addMultipleCourses(null);
+        });
+    }
+
+    @Test
+    void addMultipleCourses_shouldNotThrowException_whenAddNewCourseThrowsException() {
+        Course course = new Course();
+        List<Course> courseList = new ArrayList<>();
+
+        courseList.add(course);
+
+        assertDoesNotThrow(() -> {
+            courseServiceImpl.addMultipleCourses(courseList);
+        });
+    }
+
+    @Test
+    void addMultipleCourses_shouldThrowIllegalArgumentException_whenCourseListIsEmpty() {
+        List<Course> emptyStudentList = new ArrayList<>();
+        assertThrows(IllegalArgumentException.class, () -> {
+            courseServiceImpl.addMultipleCourses(emptyStudentList);
+        });
+    }
+
+    @Test
+    void addNewCourse_shouldThrowIllegalArgumentException_whenCourseIsInvalid() {
+        Course invalidCourse = new Course();
+        assertThrows(IllegalArgumentException.class, () -> {
+            courseServiceImpl.addNewCourse(invalidCourse);
+        });
+
+    }
+
+    @Test
+    void addNewCourse_shouldThrowIllegalArgumentException_whenCourseIsNull() {
+        assertThrows(IllegalArgumentException.class, () -> {
+            courseServiceImpl.addNewCourse(null);
+        });
+
+    }
+
+}
