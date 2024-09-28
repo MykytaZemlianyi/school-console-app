@@ -95,6 +95,19 @@ class CourseServiceImplTest {
     }
 
     @Test
+    void addNewCourse_shouldNotThrowException_whenJdbcTemplateThrowsDataAccessException() {
+        Course course = new Course();
+        course.setName("Math");
+        course.setCourseDescription("Mathematics course");
+
+        doThrow(new EmptyResultDataAccessException(1)).when(courseDbManager).addNewCourse(course);
+
+        assertDoesNotThrow(() -> {
+            courseServiceImpl.addNewCourse(course);
+        });
+    }
+
+    @Test
     void getCourses_shouldReturnExpectedCourseList_whenCourseDbManagerReturnsExpectedCourse() {
         List<Course> expectedCourseList = new ArrayList<>();
         Course course1 = new Course();
@@ -136,6 +149,17 @@ class CourseServiceImplTest {
         List<Course> actualCourseList = courseServiceImpl.getCoursesForStudent(studentId);
 
         assertArrayEquals(expectedCourseList.toArray(), actualCourseList.toArray());
+    }
+
+    @Test
+    void getCoursesForStudent_shouldNotThrowException_whenJdbcTemplateThrowsDataAccessException() {
+        int studentId = 1;
+
+        doThrow(new EmptyResultDataAccessException(1)).when(courseDbManager).getCoursesForStudent(studentId);
+
+        assertDoesNotThrow(() -> {
+            courseServiceImpl.getCoursesForStudent(studentId);
+        });
     }
 
 }
