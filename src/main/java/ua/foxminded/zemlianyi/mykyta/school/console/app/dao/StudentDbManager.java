@@ -5,17 +5,12 @@ import java.util.List;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Student;
 
 public interface StudentDbManager {
-    List<Student> addMultipleStudents(List<Student> studentList);
 
     List<Student> findById(Integer studentId);
 
     Student addNewStudent(Student student);
 
-    void updateStudentGroupRelationsInDB(List<Student> studentList);
-
     void assignStudentToGroup(Student student);
-
-    void updateStudentCourseRelationsInDB(List<Student> studentList);
 
     void assignStudentToCourses(Student student);
 

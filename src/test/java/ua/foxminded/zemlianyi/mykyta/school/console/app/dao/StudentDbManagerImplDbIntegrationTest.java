@@ -53,7 +53,7 @@ class StudentDbManagerImplDbIntegrationTest {
     void addNewStudent_shouldAddNewStudent_whenStudentIsValid() {
         student.setFirstName("Stan");
         student.setLastName("Smith");
-        student.setGroupId(null);
+        student.setGroupId(2);
 
         Student insertedStudent = studentDbManager.addNewStudent(student);
 

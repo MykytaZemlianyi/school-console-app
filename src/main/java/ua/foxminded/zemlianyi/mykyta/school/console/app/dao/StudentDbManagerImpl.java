@@ -3,26 +3,18 @@ package ua.foxminded.zemlianyi.mykyta.school.console.app.dao;
 import java.sql.PreparedStatement;
 import java.sql.Statement;
 import java.sql.Types;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
-import java.util.stream.Collectors;
 
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.stereotype.Repository;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Student;
-import ua.foxminded.zemlianyi.mykyta.school.console.app.logic.ListVerifyer;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Constants;
 
 @Repository
 public class StudentDbManagerImpl implements StudentDbManager {
-    private static Logger logger = LogManager.getLogger(StudentDbManagerImpl.class.getName());
-
     private final JdbcTemplate jdbcTemplate;
     private final RowMapper<Student> studentMapper;
 
@@ -32,49 +24,19 @@ public class StudentDbManagerImpl implements StudentDbManager {
     }
 
     /**
-     * Adds multiple students from a list to the database. Each student in the
-     * provided list is added individually.
-     * 
-     * @param studentList List of students to be added.
-     * @return A list of successfully added students. Contains only those students
-     *         that were added successfully.
-     * @throws IllegalArgumentException if the studentList is null or empty.
-     */
-    public List<Student> addMultipleStudents(List<Student> studentList) {
-        ListVerifyer.verifyList(studentList, Constants.STUDENT_LIST_NAME);
-
-        return studentList.stream().map(student -> {
-            try {
-                return addNewStudent(student);
-
-            } catch (IllegalArgumentException e) {
-                logger.warn(Constants.STUDENT_OBJECT_SKIP_MSG, student, e);
-                return null;
-            }
-
-        }).filter(Objects::nonNull).collect(Collectors.toCollection(ArrayList::new));
-
-    }
-
-    /**
      * Adds a new student to the database.
      * 
      * @param student The student to be added. Must not be null and should have
      *                valid fields (i.e., first name and last name).
      * @return The student object with an updated student ID if successfully added;
      *         otherwise, returns the original student object.
-     * @throws IllegalArgumentException if the student object is invalid.
      */
     public Student addNewStudent(Student student) {
         Student newStudent = student;
-        if (newStudent == null || !newStudent.verify()) {
-            logger.warn(Constants.STUDENT_OBJECT_INVALID_MSG);
-            throw new IllegalArgumentException(Constants.STUDENT_OBJECT_INVALID_MSG);
-        }
 
         GeneratedKeyHolder keyHolder = new GeneratedKeyHolder();
 
-        jdbcTemplate.update(connection -> {
+        int rowsAffected = jdbcTemplate.update(connection -> {
             PreparedStatement ps = connection.prepareStatement(Constants.INSERT_INTO_STUDENT,
                     Statement.RETURN_GENERATED_KEYS);
             ps.setString(1, newStudent.getFirstName());
@@ -87,29 +49,12 @@ public class StudentDbManagerImpl implements StudentDbManager {
             }
             return ps;
         }, keyHolder);
-
-        newStudent.setStudentId((Integer) keyHolder.getKey());
-
-        return newStudent;
-    }
-
-    /**
-     * Updates the database group relationships of the provided list of students.
-     * 
-     * @param studentList List of students whose group relations are to be updated.
-     *                    Must not be null or empty.
-     */
-    public void updateStudentGroupRelationsInDB(List<Student> studentList) {
-        ListVerifyer.verifyList(studentList, Constants.COURSE_LIST_NAME);
-
-        studentList.stream().forEach(student -> {
-            try {
-                assignStudentToGroup(student);
-            } catch (IllegalArgumentException e) {
-                logger.warn(Constants.STUDENT_OBJECT_SKIP_MSG, student, e);
-            }
-
-        });
+        if (rowsAffected != 0) {
+            newStudent.setStudentId((Integer) keyHolder.getKey());
+            return newStudent;
+        } else {
+            return null;
+        }
     }
 
     /**
@@ -117,33 +62,9 @@ public class StudentDbManagerImpl implements StudentDbManager {
      * 
      * @param student The student to be assigned to a group. Must not be null and
      *                should have valid student ID and group ID.
-     * @throws IllegalArgumentException if the student object is invalid.
      */
     public void assignStudentToGroup(Student student) {
-
-        if (student == null || student.getStudentId() == null || student.getGroupId() == null) {
-            logger.error(Constants.STUDENT_OBJECT_INVALID_MSG);
-            throw new IllegalArgumentException(Constants.STUDENT_OBJECT_INVALID_MSG);
-        }
         jdbcTemplate.update(Constants.UPDATE_GROUP_ID_IN_STUDENT, student.getGroupId(), student.getStudentId());
-    }
-
-    /**
-     * Updates the database to reflect the course assignments of the provided list
-     * of students.
-     * 
-     * @param studentList List of students whose course assignments are to be
-     *                    updated. Must not be null or empty.
-     */
-    public void updateStudentCourseRelationsInDB(List<Student> studentList) {
-        ListVerifyer.verifyList(studentList, Constants.COURSE_LIST_NAME);
-        studentList.stream().forEach(student -> {
-            try {
-                assignStudentToCourses(student);
-            } catch (IllegalArgumentException e) {
-                logger.warn(Constants.STUDENT_OBJECT_SKIP_MSG, student, e);
-            }
-        });
     }
 
     /**
@@ -152,21 +73,13 @@ public class StudentDbManagerImpl implements StudentDbManager {
      * @param student The student to be assigned to courses. Must not be null and
      *                should have a valid student ID and a non-empty list of course
      *                IDs.
-     * @throws IllegalArgumentException if the student object is invalid.
      */
     public void assignStudentToCourses(Student student) {
-        if (student == null || student.getStudentId() == null || student.getCourseIdList() == null
-                || student.getCourseIdList().isEmpty()) {
-            logger.warn(Constants.STUDENT_OBJECT_INVALID_MSG);
-            throw new IllegalArgumentException(Constants.STUDENT_OBJECT_INVALID_MSG);
-        }
-
         jdbcTemplate.batchUpdate(Constants.INSERT_INTO_STUDENT_COURSES, student.getCourseIdList(),
                 student.getCourseIdList().size(), (preparedStatement, courseId) -> {
                     preparedStatement.setInt(1, student.getStudentId());
                     preparedStatement.setInt(2, courseId);
                 });
-
     }
 
     /**
@@ -178,18 +91,7 @@ public class StudentDbManagerImpl implements StudentDbManager {
      * @throws IllegalArgumentException if either student ID or course ID is null.
      */
     public void removeStudentFromCourse(Integer studentId, Integer courseId) {
-
-        if (studentId == null) {
-            logger.error(Constants.STUDENT_ID_NULL_MSG);
-            throw new IllegalArgumentException(Constants.STUDENT_ID_NULL_MSG);
-        }
-        if (courseId == null) {
-            logger.error(Constants.COURSE_ID_NULL_MSG);
-            throw new IllegalArgumentException(Constants.COURSE_ID_NULL_MSG);
-        }
-
         jdbcTemplate.update(Constants.DELETE_STUDENT_FROM_COURSE, studentId, courseId);
-
     }
 
     /**
@@ -210,11 +112,6 @@ public class StudentDbManagerImpl implements StudentDbManager {
      * @throws IllegalArgumentException if the student ID is null.
      */
     public void deleteStudent(Integer studentId) {
-        if (studentId == null) {
-            logger.error(Constants.STUDENT_ID_NULL_MSG);
-            throw new IllegalArgumentException(Constants.STUDENT_ID_NULL_MSG);
-        }
-
         jdbcTemplate.update(Constants.DELETE_STUDENT, studentId);
     }
 
@@ -227,10 +124,6 @@ public class StudentDbManagerImpl implements StudentDbManager {
      * @throws IllegalArgumentException if the course ID is null.
      */
     public List<Student> findStudentsThatAreNotOnCourse(Integer courseId) {
-        if (courseId == null) {
-            logger.error(Constants.STUDENT_ID_NULL_MSG);
-            throw new IllegalArgumentException(Constants.COURSE_ID_NULL_MSG);
-        }
         return jdbcTemplate.query(Constants.FIND_STUDENTS_THAT_ARE_NOT_ON_COURSE, studentMapper, courseId);
     }
 

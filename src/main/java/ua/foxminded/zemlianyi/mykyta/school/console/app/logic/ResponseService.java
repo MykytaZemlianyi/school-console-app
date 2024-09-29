@@ -5,22 +5,22 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.StudentDbManager;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Course;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Student;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.servicedao.CourseService;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.servicedao.GroupService;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.servicedao.StudentService;
 
 @Service
 public class ResponseService {
-    private StudentDbManager studentDbManager;
+    private StudentService studentService;
     private GroupService groupService;
     private CourseService courseService;
     private DataPreparator dataPreparator;
 
-    public ResponseService(StudentDbManager studentDbManager, GroupService groupService, CourseService courseService,
+    public ResponseService(StudentService studentService, GroupService groupService, CourseService courseService,
             DataPreparator dataPreparator) {
-        this.studentDbManager = studentDbManager;
+        this.studentService = studentService;
         this.groupService = groupService;
         this.courseService = courseService;
         this.dataPreparator = dataPreparator;
@@ -32,13 +32,12 @@ public class ResponseService {
     }
 
     public List<String> findAllStudentsInCourse(String courseName) {
-        return dataPreparator
-                .prepareStudentListForStudentInCourse(studentDbManager.findStudentsByCourseName(courseName));
+        return dataPreparator.prepareStudentListForStudentInCourse(studentService.findStudentsByCourseName(courseName));
     }
 
     public List<String> addNewStudent(Student newStudent) {
         List<String> lines = new ArrayList<>();
-        studentDbManager.addNewStudent(newStudent);
+        studentService.addNewStudent(newStudent);
 
         lines.add("Student added successfully");
         return lines;
@@ -46,14 +45,14 @@ public class ResponseService {
 
     public List<String> deleteStudent(int studentId) {
         List<String> lines = new ArrayList<>();
-        studentDbManager.deleteStudent(studentId);
+        studentService.deleteStudent(studentId);
         lines.add("Student deleted successfully");
         return lines;
     }
 
     public List<String> addStudentToCourse(int studentId, int courseId) {
         List<String> lines = new ArrayList<>();
-        studentDbManager.assignStudentToCourses(prepareStudent(studentId, courseId));
+        studentService.assignStudentToCourses(prepareStudent(studentId, courseId));
         lines.add("Student added to the course successfully");
         return lines;
     }
@@ -75,7 +74,7 @@ public class ResponseService {
 
     public List<String> getFormattedStudentListForStudentsNotOnCourse(int courseId) {
         return dataPreparator
-                .prepareStudentListForStudentInCourse(studentDbManager.findStudentsThatAreNotOnCourse(courseId));
+                .prepareStudentListForStudentInCourse(studentService.findStudentsThatAreNotOnCourse(courseId));
     }
 
     public List<String> getFormattedCourseListForStudent(int studentId) {
@@ -86,7 +85,7 @@ public class ResponseService {
     public List<String> deleteStudentFromCourse(int studentId, int courseId) {
         List<String> lines = new ArrayList<>();
 
-        studentDbManager.removeStudentFromCourse(studentId, courseId);
+        studentService.removeStudentFromCourse(studentId, courseId);
 
         lines.add("student removed from course successfully");
         return lines;

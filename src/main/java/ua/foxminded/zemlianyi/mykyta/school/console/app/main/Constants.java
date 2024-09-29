@@ -36,6 +36,7 @@ public class Constants {
     public static final String COURSE_OBJECT_INVALID_MSG = "Course object is invalid";
     public static final String COURSE_OBJECT_SKIP_MSG = "Skipping course - {}, {}";
     public static final String COURSE_LIST_INVALID_MSG = "Course list is invalid";
+    public static final String EMPTY_COURSE_NAME_EXCEPTION = "Course name is null or empty";
 
     public static final String EMPTY_STRING = "";
 
