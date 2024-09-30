@@ -3,6 +3,7 @@ package ua.foxminded.zemlianyi.mykyta.school.console.app.dao;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import java.util.Arrays;
@@ -60,6 +61,19 @@ class StudentDbManagerImplDbIntegrationTest {
         Student actualStudent = studentDbManager.findById(insertedStudent.getStudentId()).get(0);
 
         assertEquals(insertedStudent, actualStudent);
+    }
+
+    @Test
+    void addNewStudent_shouldSetGroupIdNull_whenGroupIdIsNull() {
+        Student expectedStudent = new Student();
+        expectedStudent.setFirstName("Max");
+        expectedStudent.setLastName("Maximov");
+        expectedStudent.setGroupId(null);
+
+        Student actualStudent = studentDbManager.addNewStudent(expectedStudent);
+
+        assertNull(actualStudent.getGroupId());
+
     }
 
     @Test
