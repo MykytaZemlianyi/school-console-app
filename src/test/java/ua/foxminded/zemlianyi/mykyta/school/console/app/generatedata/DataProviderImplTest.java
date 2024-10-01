@@ -60,7 +60,7 @@ class DataProviderImplTest {
         verify(dataGenerator).assignStudentsToGroups(mockStudentList, mockGroupList);
         verify(dataGenerator).assignStudentsToCourses(mockStudentList, mockCourseList);
 
-        verify(studentService).updateStudentGroupRelationsInDB(mockStudentList);
-        verify(studentService).updateStudentCourseRelationsInDB(mockStudentList);
+        verify(studentService).updateStudentGroups(mockStudentList);
+        verify(studentService).updateStudentCourses(mockStudentList);
     }
 }

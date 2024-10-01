@@ -1,5 +1,6 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.servicedao;
 
+import static org.junit.Assert.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -95,14 +96,14 @@ class CourseServiceImplTest {
     }
 
     @Test
-    void addNewCourse_shouldNotThrowException_whenJdbcTemplateThrowsDataAccessException() {
+    void addNewCourse_shouldThrowIllegalArgumentException_whenJdbcTemplateThrowsDataAccessException() {
         Course course = new Course();
         course.setName("Math");
         course.setCourseDescription("Mathematics course");
 
         doThrow(new EmptyResultDataAccessException(1)).when(courseDbManager).addNewCourse(course);
 
-        assertDoesNotThrow(() -> {
+        assertThrows(IllegalArgumentException.class, () -> {
             courseServiceImpl.addNewCourse(course);
         });
     }
@@ -134,6 +135,12 @@ class CourseServiceImplTest {
     }
 
     @Test
+    void getCourses_shouldReturnEmptyCourseList_whenJdbcTemplateThrowsDataAccessException() {
+        doThrow(new EmptyResultDataAccessException(1)).when(courseDbManager).getCourses();
+        assertTrue(courseServiceImpl.getCourses().isEmpty());
+    }
+
+    @Test
     void getCoursesForStudent_shouldReturnExpectedCourseList_whenCourseDbManagerReturnsExpectedCourse() {
         int studentId = 1;
         List<Course> expectedCourseList = new ArrayList<>();
@@ -160,6 +167,15 @@ class CourseServiceImplTest {
         assertDoesNotThrow(() -> {
             courseServiceImpl.getCoursesForStudent(studentId);
         });
+    }
+
+    @Test
+    void getCoursesForStudent_shouldReturnEmptyCourseList_whenJdbcTemplateThrowsDataAccessException() {
+        int studentId = 1;
+
+        doThrow(new EmptyResultDataAccessException(1)).when(courseDbManager).getCoursesForStudent(studentId);
+
+        assertTrue(courseServiceImpl.getCoursesForStudent(studentId).isEmpty());
     }
 
 }

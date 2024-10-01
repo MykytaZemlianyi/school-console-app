@@ -62,9 +62,10 @@ public class StudentDbManagerImpl implements StudentDbManager {
      * 
      * @param student The student to be assigned to a group. Must not be null and
      *                should have valid student ID and group ID.
+     * @return 
      */
-    public void assignStudentToGroup(Student student) {
-        jdbcTemplate.update(Constants.UPDATE_GROUP_ID_IN_STUDENT, student.getGroupId(), student.getStudentId());
+    public int assignStudentToGroup(Student student) {
+       return jdbcTemplate.update(Constants.UPDATE_GROUP_ID_IN_STUDENT, student.getGroupId(), student.getStudentId());
     }
 
     /**
@@ -74,12 +75,13 @@ public class StudentDbManagerImpl implements StudentDbManager {
      *                should have a valid student ID and a non-empty list of course
      *                IDs.
      */
-    public void assignStudentToCourses(Student student) {
-        jdbcTemplate.batchUpdate(Constants.INSERT_INTO_STUDENT_COURSES, student.getCourseIdList(),
+    public int[][] assignStudentToCourses(Student student) {
+        return jdbcTemplate.batchUpdate(Constants.INSERT_INTO_STUDENT_COURSES, student.getCourseIdList(),
                 student.getCourseIdList().size(), (preparedStatement, courseId) -> {
                     preparedStatement.setInt(1, student.getStudentId());
                     preparedStatement.setInt(2, courseId);
                 });
+
     }
 
     /**
@@ -90,8 +92,8 @@ public class StudentDbManagerImpl implements StudentDbManager {
      *                  removed. Must not be null.
      * @throws IllegalArgumentException if either student ID or course ID is null.
      */
-    public void removeStudentFromCourse(Integer studentId, Integer courseId) {
-        jdbcTemplate.update(Constants.DELETE_STUDENT_FROM_COURSE, studentId, courseId);
+    public int removeStudentFromCourse(Integer studentId, Integer courseId) {
+        return jdbcTemplate.update(Constants.DELETE_STUDENT_FROM_COURSE, studentId, courseId);
     }
 
     /**
@@ -111,8 +113,8 @@ public class StudentDbManagerImpl implements StudentDbManager {
      * @param studentId The ID of the student to be deleted. Must not be null.
      * @throws IllegalArgumentException if the student ID is null.
      */
-    public void deleteStudent(Integer studentId) {
-        jdbcTemplate.update(Constants.DELETE_STUDENT, studentId);
+    public int deleteStudent(Integer studentId) {
+        return jdbcTemplate.update(Constants.DELETE_STUDENT, studentId);
     }
 
     /**

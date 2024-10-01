@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
 
 import java.util.Arrays;
 import java.util.List;
@@ -65,12 +64,12 @@ class StudentDbManagerImplDbIntegrationTest {
 
     @Test
     void addNewStudent_shouldSetGroupIdNull_whenGroupIdIsNull() {
-        Student expectedStudent = new Student();
-        expectedStudent.setFirstName("Max");
-        expectedStudent.setLastName("Maximov");
-        expectedStudent.setGroupId(null);
+        Student insertedStudent = new Student();
+        insertedStudent.setFirstName("Max");
+        insertedStudent.setLastName("Maximov");
+        insertedStudent.setGroupId(null);
 
-        Student actualStudent = studentDbManager.addNewStudent(expectedStudent);
+        Student actualStudent = studentDbManager.addNewStudent(insertedStudent);
 
         assertNull(actualStudent.getGroupId());
 
@@ -81,7 +80,7 @@ class StudentDbManagerImplDbIntegrationTest {
         Integer studentIdToDelete = 1;
 
         studentDbManager.deleteStudent(studentIdToDelete);
-        assertTrue(studentDbManager.findById(studentIdToDelete).isEmpty());
+        assertNull(studentDbManager.findById(studentIdToDelete));
     }
 
     @Test

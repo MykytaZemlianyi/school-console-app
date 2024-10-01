@@ -34,7 +34,7 @@ public class CourseServiceImpl implements CourseService {
             return courseDbManager.addNewCourse(course);
         } catch (DataAccessException e) {
             logger.error(Constants.DAO_EXCEPTION, e.getMessage());
-            return course;
+            throw new IllegalArgumentException(Constants.ADD_COURSE_ERROR);
         }
     }
 

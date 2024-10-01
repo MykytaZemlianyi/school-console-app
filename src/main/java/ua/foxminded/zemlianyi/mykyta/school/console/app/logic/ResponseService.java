@@ -37,23 +37,34 @@ public class ResponseService {
 
     public List<String> addNewStudent(Student newStudent) {
         List<String> lines = new ArrayList<>();
-        studentService.addNewStudent(newStudent);
-
-        lines.add("Student added successfully");
+        try {
+            studentService.addNewStudent(newStudent);
+            lines.add("Student added successfully");
+        } catch (IllegalArgumentException e) {
+            lines.add(e.getMessage());
+        }
         return lines;
     }
 
     public List<String> deleteStudent(int studentId) {
         List<String> lines = new ArrayList<>();
-        studentService.deleteStudent(studentId);
-        lines.add("Student deleted successfully");
+        int rowsAffected = studentService.deleteStudent(studentId);
+        if (rowsAffected != 0) {
+            lines.add("Student deleted successfully");
+        } else {
+            lines.add("Unable to delete student");
+        }
         return lines;
     }
 
     public List<String> addStudentToCourse(int studentId, int courseId) {
         List<String> lines = new ArrayList<>();
-        studentService.assignStudentToCourses(prepareStudent(studentId, courseId));
-        lines.add("Student added to the course successfully");
+        int rowsAffected = studentService.assignStudentToCourses(prepareStudent(studentId, courseId));
+        if (rowsAffected != 0) {
+            lines.add("Student added to the courses successfully");
+        } else {
+            lines.add("Student haven't been add on any of it's courses");
+        }
         return lines;
     }
 
@@ -85,9 +96,12 @@ public class ResponseService {
     public List<String> deleteStudentFromCourse(int studentId, int courseId) {
         List<String> lines = new ArrayList<>();
 
-        studentService.removeStudentFromCourse(studentId, courseId);
-
-        lines.add("student removed from course successfully");
+        int rowsAffected = studentService.removeStudentFromCourse(studentId, courseId);
+        if (rowsAffected != 0) {
+            lines.add("Student removed from course successfully");
+        } else {
+            lines.add("Student haven't been removed from course");
+        }
         return lines;
     }
 

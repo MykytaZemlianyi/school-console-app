@@ -9,21 +9,21 @@ public interface StudentService {
 
     public Student addNewStudent(Student student);
 
-    public void updateStudentGroupRelationsInDB(List<Student> studentList);
+    public void updateStudentGroups(List<Student> studentList);
 
-    public void assignStudentToGroup(Student student);
+    public int assignStudentToGroup(Student student);
 
-    public void updateStudentCourseRelationsInDB(List<Student> studentList);
+    public void updateStudentCourses(List<Student> studentList);
 
-    public void assignStudentToCourses(Student student);
+    public int assignStudentToCourses(Student student);
 
-    public void removeStudentFromCourse(Integer studentId, Integer courseId);
+    public int removeStudentFromCourse(Integer studentId, Integer courseId);
 
     public List<Student> findStudentsByCourseName(String courseName);
 
-    public void deleteStudent(Integer studentId);
+    public int deleteStudent(Integer studentId);
 
     public List<Student> findStudentsThatAreNotOnCourse(Integer courseId);
 
-    public List<Student> findById(Integer studentId);
+    public Student findById(Integer studentId);
 }

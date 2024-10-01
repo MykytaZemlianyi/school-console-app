@@ -42,7 +42,7 @@ public class DataProviderImpl {
         dataGenerator.assignStudentsToGroups(studentList, groupList);
         dataGenerator.assignStudentsToCourses(studentList, courseList);
 
-        studentService.updateStudentGroupRelationsInDB(studentList);
-        studentService.updateStudentCourseRelationsInDB(studentList);
+        studentService.updateStudentGroups(studentList);
+        studentService.updateStudentCourses(studentList);
     }
 }

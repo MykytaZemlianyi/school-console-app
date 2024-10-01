@@ -82,6 +82,20 @@ class StudentServiceImplTest {
     }
 
     @Test
+    void addMultipleStudents_shouldReturnCorrectStudentList_whenStudentInListIsInvalid() {
+        Student invalidStudent = new Student();
+        doReturn(student).when(studentDbManager).addNewStudent(student);
+        doReturn(invalidStudent).when(studentDbManager).addNewStudent(invalidStudent);
+
+        List<Student> studentList = new ArrayList<>(Arrays.asList(student, invalidStudent));
+        List<Student> expectedStudentList = new ArrayList<>(Arrays.asList(student));
+
+        List<Student> actualStudentList = studentService.addMultipleStudents(studentList);
+
+        assertArrayEquals(expectedStudentList.toArray(), actualStudentList.toArray());
+    }
+
+    @Test
     void addMultipleStudents_shouldThrowIllegalArgumentException_whenStudentListIsEmpty() {
         List<Student> emptyStudentList = new ArrayList<>();
         assertThrows(IllegalArgumentException.class, () -> {
@@ -112,10 +126,10 @@ class StudentServiceImplTest {
     }
 
     @Test
-    void addNewStudent_shouldNotThrowException_whenStudentDbManagerThrowsException() {
+    void addNewStudent_shouldThrowIllegalArgumentException_whenUnableToAddStudent() {
         doThrow(new EmptyResultDataAccessException(1)).when(studentDbManager).addNewStudent(student);
 
-        assertDoesNotThrow(() -> {
+        assertThrows(IllegalArgumentException.class, () -> {
             studentService.addNewStudent(student);
         });
     }
@@ -131,7 +145,7 @@ class StudentServiceImplTest {
 
         List<Student> studentList = Arrays.asList(student1, student2);
 
-        studentService.updateStudentGroupRelationsInDB(studentList);
+        studentService.updateStudentGroups(studentList);
 
         verify(studentDbManager, times(1)).assignStudentToGroup(student1);
         verify(studentDbManager, times(1)).assignStudentToGroup(student2);
@@ -143,7 +157,7 @@ class StudentServiceImplTest {
         List<Student> studentList = new ArrayList<>(Arrays.asList(invalidStudent));
 
         assertDoesNotThrow(() -> {
-            studentService.updateStudentGroupRelationsInDB(studentList);
+            studentService.updateStudentGroups(studentList);
         });
     }
 
@@ -226,16 +240,37 @@ class StudentServiceImplTest {
     }
 
     @Test
+    void assignStudentToCourse_shouldReturn0_whenNoRowsAffected() {
+        int[][] rowsAffectedArr = { { 0, 0 }, { 0, 0 }, { 0, 0 } };
+
+        doReturn(rowsAffectedArr).when(studentDbManager).assignStudentToCourses(student);
+
+        int rowsAffected = studentService.assignStudentToCourses(student);
+
+        assertEquals(0, rowsAffected);
+    }
+
+    @Test
+    void assignStudentToCourse_shouldReturn0_whenStudentDbManagerThrowsException() {
+
+        doThrow(new EmptyResultDataAccessException(1)).when(studentDbManager).assignStudentToCourses(student);
+
+        int rowsAffected = studentService.assignStudentToCourses(student);
+
+        assertEquals(0, rowsAffected);
+    }
+
+    @Test
     void updateStudentCourseRelationsInDB_shouldUpdateStudent_whenStudentIsValid() {
         List<Student> studentList = new ArrayList<>(Arrays.asList(student));
-        studentService.updateStudentCourseRelationsInDB(studentList);
+        studentService.updateStudentCourses(studentList);
         verify(studentDbManager).assignStudentToCourses(student);
     }
 
     @Test
     void updateStudentCourseRelationsInDB_shouldThrowIllegalArgumentException_whenStudentListIsNull() {
         assertThrows(IllegalArgumentException.class, () -> {
-            studentService.updateStudentCourseRelationsInDB(null);
+            studentService.updateStudentCourses(null);
         });
     }
 
@@ -243,7 +278,7 @@ class StudentServiceImplTest {
     void updateStudentCourseRelationsInDB_shouldThrowIllegalArgumentException_whenStudentListIsEmpty() {
         List<Student> invalidStudentList = new ArrayList<>();
         assertThrows(IllegalArgumentException.class, () -> {
-            studentService.updateStudentCourseRelationsInDB(invalidStudentList);
+            studentService.updateStudentCourses(invalidStudentList);
         });
     }
 
@@ -253,7 +288,7 @@ class StudentServiceImplTest {
         List<Student> studentList = new ArrayList<>(Arrays.asList(invalidStudent));
 
         assertDoesNotThrow(() -> {
-            studentService.updateStudentCourseRelationsInDB(studentList);
+            studentService.updateStudentCourses(studentList);
         });
     }
 
@@ -280,6 +315,15 @@ class StudentServiceImplTest {
         assertDoesNotThrow(() -> {
             studentService.deleteStudent(studentId);
         });
+    }
+
+    @Test
+    void deleteStudent_shouldReturn0_whenStudentDbManagerThrowsException() {
+        Integer studentId = 10;
+
+        doThrow(new EmptyResultDataAccessException(1)).when(studentDbManager).deleteStudent(studentId);
+
+        assertEquals(0, studentService.deleteStudent(studentId));
     }
 
     @Test
@@ -358,6 +402,17 @@ class StudentServiceImplTest {
     }
 
     @Test
+    void removeStudentFromCourse_shouldReturn0_whenStudentDbManagerThrowsException() {
+        int studentId = 10;
+        int courseId = 5;
+
+        doThrow(new EmptyResultDataAccessException(1)).when(studentDbManager).removeStudentFromCourse(studentId,
+                courseId);
+
+        assertEquals(0, studentService.removeStudentFromCourse(studentId, courseId));
+    }
+
+    @Test
     void findStudentByCourseName_shouldReturnExpectedStudent_whenInputCorrectCourseName() {
         String courseName = "Biology";
 
@@ -407,11 +462,11 @@ class StudentServiceImplTest {
     @Test
     void findById_shouldReturnExpectedStudentList_whenStudentIdIsValid() {
         Integer studentId = 10;
-        List<Student> expectedStudentList = new ArrayList<>(Arrays.asList(student));
-        doReturn(expectedStudentList).when(studentDbManager).findById(studentId);
-        List<Student> actualStudentList = studentService.findById(studentId);
+        Student expectedStudent = student;
+        doReturn(Arrays.asList(expectedStudent)).when(studentDbManager).findById(studentId);
+        Student actualStudent = studentService.findById(studentId);
 
-        assertArrayEquals(expectedStudentList.toArray(), actualStudentList.toArray());
+        assertEquals(expectedStudent, actualStudent);
     }
 
     @Test
@@ -422,11 +477,11 @@ class StudentServiceImplTest {
     }
 
     @Test
-    void findById_shouldNotThrowException_whenStudentDbManagerThrowsException() {
+    void findById_shouldThrowIllegalArgumentException_whenStudentDbManagerThrowsException() {
         Integer studentId = 10;
         doThrow(new EmptyResultDataAccessException(1)).when(studentDbManager).findById(studentId);
 
-        assertDoesNotThrow(() -> {
+        assertThrows(IllegalArgumentException.class, () -> {
             studentService.findById(studentId);
         });
     }

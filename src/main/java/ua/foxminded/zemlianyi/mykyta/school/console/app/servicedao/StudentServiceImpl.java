@@ -59,7 +59,7 @@ public class StudentServiceImpl implements StudentService {
             return studentDbManager.addNewStudent(student);
         } catch (DataAccessException e) {
             logger.error(Constants.DAO_EXCEPTION, e.getMessage());
-            return student;
+            throw new IllegalArgumentException(Constants.ADD_STUDENT_ERROR);
         }
     }
 
@@ -69,7 +69,7 @@ public class StudentServiceImpl implements StudentService {
      * @param studentList List of students whose group relations are to be updated.
      *                    Must not be null or empty.
      */
-    public void updateStudentGroupRelationsInDB(List<Student> studentList) {
+    public void updateStudentGroups(List<Student> studentList) {
         ListVerifyer.verifyList(studentList, Constants.COURSE_LIST_NAME);
         studentList.stream().forEach(student -> {
             try {
@@ -82,16 +82,17 @@ public class StudentServiceImpl implements StudentService {
     }
 
     @Override
-    public void assignStudentToGroup(Student student) {
+    public int assignStudentToGroup(Student student) {
 
         if (student == null || student.getStudentId() == null || student.getGroupId() == null) {
             logger.error(Constants.STUDENT_OBJECT_INVALID_MSG);
             throw new IllegalArgumentException(Constants.STUDENT_OBJECT_INVALID_MSG);
         }
         try {
-            studentDbManager.assignStudentToGroup(student);
+            return studentDbManager.assignStudentToGroup(student);
         } catch (DataAccessException e) {
             logger.error(Constants.DAO_EXCEPTION, e.getMessage());
+            return 0;
         }
 
     }
@@ -103,7 +104,7 @@ public class StudentServiceImpl implements StudentService {
      * @param studentList List of students whose course assignments are to be
      *                    updated. Must not be null or empty.
      */
-    public void updateStudentCourseRelationsInDB(List<Student> studentList) {
+    public void updateStudentCourses(List<Student> studentList) {
         ListVerifyer.verifyList(studentList, Constants.COURSE_LIST_NAME);
         studentList.stream().forEach(student -> {
             try {
@@ -115,21 +116,39 @@ public class StudentServiceImpl implements StudentService {
     }
 
     @Override
-    public void assignStudentToCourses(Student student) {
+    public int assignStudentToCourses(Student student) {
         if (student == null || student.getStudentId() == null || student.getCourseIdList() == null
                 || student.getCourseIdList().isEmpty()) {
             logger.warn(Constants.STUDENT_OBJECT_INVALID_MSG);
             throw new IllegalArgumentException(Constants.STUDENT_OBJECT_INVALID_MSG);
         }
         try {
-            studentDbManager.assignStudentToCourses(student);
+            int[][] rowsAffectedArr = studentDbManager.assignStudentToCourses(student);
+            if (rowsAffectedArr != null) {
+                return calculateTotalRowsAffected(rowsAffectedArr);
+            } else {
+                return 0;
+            }
         } catch (DataAccessException e) {
             logger.error(Constants.DAO_EXCEPTION, e.getMessage());
+            return 0;
         }
     }
 
+    private int calculateTotalRowsAffected(int[][] rowsAffectedArr) {
+        int totalRowsAffected = 0;
+        for (int[] batch : rowsAffectedArr) {
+            for (int count : batch) {
+                if (count > 0) {
+                    totalRowsAffected += count;
+                }
+            }
+        }
+        return totalRowsAffected > 0 ? totalRowsAffected : 0;
+    }
+
     @Override
-    public void removeStudentFromCourse(Integer studentId, Integer courseId) {
+    public int removeStudentFromCourse(Integer studentId, Integer courseId) {
         if (studentId == null) {
             logger.error(Constants.STUDENT_ID_NULL_MSG);
             throw new IllegalArgumentException(Constants.STUDENT_ID_NULL_MSG);
@@ -139,9 +158,10 @@ public class StudentServiceImpl implements StudentService {
             throw new IllegalArgumentException(Constants.COURSE_ID_NULL_MSG);
         }
         try {
-            studentDbManager.removeStudentFromCourse(studentId, courseId);
+            return studentDbManager.removeStudentFromCourse(studentId, courseId);
         } catch (DataAccessException e) {
             logger.error(Constants.DAO_EXCEPTION, e.getMessage());
+            return 0;
         }
 
     }
@@ -160,15 +180,16 @@ public class StudentServiceImpl implements StudentService {
     }
 
     @Override
-    public void deleteStudent(Integer studentId) {
+    public int deleteStudent(Integer studentId) {
         if (studentId == null) {
             logger.error(Constants.STUDENT_ID_NULL_MSG);
             throw new IllegalArgumentException(Constants.STUDENT_ID_NULL_MSG);
         }
         try {
-            studentDbManager.deleteStudent(studentId);
+            return studentDbManager.deleteStudent(studentId);
         } catch (DataAccessException e) {
             logger.error(Constants.DAO_EXCEPTION, e.getMessage());
+            return 0;
         }
 
     }
@@ -188,16 +209,21 @@ public class StudentServiceImpl implements StudentService {
     }
 
     @Override
-    public List<Student> findById(Integer studentId) {
+    public Student findById(Integer studentId) {
         if (studentId == null) {
             logger.error(Constants.STUDENT_ID_NULL_MSG);
             throw new IllegalArgumentException(Constants.STUDENT_ID_NULL_MSG);
         }
         try {
-            return studentDbManager.findById(studentId);
+            List<Student> studentList = studentDbManager.findById(studentId);
+            if (studentList != null && !studentList.isEmpty()) {
+                return studentList.get(0);
+            } else {
+                throw new IllegalArgumentException(Constants.FIND_STUDENT_ERROR);
+            }
         } catch (DataAccessException e) {
             logger.error(Constants.DAO_EXCEPTION, e.getMessage());
-            return new ArrayList<>();
+            throw new IllegalArgumentException(Constants.FIND_STUDENT_ERROR);
         }
     }
 

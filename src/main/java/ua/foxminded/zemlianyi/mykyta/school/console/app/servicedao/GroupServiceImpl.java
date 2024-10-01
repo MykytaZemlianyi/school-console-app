@@ -59,8 +59,8 @@ public class GroupServiceImpl implements GroupService {
             return groupDbManager.addNewGroup(group);
         } catch (DataAccessException e) {
             logger.error(Constants.DAO_EXCEPTION, e.getMessage());
+            throw new IllegalArgumentException(Constants.ADD_GROUP_ERROR);
         }
-        return group;
     }
 
     @Override

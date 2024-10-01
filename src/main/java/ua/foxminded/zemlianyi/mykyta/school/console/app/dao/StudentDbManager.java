@@ -10,13 +10,13 @@ public interface StudentDbManager {
 
     Student addNewStudent(Student student);
 
-    void assignStudentToGroup(Student student);
+    int assignStudentToGroup(Student student);
 
-    void assignStudentToCourses(Student student);
+    int[][] assignStudentToCourses(Student student);
 
-    void deleteStudent(Integer studentId);
+    int deleteStudent(Integer studentId);
 
-    void removeStudentFromCourse(Integer studentId, Integer courseId);
+    int removeStudentFromCourse(Integer studentId, Integer courseId);
 
     List<Student> findStudentsByCourseName(String courseName);
 

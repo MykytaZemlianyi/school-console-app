@@ -28,15 +28,19 @@ public class Constants {
     public static final String STUDENT_OBJECT_INVALID_MSG = "Student object is invalid";
     public static final String STUDENT_OBJECT_SKIP_MSG = "Skipping student - {}, {}";
     public static final String STUDENT_LIST_INVALID_MSG = "Student list is invalid";
+    public static final String ADD_STUDENT_ERROR = "Error when adding student";
+    public static final String FIND_STUDENT_ERROR = "Unable to find student";
 
     public static final String GROUP_OBJECT_INVALID_MSG = "Group object is invalid";
     public static final String GROUP_OBJECT_SKIP_MSG = "Skipping group - {}, {}";
     public static final String GROUP_LIST_INVALID_MSG = "Group list is invalid";
+    public static final String ADD_GROUP_ERROR = "Error when adding group";
 
     public static final String COURSE_OBJECT_INVALID_MSG = "Course object is invalid";
     public static final String COURSE_OBJECT_SKIP_MSG = "Skipping course - {}, {}";
     public static final String COURSE_LIST_INVALID_MSG = "Course list is invalid";
     public static final String EMPTY_COURSE_NAME_EXCEPTION = "Course name is null or empty";
+    public static final String ADD_COURSE_ERROR = "Error when adding course";
 
     public static final String EMPTY_STRING = "";
 
@@ -154,4 +158,5 @@ public class Constants {
     public static final int COURSE_DESCRIPTION_WORD_END_ASCII_CODE = 122;
     public static final String QUIT = "q";
     public static final String BACK = "b";
+
 }

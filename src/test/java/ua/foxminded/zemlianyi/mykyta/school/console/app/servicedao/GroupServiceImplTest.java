@@ -1,9 +1,9 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.servicedao;
 
 import static org.junit.Assert.assertArrayEquals;
+import static org.junit.Assert.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
@@ -50,7 +50,6 @@ class GroupServiceImplTest {
 
         verify(groupDbManager, times(1)).addNewGroup(group1);
         verify(groupDbManager, times(1)).addNewGroup(group2);
-        verify(groupDbManager, times(2)).addNewGroup(any(Group.class));
     }
 
     @Test
@@ -115,7 +114,7 @@ class GroupServiceImplTest {
     }
 
     @Test
-    void addNewGroup_shouldNotThrowException_whenJdbcTemplateThrowsDataAccessException() {
+    void addNewGroup_shouldThrowIllegalArgumentException_whenJdbcTemplateThrowsDataAccessException() {
         Group group = new Group();
         group.setGroupName("AA-11");
         Set<Integer> studentIds = new HashSet<>();
@@ -126,7 +125,7 @@ class GroupServiceImplTest {
 
         doThrow(new EmptyResultDataAccessException(1)).when(groupDbManager).addNewGroup(group);
 
-        assertDoesNotThrow(() -> {
+        assertThrows(IllegalArgumentException.class, () -> {
             groupService.addNewGroup(group);
         });
     }
@@ -139,6 +138,14 @@ class GroupServiceImplTest {
         assertDoesNotThrow(() -> {
             groupService.findGroupsWithStudentCount(studentCount);
         });
+    }
+
+    @Test
+    void findGroupWithStudentCount_shouldReturnEmptyGroupList_whenGroupDbManagerThrowsDataAccessException() {
+        int studentCount = 1;
+        doThrow(new EmptyResultDataAccessException(1)).when(groupDbManager).findGroupsWithStudentCount(studentCount);
+
+        assertTrue(groupService.findGroupsWithStudentCount(studentCount).isEmpty());
     }
 
     @Test
