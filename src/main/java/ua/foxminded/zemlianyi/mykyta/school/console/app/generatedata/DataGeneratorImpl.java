@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Course;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Group;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Student;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.logic.ListVerifyer;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Constants;
 
 @Service
@@ -26,14 +27,8 @@ public class DataGeneratorImpl implements DataGenerator {
     @Override
     public List<Student> generateStudentList(List<String> firstNames, List<String> lastNames, int studentListSize) {
 
-        if (firstNames == null || firstNames.isEmpty()) {
-            logger.error("firstNames list is null or empty");
-            throw new IllegalArgumentException("firstNames is null or empty");
-        }
-        if (lastNames == null || lastNames.isEmpty()) {
-            logger.error("lastNames list is null or empty");
-            throw new IllegalArgumentException("lastNames is null or empty");
-        }
+        ListVerifyer.verifyList(firstNames, "fist names");
+        ListVerifyer.verifyList(lastNames, "last names");
         if (studentListSize < 1) {
             logger.error("studentListSize less than 1");
             throw new IllegalArgumentException("studentListSize less than 1");
