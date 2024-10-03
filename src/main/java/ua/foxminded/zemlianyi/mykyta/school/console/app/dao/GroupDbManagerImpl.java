@@ -45,6 +45,7 @@ public class GroupDbManagerImpl implements GroupDbManager {
             ps.setString(1, updatedGroup.getGroupName());
             return ps;
         }, keyHolder);
+        
         if (rowsAffected != 0) {
             updatedGroup.setGroupId((Integer) keyHolder.getKey());
             return updatedGroup;

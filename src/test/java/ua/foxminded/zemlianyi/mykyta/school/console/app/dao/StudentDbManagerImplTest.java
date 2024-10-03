@@ -13,6 +13,7 @@ import static org.mockito.Mockito.when;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -21,6 +22,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.ParameterizedPreparedStatementSetter;
 import org.springframework.jdbc.core.PreparedStatementCreator;
+import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Student;
@@ -49,6 +51,32 @@ class StudentDbManagerImplTest {
         student.setStudentId(1);
         student.setGroupId(10);
         student.setCourseIdList(Arrays.asList(1, 2, 3));
+
+    }
+
+    @Test
+    void addNewStudent_shouldReturnCorrectStudent_whenJdbcTemplateReturnsCorrectGeneratedKeys() {
+        Student inputStudent = new Student();
+        inputStudent.setFirstName("Mykyta");
+        inputStudent.setLastName("Zemlianyi");
+        inputStudent.setGroupId(1);
+
+        Student expectedStudent = inputStudent;
+        expectedStudent.setStudentId(1);
+
+        GeneratedKeyHolder keyHolder = new GeneratedKeyHolder();
+        keyHolder.getKeyList().add(Map.of("student_id", 1));
+
+        when(mockJdbcTemplate.update(any(PreparedStatementCreator.class), any(KeyHolder.class)))
+                .thenAnswer(invocation -> {
+                    KeyHolder providedKeyHolder = invocation.getArgument(1);
+                    providedKeyHolder.getKeyList().add(Map.of("student_id", 1));
+                    return 1;
+                });
+
+        Student actualStudent = studentDbManager.addNewStudent(inputStudent);
+
+        assertEquals(expectedStudent, actualStudent);
 
     }
 
