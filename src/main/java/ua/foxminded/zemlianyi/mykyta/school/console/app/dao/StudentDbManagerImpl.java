@@ -3,7 +3,6 @@ package ua.foxminded.zemlianyi.mykyta.school.console.app.dao;
 import java.sql.PreparedStatement;
 import java.sql.Statement;
 import java.sql.Types;
-import java.util.Arrays;
 import java.util.List;
 
 import org.springframework.jdbc.core.JdbcTemplate;
