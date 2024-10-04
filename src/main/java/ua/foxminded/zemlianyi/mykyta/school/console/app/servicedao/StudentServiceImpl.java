@@ -1,6 +1,7 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.servicedao;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -136,15 +137,8 @@ public class StudentServiceImpl implements StudentService {
     }
 
     private int calculateTotalRowsAffected(int[][] rowsAffectedArr) {
-        int totalRowsAffected = 0;
-        for (int[] batch : rowsAffectedArr) {
-            for (int count : batch) {
-                if (count > 0) {
-                    totalRowsAffected += count;
-                }
-            }
-        }
-        return totalRowsAffected > 0 ? totalRowsAffected : 0;
+        return Arrays.stream(rowsAffectedArr).flatMapToInt(Arrays::stream).filter(count -> count > 0).sum();
+
     }
 
     @Override
