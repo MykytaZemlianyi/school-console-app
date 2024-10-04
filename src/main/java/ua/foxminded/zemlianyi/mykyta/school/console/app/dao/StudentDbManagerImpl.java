@@ -3,6 +3,7 @@ package ua.foxminded.zemlianyi.mykyta.school.console.app.dao;
 import java.sql.PreparedStatement;
 import java.sql.Statement;
 import java.sql.Types;
+import java.util.Arrays;
 import java.util.List;
 
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -62,10 +63,10 @@ public class StudentDbManagerImpl implements StudentDbManager {
      * 
      * @param student The student to be assigned to a group. Must not be null and
      *                should have valid student ID and group ID.
-     * @return 
+     * @return
      */
     public int assignStudentToGroup(Student student) {
-       return jdbcTemplate.update(Constants.UPDATE_GROUP_ID_IN_STUDENT, student.getGroupId(), student.getStudentId());
+        return jdbcTemplate.update(Constants.UPDATE_GROUP_ID_IN_STUDENT, student.getGroupId(), student.getStudentId());
     }
 
     /**
@@ -130,8 +131,13 @@ public class StudentDbManagerImpl implements StudentDbManager {
     }
 
     @Override
-    public List<Student> findById(Integer studentId) {
-        return jdbcTemplate.query(Constants.FIND_STUDENT_BY_ID, studentMapper, studentId);
+    public Student findById(Integer studentId) {
+        List<Student> studentList = jdbcTemplate.query(Constants.FIND_STUDENT_BY_ID, studentMapper, studentId);
+        if (!studentList.isEmpty()) {
+            return studentList.get(0);
+        } else {
+            throw new IllegalArgumentException(Constants.FIND_STUDENT_ERROR);
+        }
     }
 
 }

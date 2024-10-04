@@ -213,15 +213,12 @@ public class StudentServiceImpl implements StudentService {
             throw new IllegalArgumentException(Constants.STUDENT_ID_NULL_MSG);
         }
         try {
-            List<Student> studentList = studentDbManager.findById(studentId);
-            if (studentList != null && !studentList.isEmpty()) {
-                return studentList.get(0);
-            } else {
-                throw new IllegalArgumentException(Constants.FIND_STUDENT_ERROR);
-            }
+            return studentDbManager.findById(studentId);
         } catch (DataAccessException e) {
             logger.error(Constants.DAO_EXCEPTION, e.getMessage());
-            throw new IllegalArgumentException(Constants.FIND_STUDENT_ERROR);
+            throw new IllegalArgumentException(e.getMessage());
+        } catch (IllegalArgumentException e1) {
+            throw new IllegalArgumentException(e1.getMessage());
         }
     }
 

@@ -6,7 +6,7 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Student;
 
 public interface StudentDbManager {
 
-    List<Student> findById(Integer studentId);
+    Student findById(Integer studentId);
 
     Student addNewStudent(Student student);
 

@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
 import java.util.Arrays;
@@ -58,7 +59,7 @@ class StudentDbManagerImplDbIntegrationTest {
 
         Student insertedStudent = studentDbManager.addNewStudent(student);
 
-        Student actualStudent = studentDbManager.findById(insertedStudent.getStudentId()).get(0);
+        Student actualStudent = studentDbManager.findById(insertedStudent.getStudentId());
 
         assertEquals(insertedStudent, actualStudent);
     }
@@ -81,7 +82,9 @@ class StudentDbManagerImplDbIntegrationTest {
         Integer studentIdToDelete = 1;
 
         studentDbManager.deleteStudent(studentIdToDelete);
-        assertTrue(studentDbManager.findById(studentIdToDelete).isEmpty());
+        assertThrows(IllegalArgumentException.class, () -> {
+            studentDbManager.findById(studentIdToDelete);
+        });
     }
 
     @Test
@@ -93,7 +96,7 @@ class StudentDbManagerImplDbIntegrationTest {
 
         studentDbManager.assignStudentToGroup(student);
 
-        Integer updatedGroupId = studentDbManager.findById(student.getStudentId()).get(0).getGroupId();
+        Integer updatedGroupId = studentDbManager.findById(student.getStudentId()).getGroupId();
 
         assertEquals(student.getGroupId(), updatedGroupId);
 

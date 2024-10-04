@@ -455,7 +455,7 @@ class StudentServiceImplTest {
     void findById_shouldReturnExpectedStudentList_whenStudentIdIsValid() {
         Integer studentId = 10;
         Student expectedStudent = student;
-        doReturn(Arrays.asList(expectedStudent)).when(studentDbManager).findById(studentId);
+        doReturn(expectedStudent).when(studentDbManager).findById(studentId);
         Student actualStudent = studentService.findById(studentId);
 
         assertEquals(expectedStudent, actualStudent);
