@@ -302,28 +302,20 @@ class StudentServiceImplTest {
     @Test
     void deleteStudent_shouldDeleteStudent_whenInputCorrectStudentId() {
         Integer studentId = 10;
-
+        when(studentDbManager.deleteStudent(studentId)).thenReturn(1);
         studentService.deleteStudent(studentId);
         verify(studentDbManager).deleteStudent(studentId);
     }
 
     @Test
-    void deleteStudent_shouldNotThrowException_whenStudentDbManagerThrowsException() {
+    void deleteStudent_shouldThrowIllegalArgumentException_whenStudentDbManagerThrowsException() {
         Integer studentId = 10;
 
         doThrow(new EmptyResultDataAccessException(1)).when(studentDbManager).deleteStudent(studentId);
-        assertDoesNotThrow(() -> {
+
+        assertThrows(IllegalArgumentException.class, () -> {
             studentService.deleteStudent(studentId);
         });
-    }
-
-    @Test
-    void deleteStudent_shouldReturn0_whenStudentDbManagerThrowsException() {
-        Integer studentId = 10;
-
-        doThrow(new EmptyResultDataAccessException(1)).when(studentDbManager).deleteStudent(studentId);
-
-        assertEquals(0, studentService.deleteStudent(studentId));
     }
 
     @Test

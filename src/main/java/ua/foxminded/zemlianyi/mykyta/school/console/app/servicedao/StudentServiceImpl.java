@@ -186,10 +186,14 @@ public class StudentServiceImpl implements StudentService {
             throw new IllegalArgumentException(Constants.STUDENT_ID_NULL_MSG);
         }
         try {
-            return studentDbManager.deleteStudent(studentId);
+            int rowsAffected = studentDbManager.deleteStudent(studentId);
+            if (rowsAffected == 0) {
+                throw new IllegalArgumentException(Constants.DELETE_STUDENT_ERROR);
+            }
+            return rowsAffected;
         } catch (DataAccessException e) {
             logger.error(Constants.DAO_EXCEPTION, e.getMessage());
-            return 0;
+            throw new IllegalArgumentException(Constants.DELETE_STUDENT_ERROR);
         }
 
     }

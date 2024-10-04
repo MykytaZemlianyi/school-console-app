@@ -30,6 +30,7 @@ public class Constants {
     public static final String STUDENT_LIST_INVALID_MSG = "Student list is invalid";
     public static final String ADD_STUDENT_ERROR = "Error when adding student";
     public static final String FIND_STUDENT_ERROR = "Unable to find student";
+    public static final String DELETE_STUDENT_ERROR = "Unable to delete student";
 
     public static final String GROUP_OBJECT_INVALID_MSG = "Group object is invalid";
     public static final String GROUP_OBJECT_SKIP_MSG = "Skipping group - {}, {}";

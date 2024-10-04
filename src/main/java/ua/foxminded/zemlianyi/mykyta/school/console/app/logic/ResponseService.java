@@ -48,11 +48,11 @@ public class ResponseService {
 
     public List<String> deleteStudent(int studentId) {
         List<String> lines = new ArrayList<>();
-        int rowsAffected = studentService.deleteStudent(studentId);
-        if (rowsAffected != 0) {
-            lines.add("Student deleted successfully");
-        } else {
-            lines.add("Unable to delete student");
+        try {
+            studentService.deleteStudent(studentId);
+            lines.add("Student added successfully");
+        } catch (IllegalArgumentException e) {
+            lines.add(e.getMessage());
         }
         return lines;
     }
