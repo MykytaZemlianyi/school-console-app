@@ -131,12 +131,7 @@ public class StudentDbManagerImpl implements StudentDbManager {
 
     @Override
     public Student findById(Integer studentId) {
-        List<Student> studentList = jdbcTemplate.query(Constants.FIND_STUDENT_BY_ID, studentMapper, studentId);
-        if (!studentList.isEmpty()) {
-            return studentList.get(0);
-        } else {
-            throw new IllegalArgumentException(Constants.FIND_STUDENT_ERROR);
-        }
+        return jdbcTemplate.queryForObject(Constants.FIND_STUDENT_BY_ID, studentMapper, studentId);
     }
 
 }

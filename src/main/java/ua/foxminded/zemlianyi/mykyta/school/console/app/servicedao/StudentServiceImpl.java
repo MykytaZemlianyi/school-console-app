@@ -217,8 +217,6 @@ public class StudentServiceImpl implements StudentService {
         } catch (DataAccessException e) {
             logger.error(Constants.DAO_EXCEPTION, e.getMessage());
             throw new IllegalArgumentException(e.getMessage());
-        } catch (IllegalArgumentException e1) {
-            throw new IllegalArgumentException(e1.getMessage());
         }
     }
 

@@ -5,7 +5,6 @@ import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertThrows;
-import static org.junit.Assert.assertTrue;
 
 import java.util.Arrays;
 import java.util.List;
@@ -16,6 +15,7 @@ import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabas
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.annotation.ComponentScan;
+import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.jdbc.Sql;
@@ -81,8 +81,11 @@ class StudentDbManagerImplDbIntegrationTest {
     void deleteStudent_shouldDeleteStudent_whenStudentIdIsCorrect() {
         Integer studentIdToDelete = 1;
 
-        studentDbManager.deleteStudent(studentIdToDelete);
-        assertThrows(IllegalArgumentException.class, () -> {
+        int rowsAffected = studentDbManager.deleteStudent(studentIdToDelete);
+
+        assertEquals(1, rowsAffected);
+
+        assertThrows(EmptyResultDataAccessException.class, () -> {
             studentDbManager.findById(studentIdToDelete);
         });
     }
