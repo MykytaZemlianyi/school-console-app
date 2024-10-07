@@ -59,11 +59,13 @@ public class ResponseService {
 
     public List<String> addStudentToCourse(int studentId, int courseId) {
         List<String> lines = new ArrayList<>();
-        int rowsAffected = studentService.assignStudentToCourses(prepareStudent(studentId, courseId));
-        if (rowsAffected != 0) {
+        try {
+            studentService.assignStudentToCourses(prepareStudent(studentId, courseId));
             lines.add("Student added to the courses successfully");
-        } else {
+
+        } catch (IllegalArgumentException e) {
             lines.add("Student haven't been add on any of it's courses");
+            lines.add(e.getMessage());
         }
         return lines;
     }
@@ -95,12 +97,12 @@ public class ResponseService {
 
     public List<String> deleteStudentFromCourse(int studentId, int courseId) {
         List<String> lines = new ArrayList<>();
-
-        int rowsAffected = studentService.removeStudentFromCourse(studentId, courseId);
-        if (rowsAffected != 0) {
+        try {
+            studentService.removeStudentFromCourse(studentId, courseId);
             lines.add("Student removed from course successfully");
-        } else {
+        } catch (IllegalArgumentException e) {
             lines.add("Student haven't been removed from course");
+            lines.add(e.getMessage());
         }
         return lines;
     }

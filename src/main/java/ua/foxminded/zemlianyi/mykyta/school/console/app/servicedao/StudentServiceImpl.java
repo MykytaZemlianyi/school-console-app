@@ -132,7 +132,7 @@ public class StudentServiceImpl implements StudentService {
             }
         } catch (DataAccessException e) {
             logger.error(Constants.DAO_EXCEPTION, e.getMessage());
-            return 0;
+            throw new IllegalArgumentException(Constants.DAO_EXCEPTION);
         }
     }
 
@@ -155,7 +155,7 @@ public class StudentServiceImpl implements StudentService {
             return studentDbManager.removeStudentFromCourse(studentId, courseId);
         } catch (DataAccessException e) {
             logger.error(Constants.DAO_EXCEPTION, e.getMessage());
-            return 0;
+            throw new IllegalArgumentException(Constants.DAO_EXCEPTION);
         }
 
     }
