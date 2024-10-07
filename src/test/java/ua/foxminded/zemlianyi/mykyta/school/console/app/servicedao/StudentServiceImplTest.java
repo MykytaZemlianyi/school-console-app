@@ -234,7 +234,7 @@ class StudentServiceImplTest {
     @Test
     void assignStudentToCourse_shouldNotThrowException_whenStudentDbManagerThrowsException() {
         doThrow(new EmptyResultDataAccessException(1)).when(studentDbManager).assignStudentToCourses(student);
-        assertDoesNotThrow(() -> {
+        assertThrows(IllegalArgumentException.class, () -> {
             studentService.assignStudentToCourses(student);
         });
     }
@@ -244,16 +244,6 @@ class StudentServiceImplTest {
         int[][] rowsAffectedArr = { { 0, 0 }, { 0, 0 }, { 0, 0 } };
 
         doReturn(rowsAffectedArr).when(studentDbManager).assignStudentToCourses(student);
-
-        int rowsAffected = studentService.assignStudentToCourses(student);
-
-        assertEquals(0, rowsAffected);
-    }
-
-    @Test
-    void assignStudentToCourse_shouldReturn0_whenStudentDbManagerThrowsException() {
-
-        doThrow(new EmptyResultDataAccessException(1)).when(studentDbManager).assignStudentToCourses(student);
 
         int rowsAffected = studentService.assignStudentToCourses(student);
 
@@ -382,26 +372,16 @@ class StudentServiceImplTest {
     }
 
     @Test
-    void removeStudentFromCourse_shouldNotThrowException_whenStudentDbManagerThrowsException() {
+    void removeStudentFromCourse_shouldThrowIllegalArgumentException_whenStudentDbManagerThrowsException() {
         int studentId = 10;
         int courseId = 5;
 
         doThrow(new EmptyResultDataAccessException(1)).when(studentDbManager).removeStudentFromCourse(studentId,
                 courseId);
-        assertDoesNotThrow(() -> {
+
+        assertThrows(IllegalArgumentException.class, () -> {
             studentService.removeStudentFromCourse(studentId, courseId);
         });
-    }
-
-    @Test
-    void removeStudentFromCourse_shouldReturn0_whenStudentDbManagerThrowsException() {
-        int studentId = 10;
-        int courseId = 5;
-
-        doThrow(new EmptyResultDataAccessException(1)).when(studentDbManager).removeStudentFromCourse(studentId,
-                courseId);
-
-        assertEquals(0, studentService.removeStudentFromCourse(studentId, courseId));
     }
 
     @Test
