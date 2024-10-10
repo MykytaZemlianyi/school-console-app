@@ -10,6 +10,7 @@ replay_pid*
 
 # Log file
 *.log
+/log
 
 ### Maven ###
 target/
