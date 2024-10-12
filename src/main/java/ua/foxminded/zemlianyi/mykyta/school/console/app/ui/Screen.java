@@ -35,6 +35,8 @@ public class Screen {
     }
 
     public void start() {
+        logger.debug("starting the application");
+
         consoleOperator.printStartScreen(startScreen);
 
         String menuNavigation = Constants.EMPTY_STRING;
@@ -46,9 +48,13 @@ public class Screen {
 
             MenuOption menuOption = null;
             while (menuOption == null) {
+                logger.debug("asking user to choose  option");
                 menuOption = getOptionFromList(inputReader.readUserInteger());
             }
+            logger.debug("Geting responce from option - {}", menuOption.getName());
             setResultScreen(menuOption.execute());
+
+            logger.debug("Printing result");
             consoleOperator.printResultScreen(resultScreen, menuOperations);
 
             menuNavigation = inputReader.readUserInput();
@@ -86,7 +92,7 @@ public class Screen {
 
             lines.add(builder.toString());
         }
-
+        logger.debug("Create start screen");
         return lines;
     }
 

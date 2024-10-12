@@ -19,30 +19,36 @@ public class ConsoleOperator {
     }
 
     public void printStartScreen(List<String> startScreen) {
+        logger.info("Printing start screen to console");
         clearConsole();
         printToConsole(startScreen);
     }
 
     public void printResultScreen(List<String> resultScreen, List<String> menuOperations) {
+        logger.debug("Printing result screen to console");
         clearConsole();
         printToConsole(resultScreen);
         printToConsole(menuOperations);
     }
 
     public Integer askForMaxStudentsInGroup() {
+        logger.info("asking user to provide max num of students in group");
         System.out.print("Please enter the maximum number of students for the group: ");
         return inputReader.readUserInteger();
     }
 
     public String askForCourseName() {
+        logger.info("asking user to provide course name to find");
 
         System.out.print("Please enter course name you want to find: ");
         return inputReader.readUserInput();
     }
 
     public Student askForNewStudentInfo() {
+
         Student newStudent = new Student();
         while (newStudent.getFirstName() == null) {
+            logger.debug("asking for student first name");
             try {
                 System.out.print("Please enter student first name: ");
                 newStudent.setFirstName(inputReader.readUserInput());
@@ -52,6 +58,7 @@ public class ConsoleOperator {
         }
 
         while (newStudent.getLastName() == null) {
+            logger.debug("asking for student last name");
             try {
                 System.out.print("Please enter student last name: ");
                 newStudent.setLastName(inputReader.readUserInput());
@@ -59,25 +66,33 @@ public class ConsoleOperator {
                 System.out.println(e.getMessage());
             }
         }
-
+        logger.debug("asking for student groupId");
         System.out.print("Please enter groupId for student: ");
         newStudent.setGroupId(inputReader.readUserInteger());
+
+        logger.info("User provided new student: \n name - {} {} | groupId - {}", newStudent.getFirstName(),
+                newStudent.getLastName(), newStudent.getGroupId());
 
         return newStudent;
     }
 
     public int askForStudentID() {
+        logger.info("asking for studentId to delete");
         System.out.println("Please enter student Id you want to delete: ");
         return inputReader.readUserInteger();
     }
 
     public int askToChooseCourseId(List<String> formattedCoursesList) {
+        logger.info("asking user to choose courseId from list");
+
         printToConsole(formattedCoursesList);
         System.out.print("Select course: ");
         return inputReader.readUserInteger();
     }
 
     public int askToChooseStudentId(List<String> formattedStudentList) {
+        logger.info("Asking student to choose student from list");
+
         printToConsole(formattedStudentList);
         System.out.print("Select student: ");
         return inputReader.readUserInteger();

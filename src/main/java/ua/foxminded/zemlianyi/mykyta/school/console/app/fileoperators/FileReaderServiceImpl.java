@@ -26,7 +26,7 @@ public class FileReaderServiceImpl implements FileReaderService {
                 logger.info("Reading file from file system: {}", file.getAbsolutePath());
                 return Files.readAllLines(file.toPath(), StandardCharsets.UTF_8);
             } else {
-                logger.info("File not found in file system, trying to load from classpath: {}", file.getName());
+                logger.warn("File not found in file system");
                 return loadFromClasspath(file.getName());
             }
         } catch (IOException e) {
@@ -37,6 +37,7 @@ public class FileReaderServiceImpl implements FileReaderService {
     }
 
     private List<String> loadFromClasspath(String fileName) throws IOException {
+        logger.info("Trying to load from classpath: {}", fileName);
         ClassLoader classLoader = getClass().getClassLoader();
         try (InputStream inputStream = classLoader.getResourceAsStream(fileName)) {
             if (inputStream == null) {

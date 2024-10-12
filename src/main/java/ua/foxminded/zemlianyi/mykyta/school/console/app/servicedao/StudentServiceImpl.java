@@ -57,6 +57,7 @@ public class StudentServiceImpl implements StudentService {
             throw new IllegalArgumentException(Constants.STUDENT_OBJECT_INVALID_MSG);
         }
         try {
+            logger.info("Trying to add new student: {} {}", student.getFirstName(), student.getLastName());
             return studentDbManager.addNewStudent(student);
         } catch (DataAccessException e) {
             logger.error(Constants.DAO_EXCEPTION, e.getMessage());
@@ -90,6 +91,7 @@ public class StudentServiceImpl implements StudentService {
             throw new IllegalArgumentException(Constants.STUDENT_OBJECT_INVALID_MSG);
         }
         try {
+            logger.info("assigning student {} to group {}", student.getStudentId(), student.getGroupId());
             return studentDbManager.assignStudentToGroup(student);
         } catch (DataAccessException e) {
             logger.error(Constants.DAO_EXCEPTION, e.getMessage());
@@ -124,6 +126,7 @@ public class StudentServiceImpl implements StudentService {
             throw new IllegalArgumentException(Constants.STUDENT_OBJECT_INVALID_MSG);
         }
         try {
+            logger.info("assigning student {} to courses {}", student.getStudentId(), student.getCourseIdList());
             int[][] rowsAffectedArr = studentDbManager.assignStudentToCourses(student);
             if (rowsAffectedArr != null) {
                 return calculateTotalRowsAffected(rowsAffectedArr);
@@ -143,6 +146,7 @@ public class StudentServiceImpl implements StudentService {
 
     @Override
     public int removeStudentFromCourse(Integer studentId, Integer courseId) {
+        logger.info("Removing student {} from course {}", studentId, courseId);
         if (studentId == null) {
             logger.error(Constants.STUDENT_ID_NULL_MSG);
             throw new IllegalArgumentException(Constants.STUDENT_ID_NULL_MSG);
@@ -162,6 +166,7 @@ public class StudentServiceImpl implements StudentService {
 
     @Override
     public List<Student> findStudentsByCourseName(String courseName) {
+        logger.info("Searching for students in course {}", courseName);
         if (courseName == null || courseName.isEmpty() || courseName.isBlank()) {
             throw new IllegalArgumentException(Constants.EMPTY_COURSE_NAME_EXCEPTION);
         }
@@ -175,6 +180,7 @@ public class StudentServiceImpl implements StudentService {
 
     @Override
     public int deleteStudent(Integer studentId) {
+        logger.info("Removing student with ID: {}", studentId);
         if (studentId == null) {
             logger.error(Constants.STUDENT_ID_NULL_MSG);
             throw new IllegalArgumentException(Constants.STUDENT_ID_NULL_MSG);
@@ -194,6 +200,7 @@ public class StudentServiceImpl implements StudentService {
 
     @Override
     public List<Student> findStudentsThatAreNotOnCourse(Integer courseId) {
+        logger.info("Searching for students with courseId: {}", courseId);
         if (courseId == null) {
             logger.error(Constants.STUDENT_ID_NULL_MSG);
             throw new IllegalArgumentException(Constants.COURSE_ID_NULL_MSG);
@@ -208,6 +215,7 @@ public class StudentServiceImpl implements StudentService {
 
     @Override
     public Student findById(Integer studentId) {
+        logger.info("Searching for student with ID: {}", studentId);
         if (studentId == null) {
             logger.error(Constants.STUDENT_ID_NULL_MSG);
             throw new IllegalArgumentException(Constants.STUDENT_ID_NULL_MSG);

@@ -13,6 +13,8 @@ public class Constants {
     public static final String DAO_EXCEPTION = "Error when executing query - {}";
     public static final String LOGGER_DB_CLOSE_CONNECTION_ERROR_MSG = "Unable to close connection or statement - {}: {}, {}";
     public static final String LOGGER_DB_EXECUTION_INFO_MSG = "executing prepared statement - {}";
+    public static final String UPDATE_SUCCESS_LOG = "jdbcTemplate affected {} rows. Update successfull";
+    public static final String UPDATE_ERROR_LOG = "jdbcTemplate affected {} rows. Update failed";
 
     public static final int STUDENT_LIST_MAX_CAPACITY = 200;
     public static final int GROUP_LIST_MAX_CAPACITY = 10;

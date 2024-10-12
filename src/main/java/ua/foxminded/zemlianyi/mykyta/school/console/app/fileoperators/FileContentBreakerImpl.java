@@ -15,6 +15,7 @@ public class FileContentBreakerImpl implements FileContentBreaker {
 
     @Override
     public List<String> breakQueryFile(List<String> queryFileContent) {
+        logger.info("Breaking file content into queries");
         if (queryFileContent == null) {
             logger.error("query file content is null");
             throw new IllegalArgumentException("query file content is null");

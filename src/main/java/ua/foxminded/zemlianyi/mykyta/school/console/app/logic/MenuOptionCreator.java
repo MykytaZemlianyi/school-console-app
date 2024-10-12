@@ -4,6 +4,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.springframework.stereotype.Service;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Student;
@@ -11,6 +13,7 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.ui.ConsoleOperator;
 
 @Service
 public class MenuOptionCreator {
+    private static Logger logger = LogManager.getLogger(MenuOptionCreator.class.getName());
     ResponseService responseService;
     ConsoleOperator consoleOperator;
 
@@ -20,6 +23,7 @@ public class MenuOptionCreator {
     }
 
     public Map<Integer, MenuOption> createStartMenu() {
+        logger.info("creating start menu options");
         Map<Integer, MenuOption> optionList = new LinkedHashMap<>();
 
         MenuOption option1 = new MenuOption("Find all groups with less or equal students’ number", () -> {

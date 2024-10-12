@@ -5,6 +5,8 @@ import java.sql.Statement;
 import java.sql.Types;
 import java.util.List;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
@@ -15,6 +17,7 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Constants;
 
 @Repository
 public class StudentDbManagerImpl implements StudentDbManager {
+    private static Logger logger = LogManager.getLogger(StudentDbManagerImpl.class);
     private final JdbcTemplate jdbcTemplate;
     private final RowMapper<Student> studentMapper;
 
@@ -44,15 +47,19 @@ public class StudentDbManagerImpl implements StudentDbManager {
 
             if (newStudent.getGroupId() == null) {
                 ps.setNull(3, Types.INTEGER);
+                logger.debug("GroupId is set to null");
             } else {
                 ps.setInt(3, newStudent.getGroupId());
+                logger.debug("GroupId is set to {}", newStudent.getGroupId());
             }
             return ps;
         }, keyHolder);
         if (rowsAffected != 0) {
+            logger.debug(Constants.UPDATE_SUCCESS_LOG, rowsAffected);
             newStudent.setStudentId((Integer) keyHolder.getKey());
             return newStudent;
         } else {
+            logger.debug(Constants.UPDATE_ERROR_LOG, rowsAffected);
             return null;
         }
     }

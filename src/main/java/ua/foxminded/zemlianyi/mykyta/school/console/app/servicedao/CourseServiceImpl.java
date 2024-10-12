@@ -26,6 +26,7 @@ public class CourseServiceImpl implements CourseService {
 
     @Override
     public Course addNewCourse(Course course) {
+        logger.info("Adding new course - {}", course);
         if (course == null || !course.verify()) {
             logger.warn(Constants.COURSE_OBJECT_INVALID_MSG);
             throw new IllegalArgumentException(Constants.COURSE_OBJECT_INVALID_MSG);
@@ -61,6 +62,7 @@ public class CourseServiceImpl implements CourseService {
 
     @Override
     public List<Course> getCourses() {
+        logger.info("Getting courses");
         List<Course> courseList = new ArrayList<>();
         try {
             courseList = courseDbManager.getCourses();
@@ -72,6 +74,7 @@ public class CourseServiceImpl implements CourseService {
 
     @Override
     public List<Course> getCoursesForStudent(Integer studentId) {
+        logger.info("getting courses for student with ID: {}", studentId);
         List<Course> courseList = new ArrayList<>();
         try {
             courseList = courseDbManager.getCoursesForStudent(studentId);

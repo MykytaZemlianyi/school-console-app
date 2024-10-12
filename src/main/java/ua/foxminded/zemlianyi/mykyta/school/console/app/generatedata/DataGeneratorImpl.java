@@ -100,7 +100,8 @@ public class DataGeneratorImpl implements DataGenerator {
             course.setCourseDescription(generateDescription(Constants.COURSE_DESCRIPTION_WORD_COUNT));
             courseList.add(course);
 
-            logger.info("creating course - , name: {}", course.getName());
+            logger.info("creating course \n name: {}, description: {}", course.getName(),
+                    course.getCourseDescription());
         }
         return courseList;
     }
@@ -143,6 +144,7 @@ public class DataGeneratorImpl implements DataGenerator {
             Student currentStudent = studentList.get(i);
             Integer randomGroupIndex = null;
 
+            logger.debug("Picking group for student {}", currentStudent.getStudentId());
             while (randomGroupIndex == null) {
                 Integer potentialGroupIndex = random.getRandomValue(groupList.size());
 
@@ -157,10 +159,10 @@ public class DataGeneratorImpl implements DataGenerator {
                             potentialGroup.getStudentIds().size());
                 }
             }
-
             Group selectedGroup = groupList.get(randomGroupIndex);
             currentStudent.setGroupId(selectedGroup.getGroupId());
             selectedGroup.addStudentId(currentStudent.getStudentId());
+            logger.debug("assign student {} to group {}", currentStudent.getGroupId(), selectedGroup.getGroupId());
             studentList.set(i, currentStudent);
             groupList.set(randomGroupIndex, selectedGroup);
         }
@@ -179,8 +181,11 @@ public class DataGeneratorImpl implements DataGenerator {
 
         for (int i = 0; i < studentList.size(); i++) {
             Student currentStudent = studentList.get(i);
+
             int randomCourseCountForStudent = Constants.MIN_COURSES_FOR_STUDENT
                     + random.getRandomValue(Constants.MAX_COURSES_FOR_STUDENT);
+            logger.debug("Picking {} courses for student {}", randomCourseCountForStudent,
+                    currentStudent.getStudentId());
             while (currentStudent.getCourseIdList().size() < randomCourseCountForStudent) {
                 int randomCourseIndex = random.getRandomValue(courseList.size());
                 Course chosenCourse = courseList.get(randomCourseIndex);
@@ -190,6 +195,9 @@ public class DataGeneratorImpl implements DataGenerator {
                     chosenCourse.addStudentId(currentStudent.getStudentId());
                     studentList.set(i, currentStudent);
                     courseList.set(randomCourseIndex, chosenCourse);
+
+                    logger.debug("assign student {} to courses {}", currentStudent.getStudentId(),
+                            currentStudent.getCourseIdList());
                 }
             }
         }

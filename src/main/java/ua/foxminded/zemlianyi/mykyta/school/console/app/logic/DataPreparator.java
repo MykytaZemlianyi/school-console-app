@@ -18,6 +18,7 @@ public class DataPreparator {
     private static Logger logger = LogManager.getLogger(DataPreparator.class.getName());
 
     public List<String> prepareStudentInGroupList(List<Group> groupList) {
+        logger.info("Preparing groupList to be printed");
         if (groupList == null) {
             logger.error("groupList is null or empty");
             throw new IllegalArgumentException("groupList list is null or empty");
@@ -46,6 +47,7 @@ public class DataPreparator {
     }
 
     public List<String> prepareStudentListForStudentInCourse(List<Student> studentList) {
+        logger.info("Preparing studentList to be printed");
         if (studentList == null) {
             logger.error("studentList is null or empty");
             throw new IllegalArgumentException("studentList list is null or empty");
@@ -75,6 +77,7 @@ public class DataPreparator {
     }
 
     public List<String> prepareCourseListToPrint(List<Course> courseList) {
+        logger.info("Preparing courseList to be printed");
         if (courseList == null) {
             logger.error("courseList is null or empty");
             throw new IllegalArgumentException("courseList list is null or empty");

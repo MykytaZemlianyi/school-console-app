@@ -51,6 +51,7 @@ public class GroupServiceImpl implements GroupService {
 
     @Override
     public Group addNewGroup(Group group) {
+        logger.info("Adding new group - {}", group);
         if (group == null || !group.verifyName()) {
             logger.warn(Constants.GROUP_OBJECT_INVALID_MSG);
             throw new IllegalArgumentException(Constants.GROUP_OBJECT_INVALID_MSG);
@@ -65,6 +66,7 @@ public class GroupServiceImpl implements GroupService {
 
     @Override
     public List<Group> findGroupsWithStudentCount(int studentCount) {
+        logger.info("Searching for groups with less than {} student count", studentCount);
         List<Group> groups = new ArrayList<>();
         try {
             groups = groupDbManager.findGroupsWithStudentCount(studentCount);

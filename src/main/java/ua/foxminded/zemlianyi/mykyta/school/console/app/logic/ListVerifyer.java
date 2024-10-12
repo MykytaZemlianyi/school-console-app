@@ -17,5 +17,6 @@ public class ListVerifyer {
             logger.error("{} is null or empty", listName);
             throw new IllegalArgumentException(listName + " list is null or empty");
         }
+        logger.info("{} verified successfully", listName);
     }
 }
