@@ -50,7 +50,7 @@ public class ResponseService {
         List<String> lines = new ArrayList<>();
         try {
             studentService.deleteStudent(studentId);
-            lines.add("Student added successfully");
+            lines.add("Student deleted successfully");
         } catch (IllegalArgumentException e) {
             lines.add(e.getMessage());
         }

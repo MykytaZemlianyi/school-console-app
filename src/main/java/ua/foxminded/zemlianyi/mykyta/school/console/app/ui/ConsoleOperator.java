@@ -91,7 +91,7 @@ public class ConsoleOperator {
     }
 
     public int askToChooseStudentId(List<String> formattedStudentList) {
-        logger.info("Asking student to choose student from list");
+        logger.info("Asking user to choose student from list");
 
         printToConsole(formattedStudentList);
         System.out.print("Select student: ");
