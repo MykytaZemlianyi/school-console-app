@@ -91,7 +91,7 @@ public class StudentServiceImpl implements StudentService {
             throw new IllegalArgumentException(Constants.STUDENT_OBJECT_INVALID_MSG);
         }
         try {
-            logger.info("assigning student {} to group {}", student.getStudentId(), student.getGroupId());
+            logger.info("Assigning student {} to group {}", student.getStudentId(), student.getGroupId());
             return studentDbManager.assignStudentToGroup(student);
         } catch (DataAccessException e) {
             logger.error(Constants.DAO_EXCEPTION, e.getMessage());
@@ -126,9 +126,10 @@ public class StudentServiceImpl implements StudentService {
             throw new IllegalArgumentException(Constants.STUDENT_OBJECT_INVALID_MSG);
         }
         try {
-            logger.info("assigning student {} to courses {}", student.getStudentId(), student.getCourseIdList());
+            logger.info("Assigning student {} to courses {}", student.getStudentId(), student.getCourseIdList());
             int[][] rowsAffectedArr = studentDbManager.assignStudentToCourses(student);
             if (rowsAffectedArr != null) {
+                logger.info("Student assigned to the course successfully");
                 return calculateTotalRowsAffected(rowsAffectedArr);
             } else {
                 return 0;
@@ -190,6 +191,7 @@ public class StudentServiceImpl implements StudentService {
             if (rowsAffected == 0) {
                 throw new IllegalArgumentException(Constants.DELETE_STUDENT_ERROR);
             }
+            logger.debug("Student {} deleted", studentId);
             return rowsAffected;
         } catch (DataAccessException e) {
             logger.error(Constants.DAO_EXCEPTION, e.getMessage());

@@ -35,7 +35,7 @@ public class Screen {
     }
 
     public void start() {
-        logger.debug("starting the application");
+        logger.info("starting the application");
 
         consoleOperator.printStartScreen(startScreen);
 
@@ -43,6 +43,7 @@ public class Screen {
         while (!menuNavigation.equals(Constants.QUIT)) {
 
             if (menuNavigation.equals(Constants.BACK)) {
+                logger.info("Chosen back option");
                 consoleOperator.printStartScreen(startScreen);
             }
 
@@ -60,6 +61,7 @@ public class Screen {
             menuNavigation = inputReader.readUserInput();
         }
 
+        logger.info("Quitting the program");
     }
 
     public List<String> getStartScreen() {
@@ -79,6 +81,7 @@ public class Screen {
     }
 
     private List<String> createStartScreen() {
+        logger.info("Creating start screen");
         List<String> lines = new ArrayList<>();
 
         for (int i = 1; i <= optionList.size(); i++) {
@@ -92,7 +95,6 @@ public class Screen {
 
             lines.add(builder.toString());
         }
-        logger.debug("Create start screen");
         return lines;
     }
 
