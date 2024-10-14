@@ -51,7 +51,7 @@ public class GroupDbManagerImpl implements GroupDbManager {
 
         if (rowsAffected != 0) {
             updatedGroup.setGroupId((Integer) keyHolder.getKey());
-            logger.debug(Constants.UPDATE_SUCCESS_LOG, rowsAffected);
+            logger.debug(Constants.UPDATE_SUCCESS_LOG, rowsAffected, updatedGroup.getGroupId());
             return updatedGroup;
         } else {
             logger.debug(Constants.UPDATE_ERROR_LOG, rowsAffected);

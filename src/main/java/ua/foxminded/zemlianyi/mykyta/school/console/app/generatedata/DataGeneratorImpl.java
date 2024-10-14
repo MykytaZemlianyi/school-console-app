@@ -81,8 +81,6 @@ public class DataGeneratorImpl implements DataGenerator {
         int num = 10 + random.getRandomValue(Constants.GROUP_NAME_MAX_INT);
         group.setGroupName(String.format(Constants.GROUP_NAME_FORMAT, char1, char2, num));
 
-        logger.info("creating group -  name: {}", group.getGroupName());
-
         return group;
     }
 
@@ -197,7 +195,7 @@ public class DataGeneratorImpl implements DataGenerator {
                     studentList.set(i, currentStudent);
                     courseList.set(randomCourseIndex, chosenCourse);
 
-                    logger.debug("assign student {} to courses {}", currentStudent.getStudentId(),
+                    logger.info("assign student {} to courses {}", currentStudent.getStudentId(),
                             currentStudent.getCourseIdList());
                 }
             }

@@ -55,8 +55,9 @@ public class StudentDbManagerImpl implements StudentDbManager {
             return ps;
         }, keyHolder);
         if (rowsAffected != 0) {
-            logger.debug(Constants.UPDATE_SUCCESS_LOG, rowsAffected);
             newStudent.setStudentId((Integer) keyHolder.getKey());
+            logger.debug("Student ID - {}", student.getStudentId());
+            logger.debug(Constants.UPDATE_SUCCESS_LOG, rowsAffected);
             return newStudent;
         } else {
             logger.debug(Constants.UPDATE_ERROR_LOG, rowsAffected);

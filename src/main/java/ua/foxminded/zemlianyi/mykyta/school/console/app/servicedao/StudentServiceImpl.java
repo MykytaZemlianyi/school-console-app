@@ -40,7 +40,6 @@ public class StudentServiceImpl implements StudentService {
         return studentList.stream().map(student -> {
             try {
                 return addNewStudent(student);
-
             } catch (IllegalArgumentException e) {
                 logger.warn(Constants.STUDENT_OBJECT_SKIP_MSG, student, e);
                 return null;
@@ -60,7 +59,6 @@ public class StudentServiceImpl implements StudentService {
             logger.info("Trying to add new student: {} {}", student.getFirstName(), student.getLastName());
             return studentDbManager.addNewStudent(student);
         } catch (DataAccessException e) {
-            logger.error(Constants.DAO_EXCEPTION, e.getMessage());
             throw new IllegalArgumentException(Constants.ADD_STUDENT_ERROR);
         }
     }
@@ -135,7 +133,6 @@ public class StudentServiceImpl implements StudentService {
                 return 0;
             }
         } catch (DataAccessException e) {
-            logger.error(Constants.DAO_EXCEPTION, e.getMessage());
             throw new IllegalArgumentException(Constants.DAO_EXCEPTION);
         }
     }
@@ -159,7 +156,6 @@ public class StudentServiceImpl implements StudentService {
         try {
             return studentDbManager.removeStudentFromCourse(studentId, courseId);
         } catch (DataAccessException e) {
-            logger.error(Constants.DAO_EXCEPTION, e.getMessage());
             throw new IllegalArgumentException(Constants.DAO_EXCEPTION);
         }
 
@@ -194,7 +190,6 @@ public class StudentServiceImpl implements StudentService {
             logger.debug("Student {} deleted", studentId);
             return rowsAffected;
         } catch (DataAccessException e) {
-            logger.error(Constants.DAO_EXCEPTION, e.getMessage());
             throw new IllegalArgumentException(Constants.DELETE_STUDENT_ERROR);
         }
 
@@ -225,7 +220,6 @@ public class StudentServiceImpl implements StudentService {
         try {
             return studentDbManager.findById(studentId);
         } catch (DataAccessException e) {
-            logger.error(Constants.DAO_EXCEPTION, e.getMessage());
             throw new IllegalArgumentException(e.getMessage());
         }
     }

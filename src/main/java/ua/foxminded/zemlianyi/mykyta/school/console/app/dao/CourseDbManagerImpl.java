@@ -47,7 +47,7 @@ public class CourseDbManagerImpl implements CourseDbManager {
 
         if (rowsAffected != 0) {
             updatedCourse.setCourseId((Integer) keyHolder.getKey());
-            logger.debug(Constants.UPDATE_SUCCESS_LOG, rowsAffected);
+            logger.debug(Constants.UPDATE_SUCCESS_LOG, rowsAffected, updatedCourse.getCourseId());
             return updatedCourse;
         } else {
             logger.debug(Constants.UPDATE_ERROR_LOG, rowsAffected);

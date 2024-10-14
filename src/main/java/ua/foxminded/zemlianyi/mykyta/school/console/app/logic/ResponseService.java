@@ -44,6 +44,7 @@ public class ResponseService {
             studentService.addNewStudent(newStudent);
             lines.add("Student added successfully");
         } catch (IllegalArgumentException e) {
+            logger.error(e.getMessage());
             lines.add(e.getMessage());
         }
         return lines;
@@ -55,6 +56,7 @@ public class ResponseService {
             studentService.deleteStudent(studentId);
             lines.add("Student deleted successfully");
         } catch (IllegalArgumentException e) {
+            logger.error(e.getMessage());
             lines.add(e.getMessage());
         }
         return lines;

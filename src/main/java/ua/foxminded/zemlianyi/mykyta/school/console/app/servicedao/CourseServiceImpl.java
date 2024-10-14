@@ -26,15 +26,14 @@ public class CourseServiceImpl implements CourseService {
 
     @Override
     public Course addNewCourse(Course course) {
-        logger.info("Adding new course - {}", course);
         if (course == null || !course.verify()) {
             logger.warn(Constants.COURSE_OBJECT_INVALID_MSG);
             throw new IllegalArgumentException(Constants.COURSE_OBJECT_INVALID_MSG);
         }
         try {
+            logger.info("Adding new course - {}", course.getName());
             return courseDbManager.addNewCourse(course);
         } catch (DataAccessException e) {
-            logger.error(Constants.DAO_EXCEPTION, e.getMessage());
             throw new IllegalArgumentException(Constants.ADD_COURSE_ERROR);
         }
     }
