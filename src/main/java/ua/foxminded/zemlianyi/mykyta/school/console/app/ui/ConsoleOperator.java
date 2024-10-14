@@ -25,7 +25,7 @@ public class ConsoleOperator {
     }
 
     public void printResultScreen(List<String> resultScreen, List<String> menuOperations) {
-        logger.debug("Printing result screen to console");
+        logger.info("Printing result screen to console");
         clearConsole();
         printToConsole(resultScreen);
         printToConsole(menuOperations);
@@ -48,7 +48,7 @@ public class ConsoleOperator {
 
         Student newStudent = new Student();
         while (newStudent.getFirstName() == null) {
-            logger.debug("Asking for student first name");
+            logger.info("Asking for student first name");
             try {
                 System.out.print("Please enter student first name: ");
                 newStudent.setFirstName(inputReader.readUserInput());
@@ -58,7 +58,7 @@ public class ConsoleOperator {
         }
 
         while (newStudent.getLastName() == null) {
-            logger.debug("Asking for student last name");
+            logger.info("Asking for student last name");
             try {
                 System.out.print("Please enter student last name: ");
                 newStudent.setLastName(inputReader.readUserInput());
@@ -66,7 +66,7 @@ public class ConsoleOperator {
                 System.out.println(e.getMessage());
             }
         }
-        logger.debug("Asking for student groupId");
+        logger.info("Asking for student groupId");
         System.out.print("Please enter groupId for student: ");
         newStudent.setGroupId(inputReader.readUserInteger());
 
