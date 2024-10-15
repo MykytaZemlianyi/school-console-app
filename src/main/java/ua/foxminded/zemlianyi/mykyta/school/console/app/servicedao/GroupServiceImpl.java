@@ -51,12 +51,12 @@ public class GroupServiceImpl implements GroupService {
 
     @Override
     public Group addNewGroup(Group group) {
-        logger.info("Adding new group - {}", group);
         if (group == null || !group.verifyName()) {
             logger.warn(Constants.GROUP_OBJECT_INVALID_MSG);
             throw new IllegalArgumentException(Constants.GROUP_OBJECT_INVALID_MSG);
         }
         try {
+            logger.info("Adding new group - {}", group.getGroupName());
             return groupDbManager.addNewGroup(group);
         } catch (DataAccessException e) {
             throw new IllegalArgumentException(Constants.ADD_GROUP_ERROR);
