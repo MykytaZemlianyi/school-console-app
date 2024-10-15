@@ -4,14 +4,37 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Constants;
 
+@Entity
+@Table(name = "students")
 public class Student {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer studentId;
-    private Integer groupId;
-    private List<Integer> courseIdList = new ArrayList<>();
+
+    @Column(name = "student_first_name")
     private String firstName;
+
+    @Column(name = "student_last_name")
     private String lastName;
+
+    @ManyToOne
+    @JoinColumn(name = "group_id")
+    private Integer groupId;
+
+    @ManyToOne(cascade = CascadeType.ALL)
+    private List<Integer> courseIdList = new ArrayList<>();
 
     public Integer getStudentId() {
         return studentId;
@@ -47,8 +70,12 @@ public class Student {
         this.lastName = lastName;
     }
 
-    public boolean verify() {
-        return (this.firstName != null && this.lastName != null);
+    public Integer getGroupId() {
+        return groupId;
+    }
+
+    public void setGroupId(Integer groupId) {
+        this.groupId = groupId;
     }
 
     public List<Integer> getCourseIdList() {
@@ -63,12 +90,8 @@ public class Student {
         this.courseIdList.add(courseId);
     }
 
-    public Integer getGroupId() {
-        return groupId;
-    }
-
-    public void setGroupId(Integer groupId) {
-        this.groupId = groupId;
+    public boolean verify() {
+        return (this.firstName != null && this.lastName != null);
     }
 
     @Override

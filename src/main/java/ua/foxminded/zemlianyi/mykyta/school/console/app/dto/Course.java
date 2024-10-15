@@ -4,12 +4,26 @@ import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.ManyToOne;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Constants;
 
+@Entity
 public class Course {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int courseId;
+    @Column(name = "course_name")
     private String name;
+    @Column(name = "course_description")
     private String description;
+    @ManyToOne(cascade = CascadeType.ALL)
     private Set<Integer> studentIds;
 
     public Course() {
