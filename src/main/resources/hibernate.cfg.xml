@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE hibernate-configuration PUBLIC
+        "-//Hibernate/Hibernate Configuration DTD 3.0//EN"
+        "http://hibernate.org/dtd/hibernate-configuration-3.0.dtd">
+
+
+<hibernate-configuration>
+    <session-factory>
+        <property name="dialect">org.hibernate.dialect.PostgreSQLDialect</property>
+        <property name="connection.url">${PG_DB_URL}</property>
+        <property name="connection.username">${PG_DB_USERNAME}</property>
+        <property name="connection.password">${PG_DB_PASSWORD}</property>
+    </session-factory>
+</hibernate-configuration>
