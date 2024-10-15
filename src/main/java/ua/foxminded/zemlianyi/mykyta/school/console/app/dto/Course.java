@@ -23,11 +23,7 @@ public class Course {
     @Column(name = "course_description")
     private String description;
     @ManyToOne(cascade = CascadeType.ALL)
-    private Set<Integer> studentIds;
-
-    public Course() {
-        this.studentIds = new HashSet<>();
-    }
+    private Set<Integer> studentIds = new HashSet<>();
 
     public int getCourseId() {
         return courseId;

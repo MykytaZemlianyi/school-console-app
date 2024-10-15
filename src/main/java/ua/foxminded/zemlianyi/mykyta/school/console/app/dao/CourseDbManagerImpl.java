@@ -11,6 +11,8 @@ import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.stereotype.Component;
 
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Course;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Constants;
 
@@ -19,6 +21,9 @@ public class CourseDbManagerImpl implements CourseDbManager {
     private static Logger logger = LogManager.getLogger(CourseDbManagerImpl.class);
     private final JdbcTemplate jdbcTemplate;
     private final RowMapper<Course> courseMapper;
+
+    @PersistenceContext
+    private EntityManager em;
 
     public CourseDbManagerImpl(JdbcTemplate jdbcTemplate, RowMapper<Course> courseMapper) {
         this.jdbcTemplate = jdbcTemplate;
@@ -53,6 +58,10 @@ public class CourseDbManagerImpl implements CourseDbManager {
             logger.debug(Constants.UPDATE_ERROR_LOG, rowsAffected);
             return null;
         }
+    }
+
+    public Course addNewCourseH(Course course) {
+
     }
 
     /**

@@ -10,5 +10,15 @@
         <property name="connection.url">${PG_DB_URL}</property>
         <property name="connection.username">${PG_DB_USERNAME}</property>
         <property name="connection.password">${PG_DB_PASSWORD}</property>
+
+        <mapping
+            class="ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Student.java" />
+
+        <mapping
+            class="ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Group.java" />
+
+        <mapping
+            class="ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Course.java" />
+
     </session-factory>
 </hibernate-configuration>
