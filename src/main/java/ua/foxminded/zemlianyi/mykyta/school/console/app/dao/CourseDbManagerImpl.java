@@ -7,11 +7,11 @@ import org.apache.logging.log4j.Logger;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityTransaction;
 import jakarta.persistence.PersistenceContext;
-import jakarta.transaction.Transactional;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Course;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Constants;
 
@@ -56,8 +56,9 @@ public class CourseDbManagerImpl implements CourseDbManager {
      *         its ID and name.
      */
     @Override
+    @Transactional(readOnly = true)
     public List<Course> getCourses() {
-        return jdbcTemplate.query(Constants.GET_COURSE_TABLE, courseMapper);
+        return em.createQuery("SELECT c FROM Course c", Course.class).getResultList();
     }
 
     /**
