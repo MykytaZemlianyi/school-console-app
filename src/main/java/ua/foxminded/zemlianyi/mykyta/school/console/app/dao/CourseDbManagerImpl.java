@@ -1,22 +1,21 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.dao;
 
-import java.sql.PreparedStatement;
-import java.sql.Statement;
 import java.util.List;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
-import org.springframework.jdbc.support.GeneratedKeyHolder;
-import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Repository;
 
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityTransaction;
 import jakarta.persistence.PersistenceContext;
+import jakarta.transaction.Transactional;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Course;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Constants;
 
-@Component
+@Repository
 public class CourseDbManagerImpl implements CourseDbManager {
     private static Logger logger = LogManager.getLogger(CourseDbManagerImpl.class);
     private final JdbcTemplate jdbcTemplate;
@@ -39,30 +38,16 @@ public class CourseDbManagerImpl implements CourseDbManager {
      *         otherwise, returns the original course object.
      */
     @Override
+    @Transactional
     public Course addNewCourse(Course course) {
-        Course updatedCourse = course;
-        GeneratedKeyHolder keyHolder = new GeneratedKeyHolder();
-        int rowsAffected = jdbcTemplate.update(connection -> {
-            PreparedStatement ps = connection.prepareStatement(Constants.INSERT_INTO_COURSE,
-                    Statement.RETURN_GENERATED_KEYS);
-            ps.setString(1, updatedCourse.getName());
-            ps.setString(2, updatedCourse.getCourseDescription());
-            return ps;
-        }, keyHolder);
-
-        if (rowsAffected != 0) {
-            updatedCourse.setCourseId((Integer) keyHolder.getKey());
-            logger.debug(Constants.UPDATE_SUCCESS_LOG, rowsAffected, updatedCourse.getCourseId());
-            return updatedCourse;
-        } else {
-            logger.debug(Constants.UPDATE_ERROR_LOG, rowsAffected);
-            return null;
-        }
+        em.persist(course);
+        return course;
     }
-
-    public Course addNewCourseH(Course course) {
-
-    }
+//        Course updatedCourse = course;
+//        int courseId = em.createQuery(Constants.INSERT_INTO_COURSE).setParameter("courseName", course.getName())
+//                .setParameter("courseDescription", course.getCourseDescription()).executeUpdate();
+//        course.setCourseId(courseId);
+//        return updatedCourse;
 
     /**
      * Retrieves and returns a list of all courses from the database.

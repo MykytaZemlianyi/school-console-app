@@ -15,7 +15,7 @@ import jakarta.persistence.Table;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Constants;
 
 @Entity
-@Table(name = "groups")
+@Table(name = "groups", schema = "school_schema")
 public class Group {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
