@@ -20,8 +20,10 @@ public class Group {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int groupId;
+
     @Column(name = "group_name")
     private String groupName;
+
     @OneToMany(mappedBy = "group", cascade = CascadeType.ALL)
     private Set<Student> students = new HashSet<>();
 
@@ -78,11 +80,12 @@ public class Group {
         if (o == null || getClass() != o.getClass())
             return false;
         Group group = (Group) o;
-        return Objects.equals(groupName, group.groupName) && Objects.equals(groupId, group.groupId);
+        return Objects.equals(groupId, group.groupId);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(groupName, groupId);
+        return Objects.hash(groupId);
     }
+
 }
