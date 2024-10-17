@@ -161,7 +161,7 @@ public class DataGeneratorImpl implements DataGenerator {
             Group selectedGroup = groupList.get(randomGroupIndex);
             currentStudent.setGroupId(selectedGroup.getGroupId());
             selectedGroup.addStudentId(currentStudent.getStudentId());
-            logger.debug("assign student {} to group {}", currentStudent.getGroupId(), selectedGroup.getGroupId());
+            logger.debug("assign student {} to group {}", currentStudent.getGroup(), selectedGroup.getGroupId());
             studentList.set(i, currentStudent);
             groupList.set(randomGroupIndex, selectedGroup);
         }
@@ -185,18 +185,18 @@ public class DataGeneratorImpl implements DataGenerator {
                     + random.getRandomValue(Constants.MAX_COURSES_FOR_STUDENT);
             logger.debug("Picking {} courses for student {}", randomCourseCountForStudent,
                     currentStudent.getStudentId());
-            while (currentStudent.getCourseIdList().size() < randomCourseCountForStudent) {
+            while (currentStudent.getCourses().size() < randomCourseCountForStudent) {
                 int randomCourseIndex = random.getRandomValue(courseList.size());
                 Course chosenCourse = courseList.get(randomCourseIndex);
 
-                if (!currentStudent.getCourseIdList().contains(chosenCourse.getCourseId())) {
-                    currentStudent.addCourseId(chosenCourse.getCourseId());
+                if (!currentStudent.getCourses().contains(chosenCourse.getCourseId())) {
+                    currentStudent.addCourse(chosenCourse.getCourseId());
                     chosenCourse.addStudentId(currentStudent.getStudentId());
                     studentList.set(i, currentStudent);
                     courseList.set(randomCourseIndex, chosenCourse);
 
                     logger.info("assign student {} to courses {}", currentStudent.getStudentId(),
-                            currentStudent.getCourseIdList());
+                            currentStudent.getCourses());
                 }
             }
         }

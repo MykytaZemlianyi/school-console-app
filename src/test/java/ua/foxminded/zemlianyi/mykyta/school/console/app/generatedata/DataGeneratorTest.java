@@ -287,7 +287,7 @@ class DataGeneratorTest {
 
         dataGenerator.assignStudentsToCourses(studentList, courseList);
 
-        verify(student).addCourseId(course1.getCourseId());
+        verify(student).addCourse(course1.getCourseId());
         verify(course1).addStudentId(student.getStudentId());
     }
 
@@ -302,7 +302,7 @@ class DataGeneratorTest {
 
         Student student = spy(new Student());
         student.setStudentId(studentId);
-        student.setCourseIdList(courseIdList);
+        student.setCourses(courseIdList);
 
         List<Student> studentList = Arrays.asList(student);
 
@@ -318,10 +318,10 @@ class DataGeneratorTest {
         when(randomMock.getRandomValue(courseList.size())).thenReturn(0, 1);
         dataGenerator.assignStudentsToCourses(studentList, courseList);
 
-        verify(student, never()).addCourseId(course1Id);
+        verify(student, never()).addCourse(course1Id);
         verify(course1, never()).addStudentId(studentId);
 
-        verify(student).addCourseId(course2Id);
+        verify(student).addCourse(course2Id);
         verify(course2).addStudentId(studentId);
 
     }

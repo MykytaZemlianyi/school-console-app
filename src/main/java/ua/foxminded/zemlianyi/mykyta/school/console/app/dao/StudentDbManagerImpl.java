@@ -45,12 +45,12 @@ public class StudentDbManagerImpl implements StudentDbManager {
             ps.setString(1, newStudent.getFirstName());
             ps.setString(2, newStudent.getLastName());
 
-            if (newStudent.getGroupId() == null) {
+            if (newStudent.getGroup() == null) {
                 ps.setNull(3, Types.INTEGER);
                 logger.debug("GroupId is set to null");
             } else {
-                ps.setInt(3, newStudent.getGroupId());
-                logger.debug("GroupId is set to {}", newStudent.getGroupId());
+                ps.setInt(3, newStudent.getGroup().getGroupId());
+                logger.debug("GroupId is set to {}", newStudent.getGroup());
             }
             return ps;
         }, keyHolder);
@@ -72,7 +72,7 @@ public class StudentDbManagerImpl implements StudentDbManager {
      * @return
      */
     public int assignStudentToGroup(Student student) {
-        return jdbcTemplate.update(Constants.UPDATE_GROUP_ID_IN_STUDENT, student.getGroupId(), student.getStudentId());
+        return jdbcTemplate.update(Constants.UPDATE_GROUP_ID_IN_STUDENT, student.getGroup(), student.getStudentId());
     }
 
     /**
@@ -83,10 +83,10 @@ public class StudentDbManagerImpl implements StudentDbManager {
      *                IDs.
      */
     public int[][] assignStudentToCourses(Student student) {
-        return jdbcTemplate.batchUpdate(Constants.INSERT_INTO_STUDENT_COURSES, student.getCourseIdList(),
-                student.getCourseIdList().size(), (preparedStatement, courseId) -> {
+        return jdbcTemplate.batchUpdate(Constants.INSERT_INTO_STUDENT_COURSES, student.getCourses(),
+                student.getCourses().size(), (preparedStatement, course) -> {
                     preparedStatement.setInt(1, student.getStudentId());
-                    preparedStatement.setInt(2, courseId);
+                    preparedStatement.setInt(2, course.getCourseId());
                 });
 
     }

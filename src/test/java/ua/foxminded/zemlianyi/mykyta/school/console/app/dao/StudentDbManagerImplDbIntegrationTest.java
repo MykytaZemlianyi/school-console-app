@@ -73,7 +73,7 @@ class StudentDbManagerImplDbIntegrationTest {
 
         Student actualStudent = studentDbManager.addNewStudent(insertedStudent);
 
-        assertNull(actualStudent.getGroupId());
+        assertNull(actualStudent.getGroup());
 
     }
 
@@ -99,16 +99,16 @@ class StudentDbManagerImplDbIntegrationTest {
 
         studentDbManager.assignStudentToGroup(student);
 
-        Integer updatedGroupId = studentDbManager.findById(student.getStudentId()).getGroupId();
+        Integer updatedGroupId = studentDbManager.findById(student.getStudentId()).getGroup();
 
-        assertEquals(student.getGroupId(), updatedGroupId);
+        assertEquals(student.getGroup(), updatedGroupId);
 
     }
 
     @Test
     void assignStudentToCourses_shouldUpdateCourseIdForStudent_whenInputCorrectStudentId() {
         student.setStudentId(2);
-        student.setCourseIdList(Arrays.asList(2));
+        student.setCourses(Arrays.asList(2));
 
         studentDbManager.assignStudentToCourses(student);
 

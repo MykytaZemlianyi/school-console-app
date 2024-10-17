@@ -38,16 +38,10 @@ public class CourseDbManagerImpl implements CourseDbManager {
      *         otherwise, returns the original course object.
      */
     @Override
-    @Transactional
     public Course addNewCourse(Course course) {
         em.persist(course);
         return course;
     }
-//        Course updatedCourse = course;
-//        int courseId = em.createQuery(Constants.INSERT_INTO_COURSE).setParameter("courseName", course.getName())
-//                .setParameter("courseDescription", course.getCourseDescription()).executeUpdate();
-//        course.setCourseId(courseId);
-//        return updatedCourse;
 
     /**
      * Retrieves and returns a list of all courses from the database.
@@ -56,7 +50,6 @@ public class CourseDbManagerImpl implements CourseDbManager {
      *         its ID and name.
      */
     @Override
-    @Transactional(readOnly = true)
     public List<Course> getCourses() {
         return em.createQuery("SELECT c FROM Course c", Course.class).getResultList();
     }

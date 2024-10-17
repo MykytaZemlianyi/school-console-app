@@ -84,12 +84,12 @@ public class StudentServiceImpl implements StudentService {
     @Override
     public int assignStudentToGroup(Student student) {
 
-        if (student == null || student.getStudentId() == null || student.getGroupId() == null) {
+        if (student == null || student.getStudentId() == null || student.getGroup() == null) {
             logger.error(Constants.STUDENT_OBJECT_INVALID_MSG);
             throw new IllegalArgumentException(Constants.STUDENT_OBJECT_INVALID_MSG);
         }
         try {
-            logger.info("Assigning student {} to group {}", student.getStudentId(), student.getGroupId());
+            logger.info("Assigning student {} to group {}", student.getStudentId(), student.getGroup());
             return studentDbManager.assignStudentToGroup(student);
         } catch (DataAccessException e) {
             logger.error(Constants.DAO_EXCEPTION, e.getMessage());
@@ -118,13 +118,13 @@ public class StudentServiceImpl implements StudentService {
 
     @Override
     public int assignStudentToCourses(Student student) {
-        if (student == null || student.getStudentId() == null || student.getCourseIdList() == null
-                || student.getCourseIdList().isEmpty()) {
+        if (student == null || student.getStudentId() == null || student.getCourses() == null
+                || student.getCourses().isEmpty()) {
             logger.warn(Constants.STUDENT_OBJECT_INVALID_MSG);
             throw new IllegalArgumentException(Constants.STUDENT_OBJECT_INVALID_MSG);
         }
         try {
-            logger.info("Assigning student {} to courses {}", student.getStudentId(), student.getCourseIdList());
+            logger.info("Assigning student {} to courses {}", student.getStudentId(), student.getCourses());
             int[][] rowsAffectedArr = studentDbManager.assignStudentToCourses(student);
             if (rowsAffectedArr != null) {
                 logger.info("Student assigned to the course successfully");

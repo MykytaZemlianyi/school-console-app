@@ -22,8 +22,8 @@ public class Group {
     private int groupId;
     @Column(name = "group_name")
     private String groupName;
-    @OneToMany(mappedBy = "students", cascade = CascadeType.ALL)
-    private Set<Integer> studentIds = new HashSet<>();
+    @OneToMany(mappedBy = "group", cascade = CascadeType.ALL)
+    private Set<Student> students = new HashSet<>();
 
     public String getGroupName() {
         return groupName;
@@ -46,20 +46,20 @@ public class Group {
     }
 
     public int getStudentCount() {
-        return studentIds.size();
+        return students.size();
     }
 
-    public Set<Integer> getStudentIds() {
-        return studentIds;
+    public Set<Student> getStudentIds() {
+        return students;
     }
 
-    public void setStudentIds(Set<Integer> stidentIdList) {
-        this.studentIds = stidentIdList;
+    public void setStudentIds(Set<Student> students) {
+        this.students = students;
     }
 
-    public void addStudentId(Integer studentId) {
+    public void addStudentId(Student studentId) {
 
-        this.studentIds.add(studentId);
+        this.students.add(studentId);
     }
 
     public boolean verifyName() {

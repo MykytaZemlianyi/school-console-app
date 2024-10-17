@@ -27,7 +27,7 @@ public class Course {
     private String description;
 
     @ManyToMany(mappedBy = "courses")
-    private Set<Integer> studentIds = new HashSet<>();
+    private Set<Student> students = new HashSet<>();
 
     public int getCourseId() {
         return courseId;
@@ -51,12 +51,12 @@ public class Course {
         }
     }
 
-    public Set<Integer> getStudentIds() {
-        return studentIds;
+    public Set<Student> getStudentIds() {
+        return students;
     }
 
-    public void setStudentIds(Set<Integer> students) {
-        this.studentIds = students;
+    public void setStudentIds(Set<Student> students) {
+        this.students = students;
     }
 
     public String getCourseDescription() {
@@ -71,8 +71,8 @@ public class Course {
         }
     }
 
-    public void addStudentId(Integer newStudentId) {
-        this.studentIds.add(newStudentId);
+    public void addStudentId(Student newStudent) {
+        this.students.add(newStudent);
     }
 
     public boolean verify() {
@@ -92,7 +92,7 @@ public class Course {
 
     @Override
     public int hashCode() {
-        return Objects.hash(name, description, studentIds);
+        return Objects.hash(name, description, students);
     }
 
 }

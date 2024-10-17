@@ -77,7 +77,7 @@ public class ResponseService {
 
     private Student prepareStudent(int studentId, int courseId) {
         Student student = new Student();
-        student.addCourseId(courseId);
+        student.addCourse(courseId);
         student.setStudentId(studentId);
         return student;
     }

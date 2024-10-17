@@ -43,7 +43,7 @@ class StudentServiceImplTest {
         student.setLastName("Zemlianyi");
         student.setStudentId(1);
         student.setGroupId(10);
-        student.setCourseIdList(Arrays.asList(1, 2, 3));
+        student.setCourses(Arrays.asList(1, 2, 3));
     }
 
     @Test
@@ -214,7 +214,7 @@ class StudentServiceImplTest {
 
     @Test
     void assignStudentToCourse_shouldThrowIllegalArgumentException_whenStudentIdListIsNull() {
-        student.setCourseIdList(null);
+        student.setCourses(null);
 
         assertThrows(IllegalArgumentException.class, () -> {
             studentService.assignStudentToCourses(student);
@@ -224,7 +224,7 @@ class StudentServiceImplTest {
     @Test
     void assignStudentToCourse_shouldThrowIllegalArgumentException_whenStudentIdListIsEmpty() {
         List<Integer> emptyCourseIdList = new ArrayList<>();
-        student.setCourseIdList(emptyCourseIdList);
+        student.setCourses(emptyCourseIdList);
 
         assertThrows(IllegalArgumentException.class, () -> {
             studentService.assignStudentToCourses(student);

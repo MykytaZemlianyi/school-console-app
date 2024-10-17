@@ -1,8 +1,8 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.dto;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.HashSet;
 import java.util.Objects;
+import java.util.Set;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -32,11 +32,11 @@ public class Student {
 
     @ManyToOne(cascade = CascadeType.ALL)
     @JoinColumn(name = "group_id")
-    private Integer groupId;
+    private Group group;
 
     @ManyToMany(cascade = CascadeType.ALL)
     @JoinTable(name = "student_courses", joinColumns = @JoinColumn(name = "student_id"), inverseJoinColumns = @JoinColumn(name = "course_id"))
-    private List<Integer> courseIdList = new ArrayList<>();
+    private Set<Course> courses = new HashSet<>();
 
     public Integer getStudentId() {
         return studentId;
@@ -72,24 +72,24 @@ public class Student {
         this.lastName = lastName;
     }
 
-    public Integer getGroupId() {
-        return groupId;
+    public Group getGroup() {
+        return group;
     }
 
-    public void setGroupId(Integer groupId) {
-        this.groupId = groupId;
+    public void setGroupId(Group group) {
+        this.group = group;
     }
 
-    public List<Integer> getCourseIdList() {
-        return courseIdList;
+    public Set<Course> getCourses() {
+        return courses;
     }
 
-    public void setCourseIdList(List<Integer> courseIdList) {
-        this.courseIdList = courseIdList;
+    public void setCourses(Set<Course> courseIdList) {
+        this.courses = courseIdList;
     }
 
-    public void addCourseId(Integer courseId) {
-        this.courseIdList.add(courseId);
+    public void addCourse(Course course) {
+        this.courses.add(course);
     }
 
     public boolean verify() {
@@ -104,12 +104,12 @@ public class Student {
             return false;
         Student student = (Student) o;
         return Objects.equals(firstName, student.firstName) && Objects.equals(lastName, student.lastName)
-                && Objects.equals(studentId, student.studentId) && Objects.equals(groupId, student.groupId);
+                && Objects.equals(studentId, student.studentId) && Objects.equals(group, student.group);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(firstName, lastName, studentId, groupId);
+        return Objects.hash(firstName, lastName, studentId, group);
     }
 
 }

@@ -71,7 +71,7 @@ public class ConsoleOperator {
         newStudent.setGroupId(inputReader.readUserInteger());
 
         logger.info("User provided new student: \n name - {} {} | groupId - {}", newStudent.getFirstName(),
-                newStudent.getLastName(), newStudent.getGroupId());
+                newStudent.getLastName(), newStudent.getGroup());
 
         return newStudent;
     }

@@ -50,7 +50,7 @@ class StudentDbManagerImplTest {
         student.setLastName("Zemlianyi");
         student.setStudentId(1);
         student.setGroupId(10);
-        student.setCourseIdList(Arrays.asList(1, 2, 3));
+        student.setCourses(Arrays.asList(1, 2, 3));
 
     }
 
@@ -93,7 +93,7 @@ class StudentDbManagerImplTest {
         studentDbManager.assignStudentToGroup(student);
 
         verify(mockJdbcTemplate).update("UPDATE school_schema.students set group_id =? where student_id =?",
-                student.getGroupId(), student.getStudentId());
+                student.getGroup(), student.getStudentId());
     }
 
     @SuppressWarnings("unchecked")
@@ -103,7 +103,7 @@ class StudentDbManagerImplTest {
         List<Integer> courseList = Arrays.asList(2, 4);
 
         student.setStudentId(studentId);
-        student.setCourseIdList(courseList);
+        student.setCourses(courseList);
 
         studentDbManager.assignStudentToCourses(student);
 
