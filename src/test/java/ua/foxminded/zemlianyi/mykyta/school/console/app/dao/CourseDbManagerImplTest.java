@@ -1,22 +1,19 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.dao;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
-import static org.mockito.ArgumentMatchers.any;
+import static org.junit.Assert.assertThrows;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.verify;
 
-import java.util.Map;
-
+import org.hibernate.JDBCException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.core.PreparedStatementCreator;
-import org.springframework.jdbc.support.GeneratedKeyHolder;
-import org.springframework.jdbc.support.KeyHolder;
-
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.EntityTransaction;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Course;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.CourseMapper;
 
@@ -28,7 +25,12 @@ class CourseDbManagerImplTest {
     CourseMapper courseMapper;
 
     @Mock
-    JdbcTemplate mockJdbcTemplate = mock(JdbcTemplate.class);
+    EntityManagerFactory entityManagerFactory = mock(EntityManagerFactory.class);
+
+    @Mock
+    EntityManager mockEntityManager = mock(EntityManager.class);
+    @Mock
+    EntityTransaction mockTransaction = mock(EntityTransaction.class);
 
     Course course;
 
@@ -39,38 +41,41 @@ class CourseDbManagerImplTest {
         course.setName("very good course");
         course.setCourseDescription("description of course");
 
-        courseDbManager = new CourseDbManagerImpl(mockJdbcTemplate, courseMapper);
+        courseDbManager = new CourseDbManagerImpl(entityManagerFactory);
+
+        doReturn(mockEntityManager).when(entityManagerFactory).createEntityManager();
+        doReturn(mockTransaction).when(mockEntityManager).getTransaction();
 
     }
 
     @Test
-    void addNewCourse_shouldReturnCorrectCourse_whenJdbcTemplateReturnsCorrectGeneratedKeys() {
-        Course insertCourse = course;
-        Course expectedCourse = course;
-        expectedCourse.setCourseId(1);
-        
-        GeneratedKeyHolder keyHolder = new GeneratedKeyHolder();
-        keyHolder.getKeyList().add(Map.of("course_id", 1));
+    void addNewCourse_shouldPersistCourse_whenEntityManagerReturnsExpectedResult() {
+        Course newCourse = new Course();
+        newCourse.setName("Physics");
+        newCourse.setCourseDescription("Physics course description");
 
-        when(mockJdbcTemplate.update(any(PreparedStatementCreator.class), any(KeyHolder.class)))
-                .thenAnswer(invocation -> {
-                    KeyHolder providedKeyHolder = invocation.getArgument(1);
-                    providedKeyHolder.getKeyList().add(Map.of("course_id", 1));
-                    return 1;
-                });
+        courseDbManager.addNewCourse(newCourse);
 
-        Course actualCourse = courseDbManager.addNewCourse(insertCourse);
-        assertEquals(expectedCourse, actualCourse);
+        verify(mockEntityManager).persist(newCourse);
+
+        verify(mockTransaction).begin();
+        verify(mockTransaction).commit();
+        verify(mockEntityManager).close();
     }
 
     @Test
-    void addNewCourse_shouldReturnNull_whenErrorOccuresAddingNewCourse() {
-        Course invalidCourse = new Course();
+    void addNewCourse_shouldRollbackTransaction_whenExceptionOccurs() {
+        Course newCourse = new Course();
+        newCourse.setName("Physics");
+        doReturn(true).when(mockTransaction).isActive();
+        doThrow(new JDBCException("Database error", null)).when(mockEntityManager).persist(newCourse);
 
-        when(mockJdbcTemplate.update(any(PreparedStatementCreator.class), any(KeyHolder.class))).thenReturn(0);
+        assertThrows(JDBCException.class, () -> {
+            courseDbManager.addNewCourse(newCourse);
+        });
 
-        Course updatedCourse = courseDbManager.addNewCourse(invalidCourse);
-
-        assertNull(updatedCourse);
+        verify(mockTransaction).begin();
+        verify(mockTransaction).rollback();
+        verify(mockEntityManager).close();
     }
 }
