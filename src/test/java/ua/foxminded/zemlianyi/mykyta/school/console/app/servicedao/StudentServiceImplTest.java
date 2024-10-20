@@ -42,7 +42,7 @@ class StudentServiceImplTest {
         student.setFirstName("Mykyta");
         student.setLastName("Zemlianyi");
         student.setStudentId(1);
-        student.setGroupId(10);
+        student.setGroup(10);
         student.setCourses(Arrays.asList(1, 2, 3));
     }
 
@@ -51,11 +51,11 @@ class StudentServiceImplTest {
         Student student1 = new Student();
         student1.setFirstName("Petr");
         student1.setLastName("Petrovich");
-        student1.setGroupId(1);
+        student1.setGroup(1);
         Student student2 = new Student();
         student2.setFirstName("Ivan");
         student2.setLastName("Ivanov");
-        student2.setGroupId(2);
+        student2.setGroup(2);
 
         List<Student> studentList = Arrays.asList(student1, student2);
 
@@ -138,10 +138,10 @@ class StudentServiceImplTest {
     void updateStudentGroupRelationsInDB_shouldAssingStudents_whenStudentValid() {
         Student student1 = new Student();
         student1.setStudentId(1);
-        student1.setGroupId(10);
+        student1.setGroup(10);
         Student student2 = new Student();
         student2.setStudentId(2);
-        student2.setGroupId(9);
+        student2.setGroup(9);
 
         List<Student> studentList = Arrays.asList(student1, student2);
 
@@ -181,7 +181,7 @@ class StudentServiceImplTest {
 
     @Test
     void assignStudentToGroup_shouldThrowIllegalArgumentException_whenGroupIdIsNull() {
-        student.setGroupId(null);
+        student.setGroup(null);
         assertThrows(IllegalArgumentException.class, () -> {
             studentService.assignStudentToGroup(student);
         });

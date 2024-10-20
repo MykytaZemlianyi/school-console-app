@@ -199,8 +199,8 @@ class DataGeneratorTest {
 
         dataGenerator.assignStudentsToGroups(studentList, groupList);
 
-        verify(student).setGroupId(groupId);
-        verify(group).addStudentId(studentId);
+        verify(student).setGroup(groupId);
+        verify(group).addStudent(studentId);
     }
 
     @Test
@@ -223,7 +223,7 @@ class DataGeneratorTest {
         }
 
         group1.setGroupId(group1Id);
-        group1.setStudentIds(group1Students);
+        group1.setStudents(group1Students);
 
         group2.setGroupId(group2Id);
 
@@ -231,11 +231,11 @@ class DataGeneratorTest {
 
         dataGenerator.assignStudentsToGroups(studentList, groupList);
 
-        verify(group1, never()).addStudentId(studentId);
-        verify(student, never()).setGroupId(group1Id);
+        verify(group1, never()).addStudent(studentId);
+        verify(student, never()).setGroup(group1Id);
 
-        verify(student).setGroupId(group2Id);
-        verify(group2).addStudentId(studentId);
+        verify(student).setGroup(group2Id);
+        verify(group2).addStudent(studentId);
     }
 
     @Test
@@ -288,7 +288,7 @@ class DataGeneratorTest {
         dataGenerator.assignStudentsToCourses(studentList, courseList);
 
         verify(student).addCourse(course1.getCourseId());
-        verify(course1).addStudentId(student.getStudentId());
+        verify(course1).addStudent(student.getStudentId());
     }
 
     @Test
@@ -319,10 +319,10 @@ class DataGeneratorTest {
         dataGenerator.assignStudentsToCourses(studentList, courseList);
 
         verify(student, never()).addCourse(course1Id);
-        verify(course1, never()).addStudentId(studentId);
+        verify(course1, never()).addStudent(studentId);
 
         verify(student).addCourse(course2Id);
-        verify(course2).addStudentId(studentId);
+        verify(course2).addStudent(studentId);
 
     }
 

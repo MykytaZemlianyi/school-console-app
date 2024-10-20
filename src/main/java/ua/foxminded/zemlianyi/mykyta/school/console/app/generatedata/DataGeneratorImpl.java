@@ -149,18 +149,18 @@ public class DataGeneratorImpl implements DataGenerator {
 
                 Group potentialGroup = groupList.get(potentialGroupIndex);
 
-                if (potentialGroup.getStudentIds().size() < Constants.MAX_STUDENTS_IN_GROUP
-                        && !potentialGroup.getStudentIds().contains(currentStudent.getStudentId())) {
+                if (potentialGroup.getStudents().size() < Constants.MAX_STUDENTS_IN_GROUP
+                        && !potentialGroup.getStudents().contains(currentStudent)) {
                     randomGroupIndex = potentialGroupIndex;
                 } else {
                     logger.warn("Cannot assign student with id: {} to group with id: {}. \n studentIds size - {}",
                             currentStudent.getStudentId(), potentialGroup.getGroupId(),
-                            potentialGroup.getStudentIds().size());
+                            potentialGroup.getStudents().size());
                 }
             }
             Group selectedGroup = groupList.get(randomGroupIndex);
-            currentStudent.setGroupId(selectedGroup.getGroupId());
-            selectedGroup.addStudentId(currentStudent.getStudentId());
+            currentStudent.setGroup(selectedGroup);
+            selectedGroup.addStudent(currentStudent);
             logger.debug("assign student {} to group {}", currentStudent.getGroup(), selectedGroup.getGroupId());
             studentList.set(i, currentStudent);
             groupList.set(randomGroupIndex, selectedGroup);
@@ -189,9 +189,9 @@ public class DataGeneratorImpl implements DataGenerator {
                 int randomCourseIndex = random.getRandomValue(courseList.size());
                 Course chosenCourse = courseList.get(randomCourseIndex);
 
-                if (!currentStudent.getCourses().contains(chosenCourse.getCourseId())) {
-                    currentStudent.addCourse(chosenCourse.getCourseId());
-                    chosenCourse.addStudentId(currentStudent.getStudentId());
+                if (!currentStudent.getCourses().contains(chosenCourse)) {
+                    currentStudent.addCourse(chosenCourse);
+                    chosenCourse.addStudents(currentStudent);
                     studentList.set(i, currentStudent);
                     courseList.set(randomCourseIndex, chosenCourse);
 

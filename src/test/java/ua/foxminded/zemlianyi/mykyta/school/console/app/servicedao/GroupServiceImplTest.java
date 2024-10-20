@@ -87,7 +87,7 @@ class GroupServiceImplTest {
         studentIds.add(1);
         studentIds.add(2);
         studentIds.add(3);
-        validGroup.setStudentIds(studentIds);
+        validGroup.setStudents(studentIds);
 
         Group invalidGroup = new Group();
 
@@ -121,7 +121,7 @@ class GroupServiceImplTest {
         studentIds.add(1);
         studentIds.add(2);
         studentIds.add(3);
-        group.setStudentIds(studentIds);
+        group.setStudents(studentIds);
 
         doThrow(new EmptyResultDataAccessException(1)).when(groupDbManager).addNewGroup(group);
 
@@ -158,7 +158,7 @@ class GroupServiceImplTest {
         studentIds.add(1);
         studentIds.add(2);
         studentIds.add(3);
-        group.setStudentIds(studentIds);
+        group.setStudents(studentIds);
         expectedGroupList.add(group);
 
         doReturn(expectedGroupList).when(groupDbManager).findGroupsWithStudentCount(studentCount);

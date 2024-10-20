@@ -56,33 +56,12 @@ public class Constants {
     public static final String DELETE_STUDENT_FROM_COURSE = "DELETE FROM school_schema.student_courses WHERE student_id = ? AND course_id = ?";
     public static final String FIND_STUDENT_BY_ID = "SELECT * FROM school_schema.students WHERE student_id = ?";
     public static final String FIND_GROUPS_BY_STUDENT_COUNT = """
-            WITH StudentCountInGroup AS (
-            SELECT
-                g.group_id,
-                g.group_name,
-                COUNT(s.student_id) AS student_count
-            FROM
-                school_schema.groups g
-            LEFT JOIN
-                school_schema.students s ON g.group_id = s.group_id
-            GROUP BY
-                g.group_id,
-                g.group_name
-            HAVING
-                COUNT(s.student_id) <= ?
-            )
-            SELECT
-                sc.group_id,
-                sc.group_name,
-                s.student_id
-            FROM
-                StudentCountInGroup sc
-            LEFT JOIN
-                school_schema.students s ON sc.group_id = s.group_id
-            ORDER BY
-                sc.group_id,
-                s.student_id;
-                        """;
+            SELECT g FROM Group g
+            LEFT JOIN FETCH g.students s
+            GROUP BY g
+            HAVING COUNT(s) <= :studentCount
+            ORDER BY g.groupId, s.studentId
+            """;
     public static final String FIND_STUDENTS_IN_COURSE = """
             SELECT
                 s.student_id,

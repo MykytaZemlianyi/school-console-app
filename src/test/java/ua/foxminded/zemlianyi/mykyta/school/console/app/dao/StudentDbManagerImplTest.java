@@ -49,7 +49,7 @@ class StudentDbManagerImplTest {
         student.setFirstName("Mykyta");
         student.setLastName("Zemlianyi");
         student.setStudentId(1);
-        student.setGroupId(10);
+        student.setGroup(10);
         student.setCourses(Arrays.asList(1, 2, 3));
 
     }
@@ -59,7 +59,7 @@ class StudentDbManagerImplTest {
         Student inputStudent = new Student();
         inputStudent.setFirstName("Mykyta");
         inputStudent.setLastName("Zemlianyi");
-        inputStudent.setGroupId(1);
+        inputStudent.setGroup(1);
 
         Student expectedStudent = inputStudent;
         expectedStudent.setStudentId(1);

@@ -75,7 +75,7 @@ public class Student {
         return group;
     }
 
-    public void setGroupId(Group group) {
+    public void setGroup(Group group) {
         this.group = group;
     }
 

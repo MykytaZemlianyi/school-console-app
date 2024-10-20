@@ -51,7 +51,7 @@ class ConsoleOperatorTest {
         Student expectedStudent = new Student();
         expectedStudent.setFirstName("Mykyta");
         expectedStudent.setLastName("Zemlianyi");
-        expectedStudent.setGroupId(1);
+        expectedStudent.setGroup(1);
 
         when(mockInputReader.readUserInput()).thenReturn("Mykyta", "Zemlianyi");
         when(mockInputReader.readUserInteger()).thenReturn(1);
@@ -66,7 +66,7 @@ class ConsoleOperatorTest {
         Student expectedStudent = new Student();
         expectedStudent.setFirstName("Mykyta");
         expectedStudent.setLastName("Zemlianyi");
-        expectedStudent.setGroupId(1);
+        expectedStudent.setGroup(1);
 
         when(mockInputReader.readUserInput()).thenReturn("", "Mykyta", "Zemlianyi");
         when(mockInputReader.readUserInteger()).thenReturn(1);
@@ -81,7 +81,7 @@ class ConsoleOperatorTest {
         Student expectedStudent = new Student();
         expectedStudent.setFirstName("Mykyta");
         expectedStudent.setLastName("Zemlianyi");
-        expectedStudent.setGroupId(1);
+        expectedStudent.setGroup(1);
 
         when(mockInputReader.readUserInput()).thenReturn("Mykyta", "", "Zemlianyi");
         when(mockInputReader.readUserInteger()).thenReturn(1);

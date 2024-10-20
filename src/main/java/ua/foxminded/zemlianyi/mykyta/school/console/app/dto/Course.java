@@ -71,7 +71,7 @@ public class Course {
         }
     }
 
-    public void addStudentId(Student newStudent) {
+    public void addStudents(Student newStudent) {
         this.students.add(newStudent);
     }
 

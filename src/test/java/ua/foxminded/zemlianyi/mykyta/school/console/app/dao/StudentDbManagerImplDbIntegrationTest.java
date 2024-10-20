@@ -55,7 +55,7 @@ class StudentDbManagerImplDbIntegrationTest {
     void addNewStudent_shouldAddNewStudent_whenStudentIsValid() {
         student.setFirstName("Stan");
         student.setLastName("Smith");
-        student.setGroupId(2);
+        student.setGroup(2);
 
         Student insertedStudent = studentDbManager.addNewStudent(student);
 
@@ -69,7 +69,7 @@ class StudentDbManagerImplDbIntegrationTest {
         Student insertedStudent = new Student();
         insertedStudent.setFirstName("Max");
         insertedStudent.setLastName("Maximov");
-        insertedStudent.setGroupId(null);
+        insertedStudent.setGroup(null);
 
         Student actualStudent = studentDbManager.addNewStudent(insertedStudent);
 
@@ -95,7 +95,7 @@ class StudentDbManagerImplDbIntegrationTest {
         student.setStudentId(1);
         student.setFirstName("Ivan");
         student.setLastName("Ivanov");
-        student.setGroupId(2);
+        student.setGroup(2);
 
         studentDbManager.assignStudentToGroup(student);
 

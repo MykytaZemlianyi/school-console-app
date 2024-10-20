@@ -51,15 +51,15 @@ public class Group {
         return students.size();
     }
 
-    public Set<Student> getStudentIds() {
+    public Set<Student> getStudents() {
         return students;
     }
 
-    public void setStudentIds(Set<Student> students) {
+    public void setStudents(Set<Student> students) {
         this.students = students;
     }
 
-    public void addStudentId(Student studentId) {
+    public void addStudent(Student studentId) {
 
         this.students.add(studentId);
     }

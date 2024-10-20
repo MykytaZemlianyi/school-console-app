@@ -56,7 +56,7 @@ class GroupDbManagerImplDbIntegrationTest {
         studentIds.add(1);
         studentIds.add(2);
         studentIds.add(3);
-        group.setStudentIds(studentIds);
+        group.setStudents(studentIds);
 
     }
 
@@ -68,14 +68,14 @@ class GroupDbManagerImplDbIntegrationTest {
         group1.setGroupName("AA-11");
         Set<Integer> studentIds = new HashSet<>();
         studentIds.add(1);
-        group1.setStudentIds(studentIds);
+        group1.setStudents(studentIds);
         Group group2 = new Group();
         group2.setGroupId(2);
         group2.setGroupName("BB-22");
         studentIds = new HashSet<>();
         studentIds.add(2);
         studentIds.add(3);
-        group2.setStudentIds(studentIds);
+        group2.setStudents(studentIds);
 
         List<Group> expectedGroupList = new ArrayList<>();
         expectedGroupList.add(group1);
@@ -99,7 +99,7 @@ class GroupDbManagerImplDbIntegrationTest {
 
     @Test
     void addNewGroup_shouldAddNewGroup_whenGroupIsValid() {
-        group.setStudentIds(new HashSet<>());
+        group.setStudents(new HashSet<>());
 
         Group expectedGroup = groupDbManager.addNewGroup(group);
 

@@ -68,7 +68,7 @@ public class ConsoleOperator {
         }
         logger.info("Asking for student groupId");
         System.out.print("Please enter groupId for student: ");
-        newStudent.setGroupId(inputReader.readUserInteger());
+        newStudent.setGroup(inputReader.readUserInteger());
 
         logger.info("User provided new student: \n name - {} {} | groupId - {}", newStudent.getFirstName(),
                 newStudent.getLastName(), newStudent.getGroup());
