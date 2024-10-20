@@ -12,11 +12,11 @@ public interface StudentDbManager {
 
     int assignStudentToGroup(Student student);
 
-    int[][] assignStudentToCourses(Student student);
+    int assignStudentToCourses(Student student);
 
-    int deleteStudent(Integer studentId);
+    int deleteStudent(Student student);
 
-    int removeStudentFromCourse(Integer studentId, Integer courseId);
+    int removeStudentFromCourse(Student student);
 
     List<Student> findStudentsByCourseName(String courseName);
 

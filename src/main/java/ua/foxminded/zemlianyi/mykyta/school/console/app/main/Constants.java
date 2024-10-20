@@ -81,21 +81,12 @@ public class Constants {
                 s.student_id;
                         """;
     public static final String FIND_STUDENTS_THAT_ARE_NOT_ON_COURSE = """
-            SELECT
-                s.student_id,
-                s.student_first_name,
-                s.student_last_name,
-                s.group_id
-            FROM
-                school_schema.students s
-            LEFT JOIN
-                school_schema.student_courses sc
-            ON
-                s.student_id = sc.student_id AND sc.course_id = ?
-            WHERE
-                sc.course_id IS NULL
+             SELECT
+                s FROM Student
+                s LEFT JOIN s.courses c
+                WHERE c.id = :courseId OR c IS NULL
             ORDER BY
-                s.student_id;
+                s.id;
             """;
     public static final String FIND_COURSES_FOR_STUDENT = """
             SELECT

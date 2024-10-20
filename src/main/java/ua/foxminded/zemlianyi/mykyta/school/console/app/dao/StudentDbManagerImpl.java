@@ -1,29 +1,23 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.dao;
 
-import java.sql.PreparedStatement;
-import java.sql.Statement;
-import java.sql.Types;
 import java.util.List;
 
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.core.RowMapper;
-import org.springframework.jdbc.support.GeneratedKeyHolder;
+import org.hibernate.JDBCException;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.EntityTransaction;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Student;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Constants;
 
 @Repository
 public class StudentDbManagerImpl implements StudentDbManager {
-    private static Logger logger = LogManager.getLogger(StudentDbManagerImpl.class);
-    private final JdbcTemplate jdbcTemplate;
-    private final RowMapper<Student> studentMapper;
+    private final EntityManagerFactory entityManagerFactory;
 
-    public StudentDbManagerImpl(JdbcTemplate jdbcTemplate, RowMapper<Student> studentMapper) {
-        this.jdbcTemplate = jdbcTemplate;
-        this.studentMapper = studentMapper;
+    public StudentDbManagerImpl(EntityManagerFactory entityManagerFactory) {
+        this.entityManagerFactory = entityManagerFactory;
     }
 
     /**
@@ -34,34 +28,10 @@ public class StudentDbManagerImpl implements StudentDbManager {
      * @return The student object with an updated student ID if successfully added;
      *         otherwise, returns the original student object.
      */
+    @Override
     public Student addNewStudent(Student student) {
-        Student newStudent = student;
-
-        GeneratedKeyHolder keyHolder = new GeneratedKeyHolder();
-
-        int rowsAffected = jdbcTemplate.update(connection -> {
-            PreparedStatement ps = connection.prepareStatement(Constants.INSERT_INTO_STUDENT,
-                    Statement.RETURN_GENERATED_KEYS);
-            ps.setString(1, newStudent.getFirstName());
-            ps.setString(2, newStudent.getLastName());
-
-            if (newStudent.getGroup() == null) {
-                ps.setNull(3, Types.INTEGER);
-                logger.debug("GroupId is set to null");
-            } else {
-                ps.setInt(3, newStudent.getGroup().getGroupId());
-                logger.debug("GroupId is set to {}", newStudent.getGroup());
-            }
-            return ps;
-        }, keyHolder);
-        if (rowsAffected != 0) {
-            newStudent.setStudentId((Integer) keyHolder.getKey());
-            logger.debug(Constants.UPDATE_SUCCESS_LOG, rowsAffected, student.getStudentId());
-            return newStudent;
-        } else {
-            logger.debug(Constants.UPDATE_ERROR_LOG, rowsAffected);
-            return null;
-        }
+        persistStudent(student);
+        return student;
     }
 
     /**
@@ -71,8 +41,10 @@ public class StudentDbManagerImpl implements StudentDbManager {
      *                should have valid student ID and group ID.
      * @return
      */
+    @Override
     public int assignStudentToGroup(Student student) {
-        return jdbcTemplate.update(Constants.UPDATE_GROUP_ID_IN_STUDENT, student.getGroup(), student.getStudentId());
+        persistStudent(student);
+        return 1;
     }
 
     /**
@@ -82,12 +54,10 @@ public class StudentDbManagerImpl implements StudentDbManager {
      *                should have a valid student ID and a non-empty list of course
      *                IDs.
      */
-    public int[][] assignStudentToCourses(Student student) {
-        return jdbcTemplate.batchUpdate(Constants.INSERT_INTO_STUDENT_COURSES, student.getCourses(),
-                student.getCourses().size(), (preparedStatement, course) -> {
-                    preparedStatement.setInt(1, student.getStudentId());
-                    preparedStatement.setInt(2, course.getCourseId());
-                });
+    @Override
+    public int assignStudentToCourses(Student student) {
+        persistStudent(student);
+        return 1;
 
     }
 
@@ -99,8 +69,10 @@ public class StudentDbManagerImpl implements StudentDbManager {
      *                  removed. Must not be null.
      * @throws IllegalArgumentException if either student ID or course ID is null.
      */
-    public int removeStudentFromCourse(Integer studentId, Integer courseId) {
-        return jdbcTemplate.update(Constants.DELETE_STUDENT_FROM_COURSE, studentId, courseId);
+    @Override
+    public int removeStudentFromCourse(Student student) {
+        persistStudent(student);
+        return 1;
     }
 
     /**
@@ -110,8 +82,16 @@ public class StudentDbManagerImpl implements StudentDbManager {
      * @param courseName The name of the course to search for. Must not be null.
      * @return A list of students enrolled in the specified course.
      */
+    @Transactional(readOnly = true)
+    @Override
     public List<Student> findStudentsByCourseName(String courseName) {
-        return jdbcTemplate.query(Constants.FIND_STUDENTS_IN_COURSE, studentMapper, courseName);
+        EntityManager em = entityManagerFactory.createEntityManager();
+        try {
+            return em.createQuery("SELECT s FROM Student s JOIN s.courses c WHERE c.name = :courseName", Student.class)
+                    .setParameter("courseName", courseName).getResultList();
+        } finally {
+            em.close();
+        }
     }
 
     /**
@@ -120,8 +100,23 @@ public class StudentDbManagerImpl implements StudentDbManager {
      * @param studentId The ID of the student to be deleted. Must not be null.
      * @throws IllegalArgumentException if the student ID is null.
      */
-    public int deleteStudent(Integer studentId) {
-        return jdbcTemplate.update(Constants.DELETE_STUDENT, studentId);
+    @Override
+    public int deleteStudent(Student student) {
+        EntityManager em = entityManagerFactory.createEntityManager();
+        EntityTransaction transaction = em.getTransaction();
+        try {
+            transaction.begin();
+            em.remove(student);
+            transaction.commit();
+        } catch (JDBCException e) {
+            if (transaction.isActive()) {
+                transaction.rollback();
+            }
+            throw e;
+        } finally {
+            em.close();
+        }
+        return 1;
     }
 
     /**
@@ -132,13 +127,45 @@ public class StudentDbManagerImpl implements StudentDbManager {
      * @return A list of students not enrolled in the specified course.
      * @throws IllegalArgumentException if the course ID is null.
      */
+    @Transactional(readOnly = true)
+    @Override
     public List<Student> findStudentsThatAreNotOnCourse(Integer courseId) {
-        return jdbcTemplate.query(Constants.FIND_STUDENTS_THAT_ARE_NOT_ON_COURSE, studentMapper, courseId);
+        EntityManager em = entityManagerFactory.createEntityManager();
+        try {
+            return em.createQuery(Constants.FIND_STUDENTS_THAT_ARE_NOT_ON_COURSE, Student.class)
+                    .setParameter("courseId", courseId).getResultList();
+        } finally {
+            em.close();
+        }
     }
 
+    @Transactional(readOnly = true)
     @Override
     public Student findById(Integer studentId) {
-        return jdbcTemplate.queryForObject(Constants.FIND_STUDENT_BY_ID, studentMapper, studentId);
+        EntityManager em = entityManagerFactory.createEntityManager();
+        try {
+            return em.createQuery("Select s FROM Student WHERE s.id = :studentId", Student.class)
+                    .setParameter("studentId", studentId).getSingleResult();
+        } finally {
+            em.close();
+        }
+    }
+
+    private void persistStudent(Student student) {
+        EntityManager em = entityManagerFactory.createEntityManager();
+        EntityTransaction transaction = em.getTransaction();
+        try {
+            transaction.begin();
+            em.persist(student);
+            transaction.commit();
+        } catch (JDBCException e) {
+            if (transaction.isActive()) {
+                transaction.rollback();
+            }
+            throw e;
+        } finally {
+            em.close();
+        }
     }
 
 }
