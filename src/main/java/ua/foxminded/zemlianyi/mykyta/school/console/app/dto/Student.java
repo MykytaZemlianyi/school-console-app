@@ -91,6 +91,10 @@ public class Student {
         this.courses.add(course);
     }
 
+    public void removeCourse(Course course) {
+        this.courses.remove(course);
+    }
+
     public boolean verify() {
         return (this.firstName != null && this.lastName != null);
     }

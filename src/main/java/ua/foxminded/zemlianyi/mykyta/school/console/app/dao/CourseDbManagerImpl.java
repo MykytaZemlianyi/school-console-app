@@ -86,4 +86,16 @@ public class CourseDbManagerImpl implements CourseDbManager {
 
     }
 
+    @Transactional(readOnly = true)
+    @Override
+    public Course findById(Integer courseId) {
+        EntityManager em = entityManagerFactory.createEntityManager();
+        try {
+            return em.createQuery("Select s FROM Student WHERE s.id = :courseId", Course.class)
+                    .setParameter("courseId", courseId).getSingleResult();
+        } finally {
+            em.close();
+        }
+    }
+
 }

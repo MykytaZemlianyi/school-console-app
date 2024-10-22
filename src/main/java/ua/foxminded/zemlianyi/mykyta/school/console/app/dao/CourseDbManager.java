@@ -11,4 +11,6 @@ public interface CourseDbManager {
     List<Course> getCourses();
 
     List<Course> getCoursesForStudent(Integer studentId);
+
+    Course findById(Integer courseId);
 }

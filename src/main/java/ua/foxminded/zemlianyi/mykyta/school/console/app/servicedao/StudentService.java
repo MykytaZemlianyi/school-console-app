@@ -15,7 +15,7 @@ public interface StudentService {
 
     public void updateStudentCourses(List<Student> studentList);
 
-    public int assignStudentToCourses(Student student);
+    public int assignStudentToCourse(Integer studentId, Integer courseId);
 
     public int removeStudentFromCourse(Integer studentId, Integer courseId);
 

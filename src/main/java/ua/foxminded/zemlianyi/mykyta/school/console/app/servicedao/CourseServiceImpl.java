@@ -82,4 +82,18 @@ public class CourseServiceImpl implements CourseService {
         }
         return courseList;
     }
+
+    @Override
+    public Course findById(Integer courseId) {
+        logger.info("Searching for course with ID: {}", courseId);
+        if (courseId == null) {
+            logger.error(Constants.STUDENT_ID_NULL_MSG);
+            throw new IllegalArgumentException(Constants.STUDENT_ID_NULL_MSG);
+        }
+        try {
+            return courseDbManager.findById(courseId);
+        } catch (DataAccessException e) {
+            throw new IllegalArgumentException(e.getMessage());
+        }
+    }
 }

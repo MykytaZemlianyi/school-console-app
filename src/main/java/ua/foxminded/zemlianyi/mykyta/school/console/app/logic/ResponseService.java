@@ -65,7 +65,7 @@ public class ResponseService {
     public List<String> addStudentToCourse(int studentId, int courseId) {
         List<String> lines = new ArrayList<>();
         try {
-            studentService.assignStudentToCourses(prepareStudent(studentId, courseId));
+            studentService.assignStudentToCourse(studentId, courseId);
             lines.add("Student added to the courses successfully");
 
         } catch (IllegalArgumentException e) {
@@ -73,13 +73,6 @@ public class ResponseService {
             lines.add(e.getMessage());
         }
         return lines;
-    }
-
-    private Student prepareStudent(int studentId, int courseId) {
-        Student student = new Student();
-        student.addCourse(courseId);
-        student.setStudentId(studentId);
-        return student;
     }
 
     public List<String> getFormattedCourseList() {

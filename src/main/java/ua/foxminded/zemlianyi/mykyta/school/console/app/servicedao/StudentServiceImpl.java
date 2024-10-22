@@ -1,17 +1,18 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.servicedao;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.springframework.dao.DataAccessException;
+import org.hibernate.HibernateException;
 import org.springframework.stereotype.Service;
 
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.CourseDbManager;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.StudentDbManager;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Course;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Student;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.logic.ListVerifyer;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Constants;
@@ -20,9 +21,11 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Constants;
 public class StudentServiceImpl implements StudentService {
     private static Logger logger = LogManager.getLogger(StudentServiceImpl.class.getName());
     StudentDbManager studentDbManager;
+    CourseDbManager courseDbManager;
 
-    public StudentServiceImpl(StudentDbManager studentDbManager) {
+    public StudentServiceImpl(StudentDbManager studentDbManager, CourseDbManager courseDbManager) {
         this.studentDbManager = studentDbManager;
+        this.courseDbManager = courseDbManager;
     }
 
     /**
@@ -58,7 +61,7 @@ public class StudentServiceImpl implements StudentService {
         try {
             logger.info("Trying to add new student: {} {}", student.getFirstName(), student.getLastName());
             return studentDbManager.addNewStudent(student);
-        } catch (DataAccessException e) {
+        } catch (HibernateException e) {
             throw new IllegalArgumentException(Constants.ADD_STUDENT_ERROR);
         }
     }
@@ -91,7 +94,7 @@ public class StudentServiceImpl implements StudentService {
         try {
             logger.info("Assigning student {} to group {}", student.getStudentId(), student.getGroup());
             return studentDbManager.assignStudentToGroup(student);
-        } catch (DataAccessException e) {
+        } catch (HibernateException e) {
             logger.error(Constants.DAO_EXCEPTION, e.getMessage());
             return 0;
         }
@@ -108,54 +111,46 @@ public class StudentServiceImpl implements StudentService {
     public void updateStudentCourses(List<Student> studentList) {
         ListVerifyer.verifyList(studentList, Constants.COURSE_LIST_NAME);
         studentList.stream().forEach(student -> {
-            try {
-                assignStudentToCourses(student);
-            } catch (IllegalArgumentException e) {
-                logger.warn(Constants.STUDENT_OBJECT_SKIP_MSG, student, e);
-            }
+            studentDbManager.assignStudentToCourses(student);
         });
     }
 
     @Override
-    public int assignStudentToCourses(Student student) {
-        if (student == null || student.getStudentId() == null || student.getCourses() == null
-                || student.getCourses().isEmpty()) {
-            logger.warn(Constants.STUDENT_OBJECT_INVALID_MSG);
-            throw new IllegalArgumentException(Constants.STUDENT_OBJECT_INVALID_MSG);
+    public int assignStudentToCourse(Integer studentId, Integer courseId) {
+        Student student = findStudent(studentId);
+        Course course = findCourse(courseId);
+
+        if (student.getCourses().contains(course)) {
+            throw new IllegalArgumentException("Student already assigned to this course");
+        } else {
+            student.addCourse(course);
         }
+
         try {
-            logger.info("Assigning student {} to courses {}", student.getStudentId(), student.getCourses());
-            int[][] rowsAffectedArr = studentDbManager.assignStudentToCourses(student);
-            if (rowsAffectedArr != null) {
-                logger.info("Student assigned to the course successfully");
-                return calculateTotalRowsAffected(rowsAffectedArr);
-            } else {
-                return 0;
-            }
-        } catch (DataAccessException e) {
+            logger.info("Assigning student {} to courses {}", studentId, courseId);
+            Integer rowsAffected = studentDbManager.assignStudentToCourses(student);
+            logger.info("Student assigned to the course successfully");
+            return rowsAffected;
+        } catch (HibernateException e) {
             throw new IllegalArgumentException(Constants.DAO_EXCEPTION);
         }
-    }
-
-    private int calculateTotalRowsAffected(int[][] rowsAffectedArr) {
-        return Arrays.stream(rowsAffectedArr).flatMapToInt(Arrays::stream).filter(count -> count > 0).sum();
-
     }
 
     @Override
     public int removeStudentFromCourse(Integer studentId, Integer courseId) {
         logger.info("Removing student {} from course {}", studentId, courseId);
-        if (studentId == null) {
-            logger.error(Constants.STUDENT_ID_NULL_MSG);
-            throw new IllegalArgumentException(Constants.STUDENT_ID_NULL_MSG);
+        Student student = findStudent(studentId);
+        Course course = findCourse(courseId);
+
+        if (!student.getCourses().contains(course)) {
+            throw new IllegalArgumentException("Student already assigned to this course");
+        } else {
+            student.removeCourse(course);
         }
-        if (courseId == null) {
-            logger.error(Constants.COURSE_ID_NULL_MSG);
-            throw new IllegalArgumentException(Constants.COURSE_ID_NULL_MSG);
-        }
+
         try {
-            return studentDbManager.removeStudentFromCourse(studentId, courseId);
-        } catch (DataAccessException e) {
+            return studentDbManager.removeStudentFromCourse(student);
+        } catch (HibernateException e) {
             throw new IllegalArgumentException(Constants.DAO_EXCEPTION);
         }
 
@@ -169,7 +164,7 @@ public class StudentServiceImpl implements StudentService {
         }
         try {
             return studentDbManager.findStudentsByCourseName(courseName);
-        } catch (DataAccessException e) {
+        } catch (HibernateException e) {
             logger.error(Constants.DAO_EXCEPTION, e.getMessage());
             return new ArrayList<>();
         }
@@ -178,18 +173,16 @@ public class StudentServiceImpl implements StudentService {
     @Override
     public int deleteStudent(Integer studentId) {
         logger.info("Removing student with ID: {}", studentId);
-        if (studentId == null) {
-            logger.error(Constants.STUDENT_ID_NULL_MSG);
-            throw new IllegalArgumentException(Constants.STUDENT_ID_NULL_MSG);
-        }
+        Student student = findStudent(studentId);
+
         try {
-            int rowsAffected = studentDbManager.deleteStudent(studentId);
+            int rowsAffected = studentDbManager.deleteStudent(student);
             if (rowsAffected == 0) {
                 throw new IllegalArgumentException(Constants.DELETE_STUDENT_ERROR);
             }
             logger.debug("Student {} deleted", studentId);
             return rowsAffected;
-        } catch (DataAccessException e) {
+        } catch (HibernateException e) {
             throw new IllegalArgumentException(Constants.DELETE_STUDENT_ERROR);
         }
 
@@ -204,7 +197,7 @@ public class StudentServiceImpl implements StudentService {
         }
         try {
             return studentDbManager.findStudentsThatAreNotOnCourse(courseId);
-        } catch (DataAccessException e) {
+        } catch (HibernateException e) {
             logger.error(Constants.DAO_EXCEPTION, e.getMessage());
             return new ArrayList<>();
         }
@@ -212,15 +205,24 @@ public class StudentServiceImpl implements StudentService {
 
     @Override
     public Student findById(Integer studentId) {
-        logger.info("Searching for student with ID: {}", studentId);
-        if (studentId == null) {
-            logger.error(Constants.STUDENT_ID_NULL_MSG);
-            throw new IllegalArgumentException(Constants.STUDENT_ID_NULL_MSG);
-        }
+        return findStudent(studentId);
+    }
+
+    private Student findStudent(Integer studentId) {
         try {
+            logger.info(Constants.FIND_STUDENT_LOGGER_INFO, studentId);
             return studentDbManager.findById(studentId);
-        } catch (DataAccessException e) {
-            throw new IllegalArgumentException(e.getMessage());
+        } catch (HibernateException e) {
+            throw new IllegalArgumentException("Cannot find student with ID: " + studentId);
+        }
+    }
+
+    private Course findCourse(Integer courseId) {
+        try {
+            logger.info(Constants.FIND_COURSE_LOGGER_INFO, courseId);
+            return courseDbManager.findById(courseId);
+        } catch (HibernateException e) {
+            throw new IllegalArgumentException("Cannot find course with ID: " + courseId);
         }
     }
 

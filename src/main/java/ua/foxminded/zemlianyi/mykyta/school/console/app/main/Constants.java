@@ -31,6 +31,7 @@ public class Constants {
     public static final String STUDENT_OBJECT_SKIP_MSG = "Skipping student - {}, {}";
     public static final String STUDENT_LIST_INVALID_MSG = "Student list is invalid";
     public static final String ADD_STUDENT_ERROR = "Error when adding student";
+    public static final String FIND_STUDENT_LOGGER_INFO = "Looking for student with ID: {}";
     public static final String FIND_STUDENT_ERROR = "Unable to find student";
     public static final String DELETE_STUDENT_ERROR = "Unable to delete student";
 
@@ -39,6 +40,7 @@ public class Constants {
     public static final String GROUP_LIST_INVALID_MSG = "Group list is invalid";
     public static final String ADD_GROUP_ERROR = "Error when adding group";
 
+    public static final String FIND_COURSE_LOGGER_INFO = "Looking for student with ID: {}";
     public static final String COURSE_OBJECT_INVALID_MSG = "Course object is invalid";
     public static final String COURSE_OBJECT_SKIP_MSG = "Skipping course - {}, {}";
     public static final String COURSE_LIST_INVALID_MSG = "Course list is invalid";
