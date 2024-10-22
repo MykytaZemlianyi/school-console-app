@@ -1,10 +1,12 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.dao;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import org.hibernate.JDBCException;
 import org.springframework.stereotype.Repository;
@@ -64,16 +66,10 @@ public class GroupDbManagerImpl implements GroupDbManager {
         EntityManager em = entityManagerFactory.createEntityManager();
 
         try {
-            List<Group> groups = em.createQuery(Constants.FIND_GROUPS_BY_STUDENT_COUNT, Group.class)
-                    .setParameter(1, studentCount).getResultList();
+            List<Group> groups = em.createQuery(Constants.FIND_GROUPS_BY_STUDENT_COUNT, Group.class).getResultList();
 
-            Map<Integer, Group> groupMap = groups.stream()
-                    .collect(Collectors.toMap(Group::getGroupId, group -> group, (existingGroup, newGroup) -> {
-                        existingGroup.addStudent(newGroup.getStudents().iterator().next());
-                        return existingGroup;
-                    }, LinkedHashMap::new));
-
-            return new ArrayList<>(groupMap.values());
+            return groups.stream().filter(group -> group.getStudentCount() < studentCount)
+                    .sorted(Comparator.comparingInt(Group::getGroupId)).toList();
         } finally {
             em.close();
         }

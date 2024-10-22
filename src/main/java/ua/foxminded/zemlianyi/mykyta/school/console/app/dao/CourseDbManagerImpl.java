@@ -61,7 +61,7 @@ public class CourseDbManagerImpl implements CourseDbManager {
         EntityManager em = entityManagerFactory.createEntityManager();
 
         try {
-            return em.createQuery("SELECT c FROM Course c", Course.class).getResultList();
+            return em.createQuery(Constants.FIND_COURSES, Course.class).getResultList();
         } finally {
             em.close();
         }
@@ -79,7 +79,7 @@ public class CourseDbManagerImpl implements CourseDbManager {
     public List<Course> getCoursesForStudent(Integer studentId) {
         EntityManager em = entityManagerFactory.createEntityManager();
         try {
-            return em.createQuery("SELECT c FROM Course c JOIN c.students s WHERE s.id = :studentId", Course.class)
+            return em.createQuery(Constants.FIND_COURSES_FOR_STUDENT, Course.class)
                     .setParameter("studentId", studentId).getResultList();
         } finally {
             em.close();

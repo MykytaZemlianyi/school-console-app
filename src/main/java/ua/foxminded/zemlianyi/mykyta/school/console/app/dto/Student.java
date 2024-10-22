@@ -77,6 +77,7 @@ public class Student {
 
     public void setGroup(Group group) {
         this.group = group;
+        group.addStudent(this);
     }
 
     public Set<Course> getCourses() {

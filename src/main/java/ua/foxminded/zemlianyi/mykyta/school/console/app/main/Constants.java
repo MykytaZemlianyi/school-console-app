@@ -58,13 +58,8 @@ public class Constants {
     public static final String DELETE_STUDENT_FROM_COURSE = "DELETE FROM school_schema.student_courses WHERE student_id = ? AND course_id = ?";
     public static final String FIND_STUDENT_BY_ID = "SELECT s FROM Student s LEFT JOIN FETCH s.courses WHERE s.id = :studentId";
     public static final String FIND_COURSE_BY_ID = "Select c FROM Course c LEFT JOIN FETCH c.students WHERE c.id = :courseId";
-    public static final String FIND_GROUPS_BY_STUDENT_COUNT = """
-            SELECT g FROM Group g
-            LEFT JOIN FETCH g.students s
-            GROUP BY g
-            HAVING COUNT(s) <= :studentCount
-            ORDER BY g.groupId, s.studentId
-            """;
+    public static final String FIND_GROUPS_BY_STUDENT_COUNT = "SELECT g FROM Group g LEFT JOIN FETCH g.students";
+
     public static final String FIND_STUDENTS_IN_COURSE = "SELECT s FROM Student s JOIN s.courses c WHERE c.name = :courseName";
     public static final String FIND_STUDENTS_THAT_ARE_NOT_ON_COURSE = """
              SELECT
@@ -74,20 +69,7 @@ public class Constants {
             ORDER BY
                 s.id
             """;
-    public static final String FIND_COURSES_FOR_STUDENT = """
-            SELECT
-                c.course_id,
-                c.course_name,
-                c.course_description
-            FROM
-                school_schema.courses c
-            JOIN
-                school_schema.student_courses sc ON c.course_id = sc.course_id
-            WHERE
-                sc.student_id = ?
-            ORDER BY
-                 c.course_id;
-            """;
+    public static final String FIND_COURSES_FOR_STUDENT = "SELECT c FROM Course c JOIN c.students s WHERE s.id = :studentId";
     public static final String GET_ROW_COUNT_FROM_ALL_TABLES = """
             SELECT COUNT(*)
             FROM school_schema.students s
@@ -95,7 +77,7 @@ public class Constants {
             JOIN school_schema.courses c ON sc.course_id = c.course_id
             JOIN school_schema.groups g ON s.group_id = g.group_id;
                         """;
-    public static final String GET_COURSE_TABLE = "SELECT * FROM school_schema.courses ORDER BY course_id";
+    public static final String FIND_COURSES = "SELECT c FROM Course c";
     public static final int MAX_STUDENTS_IN_GROUP = 30;
     public static final int MIN_COURSES_FOR_STUDENT = 1;
     public static final int MAX_COURSES_FOR_STUDENT = 3;

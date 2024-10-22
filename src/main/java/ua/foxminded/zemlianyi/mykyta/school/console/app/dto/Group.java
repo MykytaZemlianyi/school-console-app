@@ -60,7 +60,6 @@ public class Group {
     }
 
     public void addStudent(Student studentId) {
-
         this.students.add(studentId);
     }
 
