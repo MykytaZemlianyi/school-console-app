@@ -133,6 +133,18 @@ class StudentDbManagerImplDbIntegrationTest {
         assertArrayEquals(expectedStudentIdList.toArray(), actualStudentIdList.toArray());
     }
 
+    @Test
+    void findById_shouldReturnCorrectStudent_whenStudentId_isCorrect() {
+        Student expectedStudent = new Student();
+        expectedStudent.setStudentId(2);
+        expectedStudent.setFirstName("Mykyta");
+        expectedStudent.setLastName("Zemlianyi");
+
+        Student actualStudent = studentDbManager.findById(2);
+
+        assertEquals(expectedStudent, actualStudent);
+    }
+
     private List<Integer> findCourseIdListForStudent(Integer studentId) {
         return jdbcTemplate.query("Select course_Id From school_schema.student_courses Where student_id = ?",
                 (rs, rowNum) -> rs.getInt("course_id"), studentId);

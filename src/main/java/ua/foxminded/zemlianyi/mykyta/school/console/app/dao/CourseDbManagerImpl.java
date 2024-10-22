@@ -10,6 +10,7 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.EntityTransaction;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Course;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Constants;
 
 @Repository
 public class CourseDbManagerImpl implements CourseDbManager {
@@ -91,8 +92,8 @@ public class CourseDbManagerImpl implements CourseDbManager {
     public Course findById(Integer courseId) {
         EntityManager em = entityManagerFactory.createEntityManager();
         try {
-            return em.createQuery("Select s FROM Student WHERE s.id = :courseId", Course.class)
-                    .setParameter("courseId", courseId).getSingleResult();
+            return em.createQuery(Constants.FIND_COURSE_BY_ID, Course.class).setParameter("courseId", courseId)
+                    .getSingleResult();
         } finally {
             em.close();
         }

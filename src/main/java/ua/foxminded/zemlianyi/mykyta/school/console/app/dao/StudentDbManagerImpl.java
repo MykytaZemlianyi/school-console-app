@@ -43,7 +43,7 @@ public class StudentDbManagerImpl implements StudentDbManager {
      */
     @Override
     public int assignStudentToGroup(Student student) {
-        persistStudent(student);
+        updateStudent(student);
         return 1;
     }
 
@@ -56,7 +56,7 @@ public class StudentDbManagerImpl implements StudentDbManager {
      */
     @Override
     public int assignStudentToCourses(Student student) {
-        persistStudent(student);
+        updateStudent(student);
         return 1;
 
     }
@@ -71,7 +71,7 @@ public class StudentDbManagerImpl implements StudentDbManager {
      */
     @Override
     public int removeStudentFromCourse(Student student) {
-        persistStudent(student);
+        updateStudent(student);
         return 1;
     }
 
@@ -87,7 +87,7 @@ public class StudentDbManagerImpl implements StudentDbManager {
     public List<Student> findStudentsByCourseName(String courseName) {
         EntityManager em = entityManagerFactory.createEntityManager();
         try {
-            return em.createQuery("SELECT s FROM Student s JOIN s.courses c WHERE c.name = :courseName", Student.class)
+            return em.createQuery(Constants.FIND_STUDENTS_IN_COURSE, Student.class)
                     .setParameter("courseName", courseName).getResultList();
         } finally {
             em.close();
@@ -106,7 +106,8 @@ public class StudentDbManagerImpl implements StudentDbManager {
         EntityTransaction transaction = em.getTransaction();
         try {
             transaction.begin();
-            em.remove(student);
+            Student managedStudent = em.contains(student) ? student : em.merge(student);
+            em.remove(managedStudent);
             transaction.commit();
         } catch (JDBCException e) {
             if (transaction.isActive()) {
@@ -144,8 +145,8 @@ public class StudentDbManagerImpl implements StudentDbManager {
     public Student findById(Integer studentId) {
         EntityManager em = entityManagerFactory.createEntityManager();
         try {
-            return em.createQuery("Select s FROM Student WHERE s.id = :studentId", Student.class)
-                    .setParameter("studentId", studentId).getSingleResult();
+            return em.createQuery(Constants.FIND_STUDENT_BY_ID, Student.class).setParameter("studentId", studentId)
+                    .getSingleResult();
         } finally {
             em.close();
         }
@@ -157,6 +158,23 @@ public class StudentDbManagerImpl implements StudentDbManager {
         try {
             transaction.begin();
             em.persist(student);
+            transaction.commit();
+        } catch (JDBCException e) {
+            if (transaction.isActive()) {
+                transaction.rollback();
+            }
+            throw e;
+        } finally {
+            em.close();
+        }
+    }
+
+    private void updateStudent(Student student) {
+        EntityManager em = entityManagerFactory.createEntityManager();
+        EntityTransaction transaction = em.getTransaction();
+        try {
+            transaction.begin();
+            em.merge(student);
             transaction.commit();
         } catch (JDBCException e) {
             if (transaction.isActive()) {

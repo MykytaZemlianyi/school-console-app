@@ -56,7 +56,8 @@ public class Constants {
     public static final String UPDATE_GROUP_ID_IN_STUDENT = "UPDATE school_schema.students set group_id =? where student_id =?";
     public static final String DELETE_STUDENT = "DELETE FROM school_schema.students WHERE student_id = ?";
     public static final String DELETE_STUDENT_FROM_COURSE = "DELETE FROM school_schema.student_courses WHERE student_id = ? AND course_id = ?";
-    public static final String FIND_STUDENT_BY_ID = "SELECT * FROM school_schema.students WHERE student_id = ?";
+    public static final String FIND_STUDENT_BY_ID = "SELECT s FROM Student s LEFT JOIN FETCH s.courses WHERE s.id = :studentId";
+    public static final String FIND_COURSE_BY_ID = "Select c FROM Course c LEFT JOIN FETCH c.students WHERE c.id = :courseId";
     public static final String FIND_GROUPS_BY_STUDENT_COUNT = """
             SELECT g FROM Group g
             LEFT JOIN FETCH g.students s
@@ -64,31 +65,14 @@ public class Constants {
             HAVING COUNT(s) <= :studentCount
             ORDER BY g.groupId, s.studentId
             """;
-    public static final String FIND_STUDENTS_IN_COURSE = """
-            SELECT
-                s.student_id,
-                s.student_first_name,
-                s.student_last_name,
-                s.group_id,
-                sc.course_id
-            FROM
-                school_schema.students s
-            INNER JOIN
-                school_schema.student_courses sc ON s.student_id = sc.student_id
-            INNER JOIN
-                school_schema.courses c ON sc.course_id = c.course_id
-            WHERE
-                c.course_name = ?
-            ORDER BY
-                s.student_id;
-                        """;
+    public static final String FIND_STUDENTS_IN_COURSE = "SELECT s FROM Student s JOIN s.courses c WHERE c.name = :courseName";
     public static final String FIND_STUDENTS_THAT_ARE_NOT_ON_COURSE = """
              SELECT
                 s FROM Student
                 s LEFT JOIN s.courses c
                 WHERE c.id = :courseId OR c IS NULL
             ORDER BY
-                s.id;
+                s.id
             """;
     public static final String FIND_COURSES_FOR_STUDENT = """
             SELECT

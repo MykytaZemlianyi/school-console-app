@@ -89,10 +89,12 @@ public class Student {
 
     public void addCourse(Course course) {
         this.courses.add(course);
+        course.addStudent(this);
     }
 
     public void removeCourse(Course course) {
         this.courses.remove(course);
+        course.removeStudent(this);
     }
 
     public boolean verify() {

@@ -71,8 +71,12 @@ public class Course {
         }
     }
 
-    public void addStudents(Student newStudent) {
+    public void addStudent(Student newStudent) {
         this.students.add(newStudent);
+    }
+
+    public void removeStudent(Student student) {
+        this.students.remove(student);
     }
 
     public boolean verify() {

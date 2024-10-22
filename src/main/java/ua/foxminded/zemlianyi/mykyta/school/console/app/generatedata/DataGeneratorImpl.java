@@ -191,7 +191,7 @@ public class DataGeneratorImpl implements DataGenerator {
 
                 if (!currentStudent.getCourses().contains(chosenCourse)) {
                     currentStudent.addCourse(chosenCourse);
-                    chosenCourse.addStudents(currentStudent);
+                    chosenCourse.addStudent(currentStudent);
                     studentList.set(i, currentStudent);
                     courseList.set(randomCourseIndex, chosenCourse);
 

@@ -143,7 +143,7 @@ public class StudentServiceImpl implements StudentService {
         Course course = findCourse(courseId);
 
         if (!student.getCourses().contains(course)) {
-            throw new IllegalArgumentException("Student already assigned to this course");
+            throw new IllegalArgumentException("Student isn't assigned to this course");
         } else {
             student.removeCourse(course);
         }
