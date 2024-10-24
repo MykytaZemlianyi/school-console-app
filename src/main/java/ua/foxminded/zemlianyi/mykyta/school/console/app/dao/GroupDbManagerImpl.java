@@ -1,6 +1,5 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.dao;
 
-import java.util.Comparator;
 import java.util.List;
 
 import org.hibernate.JDBCException;
@@ -57,14 +56,10 @@ public class GroupDbManagerImpl implements GroupDbManager {
      */
     @Override
     @Transactional(readOnly = true)
-    public List<Group> findGroupsWithStudentCount(int studentCount) {
+    public List<Group> getGroupTable(int studentCount) {
         EntityManager em = entityManagerFactory.createEntityManager();
-
         try {
-            List<Group> groups = em.createQuery(Constants.FIND_GROUPS_BY_STUDENT_COUNT, Group.class).getResultList();
-
-            return groups.stream().filter(group -> group.getStudentCount() < studentCount)
-                    .sorted(Comparator.comparingInt(Group::getGroupId)).toList();
+            return em.createQuery(Constants.GET_GROUP_TABLE, Group.class).getResultList();
         } finally {
             em.close();
         }

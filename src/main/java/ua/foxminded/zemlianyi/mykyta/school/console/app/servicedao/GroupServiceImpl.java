@@ -1,6 +1,7 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.servicedao;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -66,13 +67,14 @@ public class GroupServiceImpl implements GroupService {
     @Override
     public List<Group> findGroupsWithStudentCount(int studentCount) {
         logger.info("Searching for groups with less than {} student count", studentCount);
-        List<Group> groups = new ArrayList<>();
         try {
-            groups = groupDbManager.findGroupsWithStudentCount(studentCount);
+            List<Group> groups = groupDbManager.getGroupTable(studentCount);
+            return groups.stream().filter(group -> group.getStudentCount() < studentCount)
+                    .sorted(Comparator.comparingInt(Group::getGroupId)).toList();
         } catch (DataAccessException e) {
             logger.error(Constants.DAO_EXCEPTION, e.getMessage());
+            return new ArrayList<>();
         }
-        return groups;
     }
 
 }

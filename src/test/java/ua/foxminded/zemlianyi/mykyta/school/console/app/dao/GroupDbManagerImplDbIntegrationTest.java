@@ -81,7 +81,7 @@ class GroupDbManagerImplDbIntegrationTest {
         expectedGroupList.add(group1);
         expectedGroupList.add(group2);
 
-        List<Group> actualGroupList = groupDbManager.findGroupsWithStudentCount(3);
+        List<Group> actualGroupList = groupDbManager.getGroupTable(3);
 
         assertArrayEquals(expectedGroupList.toArray(), actualGroupList.toArray());
     }
@@ -90,7 +90,7 @@ class GroupDbManagerImplDbIntegrationTest {
     void findGroupsWithStudentCount_shouldReturnCorrectStudentCount_whenStudentCountIsLessThanStudentsNumberInSomeGroups() {
         int expectedGroupCount = 1;
 
-        List<Group> actualGroupList = groupDbManager.findGroupsWithStudentCount(1);
+        List<Group> actualGroupList = groupDbManager.getGroupTable(1);
 
         int actualGroupCount = actualGroupList.size();
 

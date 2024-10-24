@@ -133,7 +133,7 @@ class GroupServiceImplTest {
     @Test
     void findGroupWithStudentCount_shouldNotThrowException_whenGroupDbManagerThrowsDataAccessException() {
         int studentCount = 1;
-        doThrow(new EmptyResultDataAccessException(1)).when(groupDbManager).findGroupsWithStudentCount(studentCount);
+        doThrow(new EmptyResultDataAccessException(1)).when(groupDbManager).getGroupTable(studentCount);
 
         assertDoesNotThrow(() -> {
             groupService.findGroupsWithStudentCount(studentCount);
@@ -143,7 +143,7 @@ class GroupServiceImplTest {
     @Test
     void findGroupWithStudentCount_shouldReturnEmptyGroupList_whenGroupDbManagerThrowsDataAccessException() {
         int studentCount = 1;
-        doThrow(new EmptyResultDataAccessException(1)).when(groupDbManager).findGroupsWithStudentCount(studentCount);
+        doThrow(new EmptyResultDataAccessException(1)).when(groupDbManager).getGroupTable(studentCount);
 
         assertTrue(groupService.findGroupsWithStudentCount(studentCount).isEmpty());
     }
@@ -161,7 +161,7 @@ class GroupServiceImplTest {
         group.setStudents(studentIds);
         expectedGroupList.add(group);
 
-        doReturn(expectedGroupList).when(groupDbManager).findGroupsWithStudentCount(studentCount);
+        doReturn(expectedGroupList).when(groupDbManager).getGroupTable(studentCount);
 
         List<Group> actualGroupList = groupService.findGroupsWithStudentCount(studentCount);
 
