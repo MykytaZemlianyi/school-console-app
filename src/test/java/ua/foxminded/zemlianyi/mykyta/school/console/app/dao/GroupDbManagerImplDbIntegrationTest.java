@@ -4,9 +4,7 @@ import static org.junit.Assert.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -15,13 +13,13 @@ import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabas
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.annotation.ComponentScan;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.jdbc.Sql;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
+import jakarta.persistence.EntityManagerFactory;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Group;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Main;
 
@@ -38,9 +36,7 @@ class GroupDbManagerImplDbIntegrationTest {
     GroupDbManagerImpl groupDbManager;
 
     @Autowired
-    JdbcTemplate jdbcTemplate;
-
-    Group group;
+    EntityManagerFactory entityManagerFactory;
 
     @Container
     @ServiceConnection
@@ -49,59 +45,32 @@ class GroupDbManagerImplDbIntegrationTest {
     @BeforeEach
     void setUp() {
 
-        group = new Group();
-        group.setGroupId(1);
-        group.setGroupName("AA-11");
-        Set<Integer> studentIds = new HashSet<>();
-        studentIds.add(1);
-        studentIds.add(2);
-        studentIds.add(3);
-        group.setStudents(studentIds);
-
     }
 
     @Test
-    void findGroupsWithStudentCount_shouldReturnCorrectStudentCount_whenStudentCountIsMaxNumberOfStudentsInGroups() {
+    void getGroupTable_shouldReturnCorrectStudentCount_whenStudentCountIsMaxNumberOfStudentsInGroups() {
 
         Group group1 = new Group();
         group1.setGroupId(1);
         group1.setGroupName("AA-11");
-        Set<Integer> studentIds = new HashSet<>();
-        studentIds.add(1);
-        group1.setStudents(studentIds);
         Group group2 = new Group();
         group2.setGroupId(2);
         group2.setGroupName("BB-22");
-        studentIds = new HashSet<>();
-        studentIds.add(2);
-        studentIds.add(3);
-        group2.setStudents(studentIds);
 
         List<Group> expectedGroupList = new ArrayList<>();
         expectedGroupList.add(group1);
         expectedGroupList.add(group2);
 
-        List<Group> actualGroupList = groupDbManager.getGroupTable(3);
+        List<Group> actualGroupList = groupDbManager.getGroupTable();
 
         assertArrayEquals(expectedGroupList.toArray(), actualGroupList.toArray());
     }
 
     @Test
-    void findGroupsWithStudentCount_shouldReturnCorrectStudentCount_whenStudentCountIsLessThanStudentsNumberInSomeGroups() {
-        int expectedGroupCount = 1;
-
-        List<Group> actualGroupList = groupDbManager.getGroupTable(1);
-
-        int actualGroupCount = actualGroupList.size();
-
-        assertEquals(expectedGroupCount, actualGroupCount);
-    }
-
-    @Test
     void addNewGroup_shouldAddNewGroup_whenGroupIsValid() {
-        group.setStudents(new HashSet<>());
-
-        Group expectedGroup = groupDbManager.addNewGroup(group);
+        Group newGroup = new Group();
+        newGroup.setGroupName("CC-33");
+        Group expectedGroup = groupDbManager.addNewGroup(newGroup);
 
         Group actualGroup = findGroup(expectedGroup.getGroupId());
 
@@ -110,13 +79,7 @@ class GroupDbManagerImplDbIntegrationTest {
     }
 
     private Group findGroup(int groupId) {
-        String sql = "SELECT * From school_schema.groups Where group_id = ?";
-        return jdbcTemplate.query(sql, (rs, rowNum) -> {
-            Group actualGroup = new Group();
-            actualGroup.setGroupId(rs.getInt("group_id"));
-            actualGroup.setGroupName(rs.getString("group_name"));
-            return actualGroup;
-        }, groupId).get(0);
+        return entityManagerFactory.createEntityManager().find(Group.class, groupId);
     }
 
 }

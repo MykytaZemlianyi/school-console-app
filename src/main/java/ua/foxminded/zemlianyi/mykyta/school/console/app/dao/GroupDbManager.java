@@ -8,6 +8,6 @@ public interface GroupDbManager {
 
     Group addNewGroup(Group group);
 
-    List<Group> getGroupTable(int studentCount);
+    List<Group> getGroupTable();
 
 }

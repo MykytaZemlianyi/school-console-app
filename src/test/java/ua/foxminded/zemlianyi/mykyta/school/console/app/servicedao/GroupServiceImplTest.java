@@ -1,21 +1,18 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.servicedao;
 
 import static org.junit.Assert.assertArrayEquals;
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -43,13 +40,18 @@ class GroupServiceImplTest {
 
         List<Group> groupList = Arrays.asList(group1, group2);
 
-        doReturn(group1).when(groupDbManager).addNewGroup(group1);
-        doReturn(group2).when(groupDbManager).addNewGroup(group2);
+        Group updGroup1 = group1;
+        updGroup1.setGroupId(100);
+        Group updGroup2 = group2;
+        updGroup1.setGroupId(10);
+        List<Group> expectedGroupList = Arrays.asList(updGroup1, updGroup2);
 
-        groupService.addMultipleGroups(groupList);
+        doReturn(updGroup1).when(groupDbManager).addNewGroup(group1);
+        doReturn(updGroup2).when(groupDbManager).addNewGroup(group2);
 
-        verify(groupDbManager, times(1)).addNewGroup(group1);
-        verify(groupDbManager, times(1)).addNewGroup(group2);
+        List<Group> actualGroupList = groupService.addMultipleGroups(groupList);
+
+        assertArrayEquals(expectedGroupList.toArray(), actualGroupList.toArray());
     }
 
     @Test
@@ -70,7 +72,7 @@ class GroupServiceImplTest {
     @Test
     void addNewGroup_shouldThrowIllegalArgumentException_whenGroupNameIsIncorrect() {
         Group groupWithIllegalName = mock();
-        when(groupWithIllegalName.verifyName()).thenReturn(false);
+        when(groupWithIllegalName.verify()).thenReturn(false);
 
         assertThrows(IllegalArgumentException.class, () -> {
             groupService.addNewGroup(groupWithIllegalName);
@@ -83,11 +85,6 @@ class GroupServiceImplTest {
 
         Group validGroup = new Group();
         validGroup.setGroupName("AA-11");
-        Set<Integer> studentIds = new HashSet<>();
-        studentIds.add(1);
-        studentIds.add(2);
-        studentIds.add(3);
-        validGroup.setStudents(studentIds);
 
         Group invalidGroup = new Group();
 
@@ -97,11 +94,11 @@ class GroupServiceImplTest {
         List<Group> expectedGroupList = new ArrayList<>();
         expectedGroupList.add(validGroup);
 
-        doReturn(validGroup).when(groupDbManager).addNewGroup(validGroup);
-        doReturn(null).when(groupDbManager).addNewGroup(invalidGroup);
+        when(groupDbManager.addNewGroup(validGroup)).thenReturn(validGroup);
 
         List<Group> actualGroupList = groupService.addMultipleGroups(groupList);
 
+        assertEquals(1, actualGroupList.size());
         assertArrayEquals(expectedGroupList.toArray(), actualGroupList.toArray());
     }
 
@@ -117,12 +114,6 @@ class GroupServiceImplTest {
     void addNewGroup_shouldThrowIllegalArgumentException_whenJdbcTemplateThrowsDataAccessException() {
         Group group = new Group();
         group.setGroupName("AA-11");
-        Set<Integer> studentIds = new HashSet<>();
-        studentIds.add(1);
-        studentIds.add(2);
-        studentIds.add(3);
-        group.setStudents(studentIds);
-
         doThrow(new EmptyResultDataAccessException(1)).when(groupDbManager).addNewGroup(group);
 
         assertThrows(IllegalArgumentException.class, () -> {
@@ -133,7 +124,7 @@ class GroupServiceImplTest {
     @Test
     void findGroupWithStudentCount_shouldNotThrowException_whenGroupDbManagerThrowsDataAccessException() {
         int studentCount = 1;
-        doThrow(new EmptyResultDataAccessException(1)).when(groupDbManager).getGroupTable(studentCount);
+        doThrow(new EmptyResultDataAccessException(1)).when(groupDbManager).getGroupTable();
 
         assertDoesNotThrow(() -> {
             groupService.findGroupsWithStudentCount(studentCount);
@@ -143,7 +134,7 @@ class GroupServiceImplTest {
     @Test
     void findGroupWithStudentCount_shouldReturnEmptyGroupList_whenGroupDbManagerThrowsDataAccessException() {
         int studentCount = 1;
-        doThrow(new EmptyResultDataAccessException(1)).when(groupDbManager).getGroupTable(studentCount);
+        doThrow(new EmptyResultDataAccessException(1)).when(groupDbManager).getGroupTable();
 
         assertTrue(groupService.findGroupsWithStudentCount(studentCount).isEmpty());
     }
@@ -154,14 +145,9 @@ class GroupServiceImplTest {
         List<Group> expectedGroupList = new ArrayList<>();
         Group group = new Group();
         group.setGroupName("AA-11");
-        Set<Integer> studentIds = new HashSet<>();
-        studentIds.add(1);
-        studentIds.add(2);
-        studentIds.add(3);
-        group.setStudents(studentIds);
         expectedGroupList.add(group);
 
-        doReturn(expectedGroupList).when(groupDbManager).getGroupTable(studentCount);
+        doReturn(expectedGroupList).when(groupDbManager).getGroupTable();
 
         List<Group> actualGroupList = groupService.findGroupsWithStudentCount(studentCount);
 

@@ -27,7 +27,7 @@ public class Group {
     @OneToMany(mappedBy = "group", cascade = CascadeType.ALL)
     private Set<Student> students = new HashSet<>();
 
-    public String getGroupName() {
+    public String getName() {
         return groupName;
     }
 
@@ -63,7 +63,7 @@ public class Group {
         this.students.add(studentId);
     }
 
-    public boolean verifyName() {
+    public boolean verify() {
         return verifyInputNameString(this.groupName);
     }
 

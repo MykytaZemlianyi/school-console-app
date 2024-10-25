@@ -56,7 +56,7 @@ public class GroupDbManagerImpl implements GroupDbManager {
      */
     @Override
     @Transactional(readOnly = true)
-    public List<Group> getGroupTable(int studentCount) {
+    public List<Group> getGroupTable() {
         EntityManager em = entityManagerFactory.createEntityManager();
         try {
             return em.createQuery(Constants.GET_GROUP_TABLE, Group.class).getResultList();

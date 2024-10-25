@@ -10,19 +10,15 @@ import org.hibernate.JDBCException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
-import org.springframework.beans.factory.annotation.Autowired;
+
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.EntityTransaction;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Course;
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.CourseMapper;
 
 class CourseDbManagerImplTest {
 
     CourseDbManagerImpl courseDbManager;
-
-    @Autowired
-    CourseMapper courseMapper;
 
     @Mock
     EntityManagerFactory entityManagerFactory = mock(EntityManagerFactory.class);

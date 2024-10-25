@@ -141,7 +141,7 @@ class CourseServiceImplTest {
     }
 
     @Test
-    void getCoursesForStudent_shouldReturnExpectedCourseList_whenCourseDbManagerReturnsExpectedCourse() {
+    void getCoursesForStudent_shouldReturnCourseList_whenCourseDbManagerReturnsExpectedCourses() {
         int studentId = 1;
         List<Course> expectedCourseList = new ArrayList<>();
         Course course1 = new Course();

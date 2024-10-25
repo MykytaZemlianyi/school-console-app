@@ -19,8 +19,8 @@ import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
+import jakarta.persistence.EntityManagerFactory;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Course;
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.CourseMapper;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Main;
 
 @Testcontainers
@@ -33,9 +33,9 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Main;
 class CourseDbManagerImplDbIntegrationTest {
     @Autowired
     CourseDbManagerImpl courseDbManager;
-    @Autowired
-    JdbcTemplate jdbcTemplate;
 
+    @Autowired
+    EntityManagerFactory entityManagerFactory;
     Course course;
 
     @Container
@@ -57,8 +57,7 @@ class CourseDbManagerImplDbIntegrationTest {
     }
 
     private Course findCourse(int courseId) {
-        String sql = "SELECT * FROM school_schema.courses WHERE course_id = ?";
-        return jdbcTemplate.query(sql, new CourseMapper(), courseId).get(0);
+        return courseDbManager.findById(courseId);
     }
 
     @Test

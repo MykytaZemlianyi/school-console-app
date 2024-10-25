@@ -64,7 +64,7 @@ public class DataGeneratorImpl implements DataGenerator {
             Group group = generateGroup();
             if (!groupList.contains(group)) {
                 groupList.add(group);
-                logger.info("generate group - {}", group.getGroupName());
+                logger.info("generate group - {}", group.getName());
             }
         }
         return groupList;

@@ -27,14 +27,14 @@ public class DataPreparator {
         List<String> lines = new ArrayList<>();
         lines.add("ID | Group | Students");
 
-        groupList.stream().filter(group -> group != null && group.getGroupName() != null).forEach(group -> {
+        groupList.stream().filter(group -> group != null && group.getName() != null).forEach(group -> {
             StringBuilder builder = new StringBuilder();
             builder.append(group.getGroupId());
             builder.append(calculateSpacesForIndexColumn(group.getGroupId()));
             builder.append(Constants.PIPE);
             builder.append(Constants.SPACE);
 
-            builder.append(group.getGroupName());
+            builder.append(group.getName());
             builder.append(Constants.SPACE);
             builder.append(Constants.PIPE);
             builder.append(Constants.SPACE);

@@ -1,67 +1,68 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.dao;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
-import static org.mockito.ArgumentMatchers.any;
+import static org.junit.Assert.assertThrows;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.verify;
 
-import java.util.Map;
-
+import org.hibernate.JDBCException;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.core.PreparedStatementCreator;
-import org.springframework.jdbc.support.GeneratedKeyHolder;
-import org.springframework.jdbc.support.KeyHolder;
 
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.EntityTransaction;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Group;
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.GroupMapper;
 
 class GroupDbManagerImplTest {
 
     @Mock
-    JdbcTemplate mockJdbcTemplate = mock(JdbcTemplate.class);
-    @Autowired
-    GroupMapper groupMapper;
-    GroupDbManagerImpl groupDbManager = new GroupDbManagerImpl(mockJdbcTemplate, groupMapper);
+    EntityManagerFactory entityManagerFactory = mock(EntityManagerFactory.class);
+
+    @Mock
+    EntityManager mockEntityManager = mock(EntityManager.class);
+    @Mock
+    EntityTransaction mockTransaction = mock(EntityTransaction.class);
+
+    GroupDbManagerImpl groupDbManager = new GroupDbManagerImpl(entityManagerFactory);
 
     Group group;
+
+    @BeforeEach
+    void setUp() {
+        doReturn(mockEntityManager).when(entityManagerFactory).createEntityManager();
+        doReturn(mockTransaction).when(mockEntityManager).getTransaction();
+    }
 
     @Test
     void addNewGroup_shouldReturnCorrectGroup_whenCorrectInput() {
         Group inputGroup = new Group();
         inputGroup.setGroupName("AA-11");
 
-        Group expectedGroup = new Group();
-        expectedGroup.setGroupName("AA-11");
-        expectedGroup.setGroupId(1);
+        groupDbManager.addNewGroup(inputGroup);
 
-        GeneratedKeyHolder keyHolder = new GeneratedKeyHolder();
-        keyHolder.getKeyList().add(Map.of("group_id", 1));
+        verify(mockEntityManager).persist(inputGroup);
 
-        when(mockJdbcTemplate.update(any(PreparedStatementCreator.class), any(KeyHolder.class)))
-                .thenAnswer(invocation -> {
-                    KeyHolder providedKeyHolder = invocation.getArgument(1);
-                    providedKeyHolder.getKeyList().add(Map.of("group_id", 1));
-                    return 1;
-                });
-
-        Group actualGroup = groupDbManager.addNewGroup(inputGroup);
-
-        assertEquals(expectedGroup, actualGroup);
+        verify(mockTransaction).begin();
+        verify(mockTransaction).commit();
+        verify(mockEntityManager).close();
     }
 
     @Test
-    void addNewGroup_shouldReturnNull_whenErrorOccuresAddingNewCourse() {
+    void addNewGroup_shouldRollbackTransaction_whenExceptionOccurs() {
         Group invalidGroup = new Group();
 
-        when(mockJdbcTemplate.update(any(PreparedStatementCreator.class), any(KeyHolder.class))).thenReturn(0);
+        doReturn(true).when(mockTransaction).isActive();
+        doThrow(new JDBCException("Database error", null)).when(mockEntityManager).persist(invalidGroup);
 
-        Group updatedCourse = groupDbManager.addNewGroup(invalidGroup);
-
-        assertNull(updatedCourse);
+        assertThrows(JDBCException.class, () -> {
+            groupDbManager.addNewGroup(invalidGroup);
+        });
+        verify(mockTransaction).begin();
+        verify(mockTransaction).rollback();
+        verify(mockEntityManager).close();
     }
 
 }

@@ -52,12 +52,12 @@ public class GroupServiceImpl implements GroupService {
 
     @Override
     public Group addNewGroup(Group group) {
-        if (group == null || !group.verifyName()) {
+        if (group == null || !group.verify()) {
             logger.warn(Constants.GROUP_OBJECT_INVALID_MSG);
             throw new IllegalArgumentException(Constants.GROUP_OBJECT_INVALID_MSG);
         }
         try {
-            logger.info("Adding new group - {}", group.getGroupName());
+            logger.info("Adding new group - {}", group.getName());
             return groupDbManager.addNewGroup(group);
         } catch (DataAccessException e) {
             throw new IllegalArgumentException(Constants.ADD_GROUP_ERROR);
@@ -68,7 +68,7 @@ public class GroupServiceImpl implements GroupService {
     public List<Group> findGroupsWithStudentCount(int studentCount) {
         logger.info("Searching for groups with less than {} student count", studentCount);
         try {
-            List<Group> groups = groupDbManager.getGroupTable(studentCount);
+            List<Group> groups = groupDbManager.getGroupTable();
             return groups.stream().filter(group -> group.getStudentCount() < studentCount)
                     .sorted(Comparator.comparingInt(Group::getGroupId)).toList();
         } catch (DataAccessException e) {
