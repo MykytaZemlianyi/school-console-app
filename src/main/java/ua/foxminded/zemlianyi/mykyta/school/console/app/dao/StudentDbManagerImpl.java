@@ -2,13 +2,13 @@ package ua.foxminded.zemlianyi.mykyta.school.console.app.dao;
 
 import java.util.List;
 
-import org.hibernate.JDBCException;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.EntityTransaction;
+import jakarta.persistence.PersistenceException;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Student;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Constants;
 
@@ -106,10 +106,11 @@ public class StudentDbManagerImpl implements StudentDbManager {
         EntityTransaction transaction = em.getTransaction();
         try {
             transaction.begin();
-            Student managedStudent = em.contains(student) ? student : em.merge(student);
-            em.remove(managedStudent);
+            int rowsAffected = em.createQuery("DELETE FROM Student s WHERE s.studentId = :studentId")
+                    .setParameter("studentId", student.getStudentId()).executeUpdate();
             transaction.commit();
-        } catch (JDBCException e) {
+            return rowsAffected;
+        } catch (PersistenceException e) {
             if (transaction.isActive()) {
                 transaction.rollback();
             }
@@ -117,7 +118,6 @@ public class StudentDbManagerImpl implements StudentDbManager {
         } finally {
             em.close();
         }
-        return 1;
     }
 
     /**
@@ -159,7 +159,7 @@ public class StudentDbManagerImpl implements StudentDbManager {
             transaction.begin();
             em.persist(student);
             transaction.commit();
-        } catch (JDBCException e) {
+        } catch (PersistenceException e) {
             if (transaction.isActive()) {
                 transaction.rollback();
             }
@@ -176,7 +176,7 @@ public class StudentDbManagerImpl implements StudentDbManager {
             transaction.begin();
             em.merge(student);
             transaction.commit();
-        } catch (JDBCException e) {
+        } catch (PersistenceException e) {
             if (transaction.isActive()) {
                 transaction.rollback();
             }

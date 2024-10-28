@@ -25,6 +25,9 @@ import org.springframework.jdbc.core.PreparedStatementCreator;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
 
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.EntityTransaction;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Student;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.StudentMapper;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Constants;
@@ -32,25 +35,25 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Constants;
 class StudentDbManagerImplTest {
     StudentDbManagerImpl studentDbManager;
 
-    Student student;
+    @Mock
+    EntityManagerFactory entityManagerFactory = mock(EntityManagerFactory.class);
 
     @Mock
-    private JdbcTemplate mockJdbcTemplate = mock(JdbcTemplate.class);
+    EntityManager mockEntityManager = mock(EntityManager.class);
+    @Mock
+    EntityTransaction mockTransaction = mock(EntityTransaction.class);
 
-    @Autowired
-    StudentMapper studentMapper;
+    Student student;
 
     @BeforeEach
     void setUp() {
 
-        studentDbManager = new StudentDbManagerImpl(mockJdbcTemplate, studentMapper);
+        studentDbManager = new StudentDbManagerImpl(entityManagerFactory);
 
         student = new Student();
         student.setFirstName("Mykyta");
         student.setLastName("Zemlianyi");
         student.setStudentId(1);
-        student.setGroup(10);
-        student.setCourses(Arrays.asList(1, 2, 3));
 
     }
 
@@ -59,7 +62,6 @@ class StudentDbManagerImplTest {
         Student inputStudent = new Student();
         inputStudent.setFirstName("Mykyta");
         inputStudent.setLastName("Zemlianyi");
-        inputStudent.setGroup(1);
 
         Student expectedStudent = inputStudent;
         expectedStudent.setStudentId(1);
