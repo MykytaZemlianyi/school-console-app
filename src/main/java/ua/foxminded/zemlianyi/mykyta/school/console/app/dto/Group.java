@@ -79,7 +79,7 @@ public class Group {
         if (o == null || getClass() != o.getClass())
             return false;
         Group group = (Group) o;
-        return Objects.equals(groupId, group.groupId);
+        return Objects.equals(groupId, group.groupId) && Objects.equals(groupName, group.groupName);
     }
 
     @Override

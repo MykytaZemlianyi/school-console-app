@@ -60,7 +60,7 @@ public class StudentServiceImpl implements StudentService {
         }
         try {
             logger.info("Trying to add new student: {} {}", student.getFirstName(), student.getLastName());
-            return studentDbManager.addNewStudent(student);
+            return studentDbManager.persistStudent(student);
         } catch (HibernateException e) {
             throw new IllegalArgumentException(Constants.ADD_STUDENT_ERROR);
         }
@@ -93,7 +93,7 @@ public class StudentServiceImpl implements StudentService {
         }
         try {
             logger.info("Assigning student {} to group {}", student.getStudentId(), student.getGroup());
-            return studentDbManager.assignStudentToGroup(student);
+            return studentDbManager.updateStudent(student);
         } catch (HibernateException e) {
             logger.error(Constants.DAO_EXCEPTION, e.getMessage());
             return 0;
@@ -111,7 +111,7 @@ public class StudentServiceImpl implements StudentService {
     public void updateStudentCourses(List<Student> studentList) {
         ListVerifyer.verifyList(studentList, Constants.COURSE_LIST_NAME);
         studentList.stream().forEach(student -> {
-            studentDbManager.assignStudentToCourses(student);
+            studentDbManager.updateStudent(student);
         });
     }
 
@@ -128,7 +128,7 @@ public class StudentServiceImpl implements StudentService {
 
         try {
             logger.info("Assigning student {} to courses {}", studentId, courseId);
-            Integer rowsAffected = studentDbManager.assignStudentToCourses(student);
+            Integer rowsAffected = studentDbManager.updateStudent(student);
             logger.info("Student assigned to the course successfully");
             return rowsAffected;
         } catch (HibernateException e) {
@@ -149,7 +149,7 @@ public class StudentServiceImpl implements StudentService {
         }
 
         try {
-            return studentDbManager.removeStudentFromCourse(student);
+            return studentDbManager.updateStudent(student);
         } catch (HibernateException e) {
             throw new IllegalArgumentException(Constants.DAO_EXCEPTION);
         }

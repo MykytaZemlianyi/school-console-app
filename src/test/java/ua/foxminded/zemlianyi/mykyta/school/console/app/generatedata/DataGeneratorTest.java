@@ -189,18 +189,18 @@ class DataGeneratorTest {
         int studentId = 123;
         int groupId = 5;
 
-        Student student = spy(new Student());
+        Student student = new Student();
         student.setStudentId(studentId);
         List<Student> studentList = Arrays.asList(student);
 
-        Group group = spy(new Group());
+        Group group = new Group();
         group.setGroupId(groupId);
         List<Group> groupList = Arrays.asList(group);
 
         dataGenerator.assignStudentsToGroups(studentList, groupList);
 
-        verify(student).setGroup(groupId);
-        verify(group).addStudent(studentId);
+        assertEquals(student.getGroup(), group);
+        assertEquals(group.getStudents(), Set.of(student));
     }
 
     @Test
@@ -217,9 +217,11 @@ class DataGeneratorTest {
         Group group1 = spy(Group.class);
         Group group2 = spy(Group.class);
 
-        Set<Integer> group1Students = new HashSet<>();
+        Set<Student> group1Students = new HashSet<>();
         for (int i = 0; i < Constants.MAX_STUDENTS_IN_GROUP; i++) {
-            group1Students.add(i);
+            Student currentStudent = new Student();
+            currentStudent.setStudentId(i);
+            group1Students.add(currentStudent);
         }
 
         group1.setGroupId(group1Id);
@@ -231,11 +233,11 @@ class DataGeneratorTest {
 
         dataGenerator.assignStudentsToGroups(studentList, groupList);
 
-        verify(group1, never()).addStudent(studentId);
-        verify(student, never()).setGroup(group1Id);
+        verify(group1, never()).addStudent(student);
+        verify(student, never()).setGroup(group1);
 
-        verify(student).setGroup(group2Id);
-        verify(group2).addStudent(studentId);
+        verify(student).setGroup(group2);
+        verify(group2).addStudent(student);
     }
 
     @Test
@@ -287,24 +289,16 @@ class DataGeneratorTest {
 
         dataGenerator.assignStudentsToCourses(studentList, courseList);
 
-        verify(student).addCourse(course1.getCourseId());
-        verify(course1).addStudent(student.getStudentId());
+        verify(student).addCourse(course1);
+        verify(course1).addStudent(student);
     }
 
     @Test
     void assignStudentToCourses_shouldAssignStudentOnSecondCourse_whenStudentAlreadyOnFirstCourseCourse() {
 
-        List<Integer> courseIdList = new ArrayList<>();
-        courseIdList.add(1);
         int studentId = 123;
         int course1Id = 1;
         int course2Id = 2;
-
-        Student student = spy(new Student());
-        student.setStudentId(studentId);
-        student.setCourses(courseIdList);
-
-        List<Student> studentList = Arrays.asList(student);
 
         Course course1 = spy(new Course());
         course1.setCourseId(course1Id);
@@ -312,17 +306,23 @@ class DataGeneratorTest {
         Course course2 = spy(new Course());
         course2.setCourseId(course2Id);
 
+        Student student = spy(new Student());
+        student.setStudentId(studentId);
+        student.addCourse(course1);
+
+        List<Student> studentList = Arrays.asList(student);
+
         List<Course> courseList = Arrays.asList(course1, course2);
 
         when(randomMock.getRandomValue(Constants.MAX_COURSES_FOR_STUDENT)).thenReturn(1);
         when(randomMock.getRandomValue(courseList.size())).thenReturn(0, 1);
         dataGenerator.assignStudentsToCourses(studentList, courseList);
 
-        verify(student, never()).addCourse(course1Id);
-        verify(course1, never()).addStudent(studentId);
+        verify(student, never()).addCourse(course1);
+        verify(course1, never()).addStudent(student);
 
-        verify(student).addCourse(course2Id);
-        verify(course2).addStudent(studentId);
+        verify(student).addCourse(course2);
+        verify(course2).addStudent(student);
 
     }
 

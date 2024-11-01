@@ -4,9 +4,11 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Course;
@@ -15,6 +17,25 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Student;
 
 class DataPreparatorTest {
     DataPreparator dataPreparator = new DataPreparator();
+    Set<Student> fiveStudents;
+    Set<Student> threeStudents;
+
+    @BeforeEach
+    void setUp() {
+        fiveStudents = new HashSet<>();
+        for (int i = 0; i < 5; i++) {
+            Student student = new Student();
+            student.setStudentId(i);
+            fiveStudents.add(student);
+        }
+        threeStudents = new HashSet<>();
+        for (int i = 0; i < 3; i++) {
+            Student student = new Student();
+            student.setStudentId(i);
+            threeStudents.add(student);
+        }
+
+    }
 
     @Test
     void prepareStudentInGroupList_shouldReturnCorrectList_whenInputCorrectGroupList() {
@@ -27,12 +48,12 @@ class DataPreparatorTest {
         Group group1 = new Group();
         group1.setGroupId(1);
         group1.setGroupName("AA-11");
-        group1.setStudents(Set.of(1, 2, 3, 4, 5));
+        group1.setStudents(fiveStudents);
 
         Group group2 = new Group();
         group2.setGroupId(2);
         group2.setGroupName("AB-12");
-        group2.setStudents(Set.of(1, 2, 3));
+        group2.setStudents(threeStudents);
 
         groupList.add(group1);
         groupList.add(group2);
@@ -52,7 +73,7 @@ class DataPreparatorTest {
         Group group1 = new Group();
         group1.setGroupId(1);
         group1.setGroupName("AA-11");
-        group1.setStudents(Set.of(1, 2, 3, 4, 5));
+        group1.setStudents(fiveStudents);
 
         Group group2 = new Group();
 
@@ -74,7 +95,7 @@ class DataPreparatorTest {
         Group group1 = new Group();
         group1.setGroupId(1);
         group1.setGroupName("AA-11");
-        group1.setStudents(Set.of(1, 2, 3, 4, 5));
+        group1.setStudents(fiveStudents);
 
         groupList.add(group1);
         groupList.add(null);
