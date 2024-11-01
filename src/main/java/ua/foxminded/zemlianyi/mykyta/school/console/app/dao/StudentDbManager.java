@@ -5,18 +5,13 @@ import java.util.List;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Student;
 
 public interface StudentDbManager {
+    Student persistStudent(Student student);
+
+    int updateStudent(Student detachedStudent);
 
     Student findById(Integer studentId);
 
-    Student addNewStudent(Student student);
-
-    int assignStudentToGroup(Student student);
-
-    int assignStudentToCourses(Student student);
-
     int deleteStudent(Student student);
-
-    int removeStudentFromCourse(Student student);
 
     List<Student> findStudentsByCourseName(String courseName);
 

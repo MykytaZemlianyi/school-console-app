@@ -77,7 +77,9 @@ public class Student {
 
     public void setGroup(Group group) {
         this.group = group;
-        group.addStudent(this);
+        if (group != null) {
+            group.addStudent(this);
+        }
     }
 
     public Set<Course> getCourses() {
@@ -95,7 +97,9 @@ public class Student {
 
     public void removeCourse(Course course) {
         this.courses.remove(course);
-        course.removeStudent(this);
+        if (course.getStudents().contains(this)) {
+            course.removeStudent(this);
+        }
     }
 
     public boolean verify() {

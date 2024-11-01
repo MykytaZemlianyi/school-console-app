@@ -51,7 +51,7 @@ public class Course {
         }
     }
 
-    public Set<Student> getStudentIds() {
+    public Set<Student> getStudents() {
         return students;
     }
 

@@ -8,7 +8,6 @@ import static org.junit.Assert.assertThrows;
 
 import java.util.Set;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
@@ -43,31 +42,6 @@ class StudentDbManagerImplDbIntegrationTest {
     @ServiceConnection
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16.0");
 
-    @BeforeEach
-    void setUp() {
-        Group group1 = new Group();
-        group1.setGroupId(1);
-        group1.setGroupName("AA-11");
-
-        Group group2 = new Group();
-        group1.setGroupId(2);
-        group1.setGroupName("BB-22");
-
-        Course course1 = new Course();
-        course1.setCourseId(1);
-        course1.setName("Computer Science");
-        course1.setCourseDescription("IT course");
-
-        Course course2 = new Course();
-        course2.setCourseId(2);
-        course2.setName("Mathematics");
-        course1.setCourseDescription("algebra course");
-
-        Student student1 = new Student();
-        student1.setStudentId(1);
-
-    }
-
     @Test
     void connectionEstablished() {
         assertThat(postgres.isCreated()).isTrue();
@@ -79,7 +53,7 @@ class StudentDbManagerImplDbIntegrationTest {
         student.setFirstName("Stan");
         student.setLastName("Smith");
 
-        Student insertedStudent = studentDbManager.addNewStudent(student);
+        Student insertedStudent = studentDbManager.persistStudent(student);
 
         Student actualStudent = studentDbManager.findById(insertedStudent.getStudentId());
 
@@ -93,7 +67,7 @@ class StudentDbManagerImplDbIntegrationTest {
         insertedStudent.setLastName("Maximov");
         insertedStudent.setGroup(null);
 
-        Student actualStudent = studentDbManager.addNewStudent(insertedStudent);
+        Student actualStudent = studentDbManager.persistStudent(insertedStudent);
 
         assertNull(actualStudent.getGroup());
 
@@ -121,7 +95,7 @@ class StudentDbManagerImplDbIntegrationTest {
         student.setLastName("Ivanov");
         student.setGroup(groupToAssign);
 
-        studentDbManager.assignStudentToGroup(student);
+        studentDbManager.updateStudent(student);
 
         Integer expectedGroupId = groupToAssign.getGroupId();
         Integer actualGroupId = studentDbManager.findById(student.getStudentId()).getGroup().getGroupId();
@@ -137,7 +111,7 @@ class StudentDbManagerImplDbIntegrationTest {
         Student studentToUpdate = studentDbManager.findById(3);
         studentToUpdate.addCourse(newCourse);
 
-        studentDbManager.assignStudentToCourses(studentToUpdate);
+        studentDbManager.updateStudent(studentToUpdate);
         Set<Course> expectedCourses = studentToUpdate.getCourses();
 
         Set<Course> actualCourses = studentDbManager.findById(3).getCourses();
@@ -158,7 +132,7 @@ class StudentDbManagerImplDbIntegrationTest {
 
         Set<Course> expectedCourses = studentToUpdate.getCourses();
 
-        studentDbManager.removeStudentFromCourse(studentToUpdate);
+        studentDbManager.updateStudent(studentToUpdate);
 
         Set<Course> actualCourses = studentDbManager.findById(studentId).getCourses();
 
