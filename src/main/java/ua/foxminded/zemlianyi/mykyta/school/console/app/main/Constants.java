@@ -62,12 +62,13 @@ public class Constants {
 
     public static final String FIND_STUDENTS_IN_COURSE = "SELECT s FROM Student s JOIN s.courses c WHERE c.name = :courseName";
     public static final String FIND_STUDENTS_THAT_ARE_NOT_ON_COURSE = """
-             SELECT
-                s FROM Student
-                s LEFT JOIN s.courses c
-                WHERE c.id = :courseId OR c IS NULL
-            ORDER BY
-                s.id
+            SELECT s FROM Student s
+                WHERE s.id NOT IN (
+                    SELECT s2.id FROM Student s2
+                    JOIN s2.courses c
+                    WHERE c.id = :courseId
+                )
+            ORDER BY s.id
             """;
     public static final String FIND_COURSES_FOR_STUDENT = "SELECT c FROM Course c JOIN c.students s WHERE s.id = :studentId";
     public static final String GET_ROW_COUNT_FROM_ALL_TABLES = """
