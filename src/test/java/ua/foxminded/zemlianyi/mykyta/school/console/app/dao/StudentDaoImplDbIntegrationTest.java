@@ -86,7 +86,7 @@ class StudentDaoImplDbIntegrationTest {
     }
 
     @Test
-    void assignStudentToGroup_shouldUpdateGroupId_whenInputCorrectStudentId() {
+    void updateStudent_shouldUpdateGroupId_whenInputCorrectStudentId() {
         Group groupToAssign = new Group();
         groupToAssign.setGroupId(2);
         groupToAssign.setGroupName("BB-22");
@@ -105,7 +105,7 @@ class StudentDaoImplDbIntegrationTest {
     }
 
     @Test
-    void assignStudentToCourses_shouldUpdateCourseIdForStudent_whenInputCorrectStudentId() {
+    void updateStudent_shouldUpdateCourseIdForStudent_whenInputCorrectStudentId() {
         Course newCourse = new Course();
         newCourse.setCourseId(1);
         newCourse.setName("Computer Science");
@@ -121,7 +121,7 @@ class StudentDaoImplDbIntegrationTest {
     }
 
     @Test
-    void removeStudentFromCourse_shouldRemoveStudentFromCourse_whenInputCOrrectStudentId() {
+    void updateStudent_shouldRemoveStudentFromCourse_whenInputCOrrectStudentId() {
         Course course = new Course();
         course.setCourseId(1);
         course.setName("Computer Science");
