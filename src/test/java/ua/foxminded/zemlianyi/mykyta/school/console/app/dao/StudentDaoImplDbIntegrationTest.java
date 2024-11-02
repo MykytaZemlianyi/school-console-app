@@ -5,6 +5,7 @@ import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertThrows;
+import static org.junit.Assert.assertTrue;
 
 import java.util.Set;
 
@@ -121,22 +122,23 @@ class StudentDaoImplDbIntegrationTest {
 
     @Test
     void removeStudentFromCourse_shouldRemoveStudentFromCourse_whenInputCOrrectStudentId() {
-        Integer studentId = 1;
+        Course course = new Course();
+        course.setCourseId(1);
+        course.setName("Computer Science");
 
-        Student originalStudent = studentDbManager.findById(studentId);
+        Student originalStudent = new Student();
+        originalStudent.setStudentId(2);
+        originalStudent.setFirstName("Mykyta");
+        originalStudent.setLastName("Zemlianyi");
+        originalStudent.addCourse(course);
 
-        Course courseToDelete = originalStudent.getCourses().iterator().next();
+        originalStudent.removeCourse(course);
+        studentDbManager.updateStudent(originalStudent);
 
-        Student studentToUpdate = originalStudent;
-        studentToUpdate.removeCourse(courseToDelete);
+        Student modifiedStudent = studentDbManager.findById(2);
+        Set<Course> courses = modifiedStudent.getCourses();
 
-        Set<Course> expectedCourses = studentToUpdate.getCourses();
-
-        studentDbManager.updateStudent(studentToUpdate);
-
-        Set<Course> actualCourses = studentDbManager.findById(studentId).getCourses();
-
-        assertArrayEquals(expectedCourses.toArray(), actualCourses.toArray());
+        assertTrue(courses.isEmpty());
     }
 
     @Test

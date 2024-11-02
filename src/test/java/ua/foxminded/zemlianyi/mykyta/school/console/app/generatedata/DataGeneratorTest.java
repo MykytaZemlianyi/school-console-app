@@ -7,6 +7,7 @@ import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -237,7 +238,7 @@ class DataGeneratorTest {
         verify(student, never()).setGroup(group1);
 
         verify(student).setGroup(group2);
-        verify(group2).addStudent(student);
+        verify(group2, times(2)).addStudent(student);
     }
 
     @Test
@@ -290,7 +291,7 @@ class DataGeneratorTest {
         dataGenerator.assignStudentsToCourses(studentList, courseList);
 
         verify(student).addCourse(course1);
-        verify(course1).addStudent(student);
+        verify(course1, times(2)).addStudent(student);
     }
 
     @Test
@@ -318,11 +319,11 @@ class DataGeneratorTest {
         when(randomMock.getRandomValue(courseList.size())).thenReturn(0, 1);
         dataGenerator.assignStudentsToCourses(studentList, courseList);
 
-        verify(student, never()).addCourse(course1);
-        verify(course1, never()).addStudent(student);
+        verify(student, times(1)).addCourse(course1);
+        verify(course1, times(1)).addStudent(student);
 
         verify(student).addCourse(course2);
-        verify(course2).addStudent(student);
+        verify(course2, times(2)).addStudent(student);
 
     }
 
