@@ -18,13 +18,13 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Constants;
 
 @Service
 public class GroupServiceImpl implements GroupService {
+    private static Logger logger = LogManager.getLogger(GroupServiceImpl.class.getName());
     GroupDbManagerImpl groupDbManager;
 
     public GroupServiceImpl(GroupDbManagerImpl groupDbManager) {
         this.groupDbManager = groupDbManager;
     }
 
-    private static Logger logger = LogManager.getLogger(GroupServiceImpl.class.getName());
 
     /**
      * Adds multiple groups to the database. Each group in the provided list is

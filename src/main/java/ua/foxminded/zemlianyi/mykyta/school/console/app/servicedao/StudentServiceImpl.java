@@ -8,6 +8,8 @@ import java.util.stream.Collectors;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.hibernate.HibernateException;
+import org.springframework.dao.DataAccessException;
+import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.stereotype.Service;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.CourseDbManager;
@@ -61,7 +63,7 @@ public class StudentServiceImpl implements StudentService {
         try {
             logger.info("Trying to add new student: {} {}", student.getFirstName(), student.getLastName());
             return studentDbManager.persistStudent(student);
-        } catch (HibernateException e) {
+        } catch (DataAccessException e) {
             throw new IllegalArgumentException(Constants.ADD_STUDENT_ERROR);
         }
     }
@@ -94,7 +96,7 @@ public class StudentServiceImpl implements StudentService {
         try {
             logger.info("Assigning student {} to group {}", student.getStudentId(), student.getGroup());
             return studentDbManager.updateStudent(student);
-        } catch (HibernateException e) {
+        } catch (DataAccessException e) {
             logger.error(Constants.DAO_EXCEPTION, e.getMessage());
             return 0;
         }
@@ -131,7 +133,7 @@ public class StudentServiceImpl implements StudentService {
             Integer rowsAffected = studentDbManager.updateStudent(student);
             logger.info("Student assigned to the course successfully");
             return rowsAffected;
-        } catch (HibernateException e) {
+        } catch (DataAccessException e) {
             throw new IllegalArgumentException(Constants.DAO_EXCEPTION);
         }
     }
@@ -150,7 +152,7 @@ public class StudentServiceImpl implements StudentService {
 
         try {
             return studentDbManager.updateStudent(student);
-        } catch (HibernateException e) {
+        } catch (DataAccessException e) {
             throw new IllegalArgumentException(Constants.DAO_EXCEPTION);
         }
 
@@ -164,7 +166,7 @@ public class StudentServiceImpl implements StudentService {
         }
         try {
             return studentDbManager.findStudentsByCourseName(courseName);
-        } catch (HibernateException e) {
+        } catch (DataAccessException e) {
             logger.error(Constants.DAO_EXCEPTION, e.getMessage());
             return new ArrayList<>();
         }
@@ -182,7 +184,7 @@ public class StudentServiceImpl implements StudentService {
             }
             logger.debug("Student {} deleted", studentId);
             return rowsAffected;
-        } catch (HibernateException e) {
+        } catch (DataAccessException e) {
             throw new IllegalArgumentException(Constants.DELETE_STUDENT_ERROR);
         }
 
@@ -197,7 +199,7 @@ public class StudentServiceImpl implements StudentService {
         }
         try {
             return studentDbManager.findStudentsThatAreNotOnCourse(courseId);
-        } catch (HibernateException e) {
+        } catch (DataAccessException e) {
             logger.error(Constants.DAO_EXCEPTION, e.getMessage());
             return new ArrayList<>();
         }
@@ -212,7 +214,7 @@ public class StudentServiceImpl implements StudentService {
         try {
             logger.info(Constants.FIND_STUDENT_LOGGER_INFO, studentId);
             return studentDbManager.findById(studentId);
-        } catch (HibernateException e) {
+        } catch (DataAccessException e) {
             throw new IllegalArgumentException("Cannot find student with ID: " + studentId);
         }
     }
@@ -221,7 +223,7 @@ public class StudentServiceImpl implements StudentService {
         try {
             logger.info(Constants.FIND_COURSE_LOGGER_INFO, courseId);
             return courseDbManager.findById(courseId);
-        } catch (HibernateException e) {
+        } catch (DataAccessException e) {
             throw new IllegalArgumentException("Cannot find course with ID: " + courseId);
         }
     }

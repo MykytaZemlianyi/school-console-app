@@ -113,12 +113,13 @@ public class Student {
         if (o == null || getClass() != o.getClass())
             return false;
         Student student = (Student) o;
-        return Objects.equals(studentId, student.studentId);
+        return Objects.equals(studentId, student.studentId) && Objects.equals(firstName, student.firstName)
+                && Objects.equals(lastName, student.lastName);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(studentId);
+        return Objects.hash(studentId, firstName, lastName);
     }
 
 }

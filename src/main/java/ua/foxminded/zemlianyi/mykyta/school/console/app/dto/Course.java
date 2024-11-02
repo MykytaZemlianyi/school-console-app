@@ -90,12 +90,12 @@ public class Course {
         if (o == null || getClass() != o.getClass())
             return false;
         Course course = (Course) o;
-        return Objects.equals(courseId, course.courseId);
+        return Objects.equals(courseId, course.courseId) && Objects.equals(name, course.name);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(courseId);
+        return Objects.hash(courseId, name);
     }
 
 }
