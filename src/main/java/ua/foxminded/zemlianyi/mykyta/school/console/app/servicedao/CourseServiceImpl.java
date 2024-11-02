@@ -10,7 +10,7 @@ import org.apache.logging.log4j.Logger;
 import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
 
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.CourseDbManager;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.CourseDao;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Course;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.logic.ListVerifyer;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Constants;
@@ -18,10 +18,10 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Constants;
 @Service
 public class CourseServiceImpl implements CourseService {
     private static Logger logger = LogManager.getLogger(CourseServiceImpl.class.getName());
-    CourseDbManager courseDbManager;
+    CourseDao courseDao;
 
-    public CourseServiceImpl(CourseDbManager courseDbManager) {
-        this.courseDbManager = courseDbManager;
+    public CourseServiceImpl(CourseDao courseDao) {
+        this.courseDao = courseDao;
     }
 
     @Override
@@ -32,7 +32,7 @@ public class CourseServiceImpl implements CourseService {
         }
         try {
             logger.info("Adding new course - {}", course.getName());
-            return courseDbManager.addNewCourse(course);
+            return courseDao.addNewCourse(course);
         } catch (DataAccessException e) {
             throw new IllegalArgumentException(Constants.ADD_COURSE_ERROR);
         }
@@ -64,7 +64,7 @@ public class CourseServiceImpl implements CourseService {
         logger.info("Getting courses");
         List<Course> courseList = new ArrayList<>();
         try {
-            courseList = courseDbManager.getCourses();
+            courseList = courseDao.getCourses();
         } catch (DataAccessException e) {
             logger.error(Constants.DAO_EXCEPTION, e.getMessage());
         }
@@ -76,7 +76,7 @@ public class CourseServiceImpl implements CourseService {
         logger.info("getting courses for student with ID: {}", studentId);
         List<Course> courseList = new ArrayList<>();
         try {
-            courseList = courseDbManager.getCoursesForStudent(studentId);
+            courseList = courseDao.getCoursesForStudent(studentId);
         } catch (DataAccessException e) {
             logger.error(Constants.DAO_EXCEPTION, e.getMessage());
         }
@@ -91,7 +91,7 @@ public class CourseServiceImpl implements CourseService {
             throw new IllegalArgumentException(Constants.STUDENT_ID_NULL_MSG);
         }
         try {
-            return courseDbManager.findById(courseId);
+            return courseDao.findById(courseId);
         } catch (DataAccessException e) {
             throw new IllegalArgumentException(e.getMessage());
         }

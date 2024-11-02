@@ -24,8 +24,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.dao.EmptyResultDataAccessException;
 
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.CourseDbManager;
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.StudentDbManager;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.CourseDao;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.StudentDao;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Course;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Group;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Student;
@@ -33,9 +33,9 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Student;
 @SpringBootTest(classes = { StudentServiceImpl.class })
 class StudentServiceImplTest {
     @MockBean
-    StudentDbManager studentDbManager;
+    StudentDao studentDao;
     @MockBean
-    CourseDbManager courseDbManager;
+    CourseDao courseDao;
 
     @Autowired
     StudentServiceImpl studentService;
@@ -80,10 +80,10 @@ class StudentServiceImplTest {
         student.setGroup(group1);
         student.setCourses(courses);
 
-        when(studentDbManager.findById(1)).thenReturn(student);
-        when(courseDbManager.findById(1)).thenReturn(course1);
-        when(courseDbManager.findById(2)).thenReturn(course2);
-        when(courseDbManager.findById(3)).thenReturn(course3);
+        when(studentDao.findById(1)).thenReturn(student);
+        when(courseDao.findById(1)).thenReturn(course1);
+        when(courseDao.findById(2)).thenReturn(course2);
+        when(courseDao.findById(3)).thenReturn(course3);
     }
 
     @Test
@@ -99,13 +99,13 @@ class StudentServiceImplTest {
 
         List<Student> studentList = Arrays.asList(student1, student2);
 
-        doReturn(student1).when(studentDbManager).persistStudent(student1);
-        doReturn(student2).when(studentDbManager).persistStudent(student2);
+        doReturn(student1).when(studentDao).persistStudent(student1);
+        doReturn(student2).when(studentDao).persistStudent(student2);
 
         List<Student> result = studentService.addMultipleStudents(studentList);
 
-        verify(studentDbManager, times(1)).persistStudent(student1);
-        verify(studentDbManager, times(1)).persistStudent(student2);
+        verify(studentDao, times(1)).persistStudent(student1);
+        verify(studentDao, times(1)).persistStudent(student2);
         assertEquals(2, result.size());
         assertEquals(student1, result.get(0));
         assertEquals(student2, result.get(1));
@@ -124,8 +124,8 @@ class StudentServiceImplTest {
     @Test
     void addMultipleStudents_shouldReturnCorrectStudentList_whenStudentInListIsInvalid() {
         Student invalidStudent = new Student();
-        doReturn(student).when(studentDbManager).persistStudent(student);
-        doReturn(invalidStudent).when(studentDbManager).persistStudent(invalidStudent);
+        doReturn(student).when(studentDao).persistStudent(student);
+        doReturn(invalidStudent).when(studentDao).persistStudent(invalidStudent);
 
         List<Student> studentList = new ArrayList<>(Arrays.asList(student, invalidStudent));
         List<Student> expectedStudentList = new ArrayList<>(Arrays.asList(student));
@@ -167,7 +167,7 @@ class StudentServiceImplTest {
 
     @Test
     void addNewStudent_shouldThrowIllegalArgumentException_whenUnableToAddStudent() {
-        doThrow(new EmptyResultDataAccessException(1)).when(studentDbManager).persistStudent(student);
+        doThrow(new EmptyResultDataAccessException(1)).when(studentDao).persistStudent(student);
 
         assertThrows(IllegalArgumentException.class, () -> {
             studentService.addNewStudent(student);
@@ -187,8 +187,8 @@ class StudentServiceImplTest {
 
         studentService.updateStudentGroups(studentList);
 
-        verify(studentDbManager, times(1)).updateStudent(student1);
-        verify(studentDbManager, times(1)).updateStudent(student2);
+        verify(studentDao, times(1)).updateStudent(student1);
+        verify(studentDao, times(1)).updateStudent(student2);
     }
 
     @Test
@@ -228,7 +228,7 @@ class StudentServiceImplTest {
 
     @Test
     void assignStudentToGroup_shouldNotThrowException_whenStudentDbManagerThrowsException() {
-        doThrow(new EmptyResultDataAccessException(1)).when(studentDbManager).updateStudent(student);
+        doThrow(new EmptyResultDataAccessException(1)).when(studentDao).updateStudent(student);
 
         assertDoesNotThrow(() -> {
             studentService.assignStudentToGroup(student);
@@ -239,7 +239,7 @@ class StudentServiceImplTest {
     void assignStudentToCourse_shouldThrowIllegalArgumentException_whenStudentIdIsNull() {
         Student newStudent = new Student();
         newStudent.setStudentId(1);
-        doThrow(new EmptyResultDataAccessException(1)).when(courseDbManager).findById(null);
+        doThrow(new EmptyResultDataAccessException(1)).when(courseDao).findById(null);
         assertThrows(IllegalArgumentException.class, () -> {
             studentService.assignStudentToCourse(1, null);
         });
@@ -247,7 +247,7 @@ class StudentServiceImplTest {
 
     @Test
     void assignStudentToCourse_shouldThrowIllegalArgumentException_whenStudentIsNull() {
-        doThrow(new EmptyResultDataAccessException(1)).when(studentDbManager).findById(null);
+        doThrow(new EmptyResultDataAccessException(1)).when(studentDao).findById(null);
         assertThrows(IllegalArgumentException.class, () -> {
             studentService.assignStudentToCourse(null, 1);
         });
@@ -255,7 +255,7 @@ class StudentServiceImplTest {
 
     @Test
     void assignStudentToCourse_shouldNotThrowException_whenStudentDbManagerThrowsException() {
-        doThrow(new EmptyResultDataAccessException(1)).when(studentDbManager).updateStudent(student);
+        doThrow(new EmptyResultDataAccessException(1)).when(studentDao).updateStudent(student);
         assertThrows(IllegalArgumentException.class, () -> {
             studentService.assignStudentToCourse(1, 1);
         });
@@ -264,7 +264,7 @@ class StudentServiceImplTest {
     @Test
     void assignStudentToCourse_shouldReturnNull_whenNoRowsAffected() {
         student.setCourses(new HashSet<>(Set.of(course1, course2)));
-        doReturn(0).when(studentDbManager).updateStudent(student);
+        doReturn(0).when(studentDao).updateStudent(student);
 
         int rowsAffected = studentService.assignStudentToCourse(1, 3);
 
@@ -275,7 +275,7 @@ class StudentServiceImplTest {
     void updateStudentCourseRelationsInDB_shouldUpdateStudent_whenStudentIsValid() {
         List<Student> studentList = new ArrayList<>(Arrays.asList(student));
         studentService.updateStudentCourses(studentList);
-        verify(studentDbManager).updateStudent(student);
+        verify(studentDao).updateStudent(student);
     }
 
     @Test
@@ -313,16 +313,16 @@ class StudentServiceImplTest {
     @Test
     void deleteStudent_shouldDeleteStudent_whenInputCorrectStudentId() {
         Integer studentId = student.getStudentId();
-        when(studentDbManager.deleteStudent(student)).thenReturn(1);
+        when(studentDao.deleteStudent(student)).thenReturn(1);
         studentService.deleteStudent(studentId);
-        verify(studentDbManager).deleteStudent(student);
+        verify(studentDao).deleteStudent(student);
     }
 
     @Test
     void deleteStudent_shouldThrowIllegalArgumentException_whenStudentDbManagerThrowsException() {
         Integer studentId = student.getStudentId();
 
-        doThrow(new EmptyResultDataAccessException(1)).when(studentDbManager).deleteStudent(student);
+        doThrow(new EmptyResultDataAccessException(1)).when(studentDao).deleteStudent(student);
 
         assertThrows(IllegalArgumentException.class, () -> {
             studentService.deleteStudent(studentId);
@@ -341,7 +341,7 @@ class StudentServiceImplTest {
     void findStudentsThatAreNotOnCourse_shouldReturnExpectedStudentList_whenCourseIdIsCorrect() {
         Integer courseId = 2;
         List<Student> expectedStudentList = new ArrayList<>(Arrays.asList(student));
-        doReturn(expectedStudentList).when(studentDbManager).findStudentsThatAreNotOnCourse(courseId);
+        doReturn(expectedStudentList).when(studentDao).findStudentsThatAreNotOnCourse(courseId);
 
         List<Student> actualStudentList = studentService.findStudentsThatAreNotOnCourse(courseId);
 
@@ -351,7 +351,7 @@ class StudentServiceImplTest {
     @Test
     void findStudentsThatAreNotOnCourse_shouldNotThrowException_whenStudentDbManagerThrowsException() {
         Integer courseId = 2;
-        doThrow(new EmptyResultDataAccessException(1)).when(studentDbManager).findStudentsThatAreNotOnCourse(courseId);
+        doThrow(new EmptyResultDataAccessException(1)).when(studentDao).findStudentsThatAreNotOnCourse(courseId);
 
         assertDoesNotThrow(() -> {
             studentService.findStudentsThatAreNotOnCourse(courseId);
@@ -361,7 +361,7 @@ class StudentServiceImplTest {
     @Test
     void findStudentsThatAreNotOnCourse_shouldReturnEmptyList_whenStudentDbManagerThrowsException() {
         Integer courseId = 2;
-        doThrow(new EmptyResultDataAccessException(1)).when(studentDbManager).findStudentsThatAreNotOnCourse(courseId);
+        doThrow(new EmptyResultDataAccessException(1)).when(studentDao).findStudentsThatAreNotOnCourse(courseId);
 
         List<Student> actualStudentList = studentService.findStudentsThatAreNotOnCourse(courseId);
         assertTrue(actualStudentList.isEmpty());
@@ -370,7 +370,7 @@ class StudentServiceImplTest {
     @Test
     void removeStudentFromCourse_shouldThrowIllegalArgumentException_whenStudentIdIsNull() {
         int courseId = 1;
-        doThrow(new EmptyResultDataAccessException(1)).when(studentDbManager).findById(null);
+        doThrow(new EmptyResultDataAccessException(1)).when(studentDao).findById(null);
         assertThrows(IllegalArgumentException.class, () -> {
             studentService.removeStudentFromCourse(null, courseId);
         });
@@ -390,7 +390,7 @@ class StudentServiceImplTest {
         int courseId = 1;
 
         studentService.removeStudentFromCourse(studentId, courseId);
-        verify(studentDbManager).updateStudent(student);
+        verify(studentDao).updateStudent(student);
     }
 
     @Test
@@ -398,7 +398,7 @@ class StudentServiceImplTest {
         int studentId = 1;
         int courseId = 1;
 
-        doThrow(new EmptyResultDataAccessException(1)).when(studentDbManager).updateStudent(student);
+        doThrow(new EmptyResultDataAccessException(1)).when(studentDao).updateStudent(student);
 
         assertThrows(IllegalArgumentException.class, () -> {
             studentService.removeStudentFromCourse(studentId, courseId);
@@ -411,7 +411,7 @@ class StudentServiceImplTest {
 
         List<Student> expectedStudentList = new ArrayList<>(Arrays.asList(student));
 
-        doReturn(expectedStudentList).when(studentDbManager).findStudentsByCourseName(courseName);
+        doReturn(expectedStudentList).when(studentDao).findStudentsByCourseName(courseName);
         List<Student> actualStudentList = studentService.findStudentsByCourseName(courseName);
 
         assertArrayEquals(expectedStudentList.toArray(), actualStudentList.toArray());
@@ -420,7 +420,7 @@ class StudentServiceImplTest {
     @Test
     void findStudentByCourseName_shouldNotThrowException_whenStudentDbManagerThrowsException() {
         String courseName = "Biology";
-        doThrow(new EmptyResultDataAccessException(1)).when(studentDbManager).findStudentsByCourseName(courseName);
+        doThrow(new EmptyResultDataAccessException(1)).when(studentDao).findStudentsByCourseName(courseName);
 
         assertDoesNotThrow(() -> {
             studentService.findStudentsByCourseName(courseName);
@@ -456,7 +456,7 @@ class StudentServiceImplTest {
     void findById_shouldReturnExpectedStudentList_whenStudentIdIsValid() {
         Integer studentId = 10;
         Student expectedStudent = student;
-        doReturn(expectedStudent).when(studentDbManager).findById(studentId);
+        doReturn(expectedStudent).when(studentDao).findById(studentId);
         Student actualStudent = studentService.findById(studentId);
 
         assertEquals(expectedStudent, actualStudent);
@@ -464,7 +464,7 @@ class StudentServiceImplTest {
 
     @Test
     void findById_shouldThrowIllegalArgumentException_whenStudentIdIsNull() {
-        doThrow(new EmptyResultDataAccessException(1)).when(studentDbManager).findById(null);
+        doThrow(new EmptyResultDataAccessException(1)).when(studentDao).findById(null);
         assertThrows(IllegalArgumentException.class, () -> {
             studentService.findById(null);
         });
@@ -473,7 +473,7 @@ class StudentServiceImplTest {
     @Test
     void findById_shouldThrowIllegalArgumentException_whenStudentDbManagerThrowsException() {
         Integer studentId = 10;
-        doThrow(new EmptyResultDataAccessException(1)).when(studentDbManager).findById(studentId);
+        doThrow(new EmptyResultDataAccessException(1)).when(studentDao).findById(studentId);
 
         assertThrows(IllegalArgumentException.class, () -> {
             studentService.findById(studentId);

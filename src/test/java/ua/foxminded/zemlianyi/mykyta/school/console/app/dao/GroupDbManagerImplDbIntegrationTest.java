@@ -33,7 +33,7 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Main;
 class GroupDbManagerImplDbIntegrationTest {
 
     @Autowired
-    GroupDbManagerImpl groupDbManager;
+    GroupDaoImpl groupDbManager;
 
     @Autowired
     EntityManagerFactory entityManagerFactory;

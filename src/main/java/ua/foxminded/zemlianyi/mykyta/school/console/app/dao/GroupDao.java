@@ -4,7 +4,7 @@ import java.util.List;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Group;
 
-public interface GroupDbManager {
+public interface GroupDao {
 
     Group addNewGroup(Group group);
 

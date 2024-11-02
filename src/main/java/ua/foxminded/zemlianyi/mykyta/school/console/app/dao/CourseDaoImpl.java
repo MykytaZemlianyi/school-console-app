@@ -13,10 +13,10 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Course;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Constants;
 
 @Repository
-public class CourseDbManagerImpl implements CourseDbManager {
+public class CourseDaoImpl implements CourseDao {
     private final EntityManagerFactory entityManagerFactory;
 
-    public CourseDbManagerImpl(EntityManagerFactory entityManagerFactory) {
+    public CourseDaoImpl(EntityManagerFactory entityManagerFactory) {
         this.entityManagerFactory = entityManagerFactory;
     }
 

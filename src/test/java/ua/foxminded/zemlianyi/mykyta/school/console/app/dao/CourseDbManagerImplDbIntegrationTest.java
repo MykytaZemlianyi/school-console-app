@@ -31,7 +31,7 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Main;
         "/sql/sample_data.sql" }, executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
 class CourseDbManagerImplDbIntegrationTest {
     @Autowired
-    CourseDbManagerImpl courseDbManager;
+    CourseDaoImpl courseDbManager;
 
     @Autowired
     EntityManagerFactory entityManagerFactory;

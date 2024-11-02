@@ -11,7 +11,7 @@ import org.apache.logging.log4j.Logger;
 import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
 
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.GroupDbManagerImpl;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.GroupDaoImpl;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Group;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.logic.ListVerifyer;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Constants;
@@ -19,9 +19,9 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Constants;
 @Service
 public class GroupServiceImpl implements GroupService {
     private static Logger logger = LogManager.getLogger(GroupServiceImpl.class.getName());
-    GroupDbManagerImpl groupDbManager;
+    GroupDaoImpl groupDbManager;
 
-    public GroupServiceImpl(GroupDbManagerImpl groupDbManager) {
+    public GroupServiceImpl(GroupDaoImpl groupDbManager) {
         this.groupDbManager = groupDbManager;
     }
 

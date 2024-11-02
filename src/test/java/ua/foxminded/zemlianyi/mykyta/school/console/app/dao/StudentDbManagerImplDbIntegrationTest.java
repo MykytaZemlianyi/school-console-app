@@ -36,7 +36,7 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Main;
 class StudentDbManagerImplDbIntegrationTest {
     Student student = new Student();
     @Autowired
-    StudentDbManagerImpl studentDbManager;
+    StudentDaoImpl studentDbManager;
 
     @Container
     @ServiceConnection

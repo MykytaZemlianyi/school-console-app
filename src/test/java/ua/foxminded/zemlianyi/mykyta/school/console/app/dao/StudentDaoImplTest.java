@@ -20,8 +20,8 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Course;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Group;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Student;
 
-class StudentDbManagerImplTest {
-    StudentDbManagerImpl studentDbManager;
+class StudentDaoImplTest {
+    StudentDaoImpl studentDbManager;
 
     @Mock
     EntityManagerFactory entityManagerFactory = mock(EntityManagerFactory.class);
@@ -41,7 +41,7 @@ class StudentDbManagerImplTest {
         student.setLastName("Zemlianyi");
         student.setStudentId(1);
 
-        studentDbManager = new StudentDbManagerImpl(entityManagerFactory);
+        studentDbManager = new StudentDaoImpl(entityManagerFactory);
 
         doReturn(mockEntityManager).when(entityManagerFactory).createEntityManager();
         doReturn(mockTransaction).when(mockEntityManager).getTransaction();

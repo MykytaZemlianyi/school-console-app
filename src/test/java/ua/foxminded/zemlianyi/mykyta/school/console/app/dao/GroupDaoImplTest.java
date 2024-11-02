@@ -14,11 +14,9 @@ import org.mockito.Mock;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.EntityTransaction;
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Course;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Group;
 
-class CourseDbManagerImplTest {
-
-    CourseDbManagerImpl courseDbManager;
+class GroupDaoImplTest {
 
     @Mock
     EntityManagerFactory entityManagerFactory = mock(EntityManagerFactory.class);
@@ -28,31 +26,24 @@ class CourseDbManagerImplTest {
     @Mock
     EntityTransaction mockTransaction = mock(EntityTransaction.class);
 
-    Course course;
+    GroupDaoImpl groupDbManager = new GroupDaoImpl(entityManagerFactory);
+
+    Group group;
 
     @BeforeEach
     void setUp() {
-
-        course = new Course();
-        course.setName("very good course");
-        course.setCourseDescription("description of course");
-
-        courseDbManager = new CourseDbManagerImpl(entityManagerFactory);
-
         doReturn(mockEntityManager).when(entityManagerFactory).createEntityManager();
         doReturn(mockTransaction).when(mockEntityManager).getTransaction();
-
     }
 
     @Test
-    void addNewCourse_shouldPersistCourse_whenEntityManagerReturnsExpectedResult() {
-        Course newCourse = new Course();
-        newCourse.setName("Physics");
-        newCourse.setCourseDescription("Physics course description");
+    void addNewGroup_shouldReturnCorrectGroup_whenCorrectInput() {
+        Group inputGroup = new Group();
+        inputGroup.setGroupName("AA-11");
 
-        courseDbManager.addNewCourse(newCourse);
+        groupDbManager.addNewGroup(inputGroup);
 
-        verify(mockEntityManager).persist(newCourse);
+        verify(mockEntityManager).persist(inputGroup);
 
         verify(mockTransaction).begin();
         verify(mockTransaction).commit();
@@ -60,18 +51,18 @@ class CourseDbManagerImplTest {
     }
 
     @Test
-    void addNewCourse_shouldRollbackTransaction_whenExceptionOccurs() {
-        Course newCourse = new Course();
-        newCourse.setName("Physics");
+    void addNewGroup_shouldRollbackTransaction_whenExceptionOccurs() {
+        Group invalidGroup = new Group();
+
         doReturn(true).when(mockTransaction).isActive();
-        doThrow(new JDBCException("Database error", null)).when(mockEntityManager).persist(newCourse);
+        doThrow(new JDBCException("Database error", null)).when(mockEntityManager).persist(invalidGroup);
 
         assertThrows(JDBCException.class, () -> {
-            courseDbManager.addNewCourse(newCourse);
+            groupDbManager.addNewGroup(invalidGroup);
         });
-
         verify(mockTransaction).begin();
         verify(mockTransaction).rollback();
         verify(mockEntityManager).close();
     }
+
 }

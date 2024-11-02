@@ -4,7 +4,7 @@ import java.util.List;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Course;
 
-public interface CourseDbManager {
+public interface CourseDao {
 
     Course addNewCourse(Course course);
 

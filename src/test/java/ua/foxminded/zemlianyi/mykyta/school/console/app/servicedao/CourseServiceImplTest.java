@@ -20,13 +20,13 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.dao.EmptyResultDataAccessException;
 
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.CourseDbManagerImpl;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.CourseDaoImpl;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Course;
 
 @SpringBootTest(classes = { CourseServiceImpl.class })
 class CourseServiceImplTest {
     @MockBean
-    CourseDbManagerImpl courseDbManager;
+    CourseDaoImpl courseDbManager;
 
     @Autowired
     CourseServiceImpl courseServiceImpl;

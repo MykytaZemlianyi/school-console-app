@@ -13,10 +13,10 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Group;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Constants;
 
 @Repository
-public class GroupDbManagerImpl implements GroupDbManager {
+public class GroupDaoImpl implements GroupDao {
     private final EntityManagerFactory entityManagerFactory;
 
-    public GroupDbManagerImpl(EntityManagerFactory entityManagerFactory) {
+    public GroupDaoImpl(EntityManagerFactory entityManagerFactory) {
         this.entityManagerFactory = entityManagerFactory;
     }
 

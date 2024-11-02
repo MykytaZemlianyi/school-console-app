@@ -20,13 +20,13 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.dao.EmptyResultDataAccessException;
 
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.GroupDbManagerImpl;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.GroupDaoImpl;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Group;
 
 @SpringBootTest(classes = { GroupServiceImpl.class })
 class GroupServiceImplTest {
     @MockBean
-    GroupDbManagerImpl groupDbManager;
+    GroupDaoImpl groupDbManager;
 
     @Autowired
     GroupServiceImpl groupService;

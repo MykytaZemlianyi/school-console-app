@@ -4,7 +4,7 @@ import java.util.List;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Student;
 
-public interface StudentDbManager {
+public interface StudentDao {
     Student persistStudent(Student student);
 
     int updateStudent(Student detachedStudent);
