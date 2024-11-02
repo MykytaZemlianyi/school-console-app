@@ -30,7 +30,7 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Main;
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Sql(scripts = { "/sql/clear_tables.sql",
         "/sql/sample_data.sql" }, executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
-class GroupDbManagerImplDbIntegrationTest {
+class GroupDaoImplDbIntegrationTest {
 
     @Autowired
     GroupDaoImpl groupDbManager;
