@@ -2,6 +2,8 @@ package ua.foxminded.zemlianyi.mykyta.school.console.app.dao;
 
 import java.util.List;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.hibernate.JDBCException;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,6 +16,7 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Constants;
 
 @Repository
 public class GroupDaoImpl implements GroupDao {
+    private static Logger logger = LogManager.getLogger(GroupDaoImpl.class.getName());
     private final EntityManagerFactory entityManagerFactory;
 
     public GroupDaoImpl(EntityManagerFactory entityManagerFactory) {
@@ -38,6 +41,7 @@ public class GroupDaoImpl implements GroupDao {
             transaction.commit();
         } catch (JDBCException e) {
             if (transaction.isActive()) {
+                logger.info(Constants.TRANSACTION_ROLLBACK_MSG, transaction);
                 transaction.rollback();
             }
             throw e;

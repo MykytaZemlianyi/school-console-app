@@ -2,6 +2,8 @@ package ua.foxminded.zemlianyi.mykyta.school.console.app.dao;
 
 import java.util.List;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.hibernate.JDBCException;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,6 +16,7 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Constants;
 
 @Repository
 public class CourseDaoImpl implements CourseDao {
+    private static Logger logger = LogManager.getLogger(CourseDaoImpl.class.getName());
     private final EntityManagerFactory entityManagerFactory;
 
     public CourseDaoImpl(EntityManagerFactory entityManagerFactory) {
@@ -39,6 +42,7 @@ public class CourseDaoImpl implements CourseDao {
             transaction.commit();
         } catch (JDBCException e) {
             if (transaction.isActive()) {
+                logger.info(Constants.TRANSACTION_ROLLBACK_MSG, transaction);
                 transaction.rollback();
             }
             throw e;
@@ -79,8 +83,8 @@ public class CourseDaoImpl implements CourseDao {
     public List<Course> getCoursesForStudent(Integer studentId) {
         EntityManager em = entityManagerFactory.createEntityManager();
         try {
-            return em.createQuery(Constants.FIND_COURSES_FOR_STUDENT, Course.class)
-                    .setParameter("studentId", studentId).getResultList();
+            return em.createQuery(Constants.FIND_COURSES_FOR_STUDENT, Course.class).setParameter("studentId", studentId)
+                    .getResultList();
         } finally {
             em.close();
         }

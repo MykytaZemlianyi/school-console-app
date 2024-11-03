@@ -2,6 +2,8 @@ package ua.foxminded.zemlianyi.mykyta.school.console.app.dao;
 
 import java.util.List;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,6 +16,7 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Constants;
 
 @Repository
 public class StudentDaoImpl implements StudentDao {
+    private static Logger logger = LogManager.getLogger(StudentDaoImpl.class.getName());
     private final EntityManagerFactory entityManagerFactory;
 
     public StudentDaoImpl(EntityManagerFactory entityManagerFactory) {
@@ -31,6 +34,7 @@ public class StudentDaoImpl implements StudentDao {
             return student;
         } catch (PersistenceException e) {
             if (transaction.isActive()) {
+                logger.info(Constants.TRANSACTION_ROLLBACK_MSG, transaction);
                 transaction.rollback();
             }
             throw e;
@@ -50,6 +54,7 @@ public class StudentDaoImpl implements StudentDao {
             return 1;
         } catch (PersistenceException e) {
             if (transaction.isActive()) {
+                logger.info(Constants.TRANSACTION_ROLLBACK_MSG, transaction);
                 transaction.rollback();
             }
             throw e;
@@ -95,6 +100,7 @@ public class StudentDaoImpl implements StudentDao {
             return rowsAffected;
         } catch (PersistenceException e) {
             if (transaction.isActive()) {
+                logger.info(Constants.TRANSACTION_ROLLBACK_MSG, transaction);
                 transaction.rollback();
             }
             throw e;

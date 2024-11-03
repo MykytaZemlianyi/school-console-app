@@ -46,6 +46,7 @@ public class Constants {
     public static final String COURSE_LIST_INVALID_MSG = "Course list is invalid";
     public static final String EMPTY_COURSE_NAME_EXCEPTION = "Course name is null or empty";
     public static final String ADD_COURSE_ERROR = "Error when adding course";
+    public static final String TRANSACTION_ROLLBACK_MSG = "Rolling back transaction - {}";
 
     public static final String EMPTY_STRING = "";
 
