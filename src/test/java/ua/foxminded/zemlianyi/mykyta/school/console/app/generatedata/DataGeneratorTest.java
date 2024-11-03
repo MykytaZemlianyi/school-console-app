@@ -122,11 +122,11 @@ class DataGeneratorTest {
     void generateGroupList_shouldReturnCorrectGroupList() {
 
         Group group1 = new Group();
-        group1.setGroupName("AA-11");
+        group1.setName("AA-11");
         Group group2 = new Group();
-        group2.setGroupName("BB-12");
+        group2.setName("BB-12");
         Group group3 = new Group();
-        group3.setGroupName("CC-13");
+        group3.setName("CC-13");
         List<Group> expectedGroupList = Arrays.asList(group1, group2, group3);
 
         when(randomMock.getRandomValue(anyInt(), anyInt())).thenReturn(65, 65).thenReturn(66, 66).thenReturn(67, 67);

@@ -41,11 +41,11 @@ public class DataProviderImpl {
         logger.debug("Generating courseList with size {}", coursesNamesList.size());
         List<Course> courseList = dataGenerator.generateCourseList(coursesNamesList);
         logger.debug("Adding groups in DB");
-        groupList = groupService.addMultipleGroups(groupList);
+        groupList = groupService.addMultiple(groupList);
         logger.debug("Adding students in DB");
-        studentList = studentService.addMultipleStudents(studentList);
+        studentList = studentService.addMultiple(studentList);
         logger.debug("Adding courses in DB");
-        courseList = courseService.addMultipleCourses(courseList);
+        courseList = courseService.addMultiple(courseList);
 
         logger.debug("Randomly assigning students to groups");
         dataGenerator.assignStudentsToGroups(studentList, groupList);
@@ -53,8 +53,8 @@ public class DataProviderImpl {
         dataGenerator.assignStudentsToCourses(studentList, courseList);
 
         logger.debug("Adding students to groups");
-        studentService.updateStudentGroups(studentList);
+        studentService.updateGroups(studentList);
         logger.debug("Adding students to courses");
-        studentService.updateStudentCourses(studentList);
+        studentService.updateCourses(studentList);
     }
 }
