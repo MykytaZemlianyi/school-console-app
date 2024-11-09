@@ -5,11 +5,10 @@ import java.util.List;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.EntityTransaction;
 import jakarta.persistence.PersistenceContext;
-import jakarta.persistence.PersistenceException;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Student;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Constants;
 
@@ -20,39 +19,23 @@ public class StudentDaoImpl implements StudentDao {
     @PersistenceContext
     private EntityManager em;
 
+    @Transactional
     @Override
     public Student persist(Student student) {
-        EntityTransaction transaction = em.getTransaction();
         try {
-            transaction.begin();
             em.persist(student);
-            transaction.commit();
-            return student;
-        } catch (PersistenceException e) {
-            if (transaction.isActive()) {
-                logger.info(Constants.TRANSACTION_ROLLBACK_MSG, transaction);
-                transaction.rollback();
-            }
-            throw e;
         } finally {
             em.close();
         }
+        return student;
     }
 
+    @Transactional
     @Override
     public int update(Student detachedStudent) {
-        EntityTransaction transaction = em.getTransaction();
         try {
-            transaction.begin();
             em.merge(detachedStudent);
-            transaction.commit();
             return 1;
-        } catch (PersistenceException e) {
-            if (transaction.isActive()) {
-                logger.info(Constants.TRANSACTION_ROLLBACK_MSG, transaction);
-                transaction.rollback();
-            }
-            throw e;
         } finally {
             em.close();
         }
@@ -81,21 +64,13 @@ public class StudentDaoImpl implements StudentDao {
      * @param studentId The ID of the student to be deleted. Must not be null.
      * @throws IllegalArgumentException if the student ID is null.
      */
+    @Transactional
     @Override
     public int delete(Student student) {
-        EntityTransaction transaction = em.getTransaction();
         try {
-            transaction.begin();
             int rowsAffected = em.createQuery("DELETE FROM Student s WHERE s.studentId = :studentId")
                     .setParameter("studentId", student.getStudentId()).executeUpdate();
-            transaction.commit();
             return rowsAffected;
-        } catch (PersistenceException e) {
-            if (transaction.isActive()) {
-                logger.info(Constants.TRANSACTION_ROLLBACK_MSG, transaction);
-                transaction.rollback();
-            }
-            throw e;
         } finally {
             em.close();
         }

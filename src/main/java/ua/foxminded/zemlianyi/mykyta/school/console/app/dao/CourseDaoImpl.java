@@ -4,11 +4,10 @@ import java.util.List;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.hibernate.JDBCException;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.EntityTransaction;
 import jakarta.persistence.PersistenceContext;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Course;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Constants;
@@ -28,23 +27,14 @@ public class CourseDaoImpl implements CourseDao {
      * @return The course object with an updated course ID if successfully added;
      *         otherwise, returns the original course object.
      */
+    @Transactional
     @Override
     public Course persist(Course course) {
-        EntityTransaction transaction = em.getTransaction();
         try {
-            transaction.begin();
             em.persist(course);
-            transaction.commit();
-        } catch (JDBCException e) {
-            if (transaction.isActive()) {
-                logger.info(Constants.TRANSACTION_ROLLBACK_MSG, transaction);
-                transaction.rollback();
-            }
-            throw e;
         } finally {
             em.close();
         }
-
         return course;
     }
 

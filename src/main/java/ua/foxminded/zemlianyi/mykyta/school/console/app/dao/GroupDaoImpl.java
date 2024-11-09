@@ -4,11 +4,10 @@ import java.util.List;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.hibernate.JDBCException;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.EntityTransaction;
 import jakarta.persistence.PersistenceContext;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Group;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Constants;
@@ -27,19 +26,11 @@ public class GroupDaoImpl implements GroupDao {
      * @return The group object with an updated group ID if successfully added;
      *         otherwise, returns the original group object.
      */
+    @Transactional
     @Override
     public Group persist(Group group) {
-        EntityTransaction transaction = em.getTransaction();
         try {
-            transaction.begin();
             em.persist(group);
-            transaction.commit();
-        } catch (JDBCException e) {
-            if (transaction.isActive()) {
-                logger.info(Constants.TRANSACTION_ROLLBACK_MSG, transaction);
-                transaction.rollback();
-            }
-            throw e;
         } finally {
             em.close();
         }
