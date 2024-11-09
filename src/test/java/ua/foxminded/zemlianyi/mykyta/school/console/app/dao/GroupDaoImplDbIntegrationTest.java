@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
@@ -41,30 +42,35 @@ class GroupDaoImplDbIntegrationTest {
     @ServiceConnection
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16.0");
 
+    @BeforeEach
+    void setUp() {
+
+    }
+
     @Test
-    void findAll_shouldReturnCorrectStudentCount_whenStudentCountIsMaxNumberOfStudentsInGroups() {
+    void getGroupTable_shouldReturnCorrectStudentCount_whenStudentCountIsMaxNumberOfStudentsInGroups() {
 
         Group group1 = new Group();
         group1.setGroupId(1);
-        group1.setName("AA-11");
+        group1.setGroupName("AA-11");
         Group group2 = new Group();
         group2.setGroupId(2);
-        group2.setName("BB-22");
+        group2.setGroupName("BB-22");
 
         List<Group> expectedGroupList = new ArrayList<>();
         expectedGroupList.add(group1);
         expectedGroupList.add(group2);
 
-        List<Group> actualGroupList = groupDbManager.findAll();
+        List<Group> actualGroupList = groupDbManager.getGroupTable();
 
         assertArrayEquals(expectedGroupList.toArray(), actualGroupList.toArray());
     }
 
     @Test
-    void findAll_shouldAddNewGroup_whenGroupIsValid() {
+    void addNewGroup_shouldAddNewGroup_whenGroupIsValid() {
         Group newGroup = new Group();
-        newGroup.setName("CC-33");
-        Group expectedGroup = groupDbManager.persist(newGroup);
+        newGroup.setGroupName("CC-33");
+        Group expectedGroup = groupDbManager.addNewGroup(newGroup);
 
         Group actualGroup = findGroup(expectedGroup.getGroupId());
 

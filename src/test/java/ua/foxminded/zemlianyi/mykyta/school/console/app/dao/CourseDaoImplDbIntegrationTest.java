@@ -42,12 +42,12 @@ class CourseDaoImplDbIntegrationTest {
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16.0");
 
     @Test
-    void persist_shouldAddCourse_whenCourseIsValid() {
+    void addNewCourse__shouldAddCourse_whenCourseIsValid() {
         course = new Course();
         course.setName("very good course");
         course.setCourseDescription("description of course");
 
-        Course expectedCourse = courseDbManager.persist(course);
+        Course expectedCourse = courseDbManager.addNewCourse(course);
 
         Course actualCourse = findCourse(expectedCourse.getCourseId());
 
@@ -60,7 +60,7 @@ class CourseDaoImplDbIntegrationTest {
     }
 
     @Test
-    void findAll_shouldReturnCorrectCourseList_whenDbConnectionValid() {
+    void getCourses_shouldReturnCorrectCourseList_whenDbConnectionValid() {
         List<Course> expectedCourseList = new ArrayList<>();
 
         Course computerScience = new Course();
@@ -75,14 +75,14 @@ class CourseDaoImplDbIntegrationTest {
         mathematics.setCourseDescription("algebra course");
         expectedCourseList.add(mathematics);
 
-        List<Course> actualCourseList = courseDbManager.findAll();
+        List<Course> actualCourseList = courseDbManager.getCourses();
 
         assertEquals(2, actualCourseList.size());
         assertArrayEquals(expectedCourseList.toArray(), actualCourseList.toArray());
     }
 
     @Test
-    void findAllForStudent_shouldReturnCorrectCoursesList_whenStudentExists() {
+    void getCoursesForStudent_shouldReturnCorrectCoursesList_whenStudentExists() {
         List<Course> expectedCourseList = new ArrayList<>();
         Integer studentId = 1;
 
@@ -98,7 +98,7 @@ class CourseDaoImplDbIntegrationTest {
         course2.setCourseDescription("algebra course");
         expectedCourseList.add(course2);
 
-        List<Course> actualCourseList = courseDbManager.findForStudent(studentId);
+        List<Course> actualCourseList = courseDbManager.getCoursesForStudent(studentId);
 
         assertArrayEquals(expectedCourseList.toArray(), actualCourseList.toArray());
 

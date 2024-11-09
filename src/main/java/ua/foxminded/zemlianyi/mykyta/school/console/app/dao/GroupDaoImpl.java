@@ -32,7 +32,7 @@ public class GroupDaoImpl implements GroupDao {
      *         otherwise, returns the original group object.
      */
     @Override
-    public Group persist(Group group) {
+    public Group addNewGroup(Group group) {
         EntityManager em = entityManagerFactory.createEntityManager();
         EntityTransaction transaction = em.getTransaction();
         try {
@@ -60,7 +60,7 @@ public class GroupDaoImpl implements GroupDao {
      */
     @Override
     @Transactional(readOnly = true)
-    public List<Group> findAll() {
+    public List<Group> getGroupTable() {
         EntityManager em = entityManagerFactory.createEntityManager();
         try {
             return em.createQuery(Constants.GET_GROUP_TABLE, Group.class).getResultList();

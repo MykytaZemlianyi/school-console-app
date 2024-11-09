@@ -50,11 +50,11 @@ class StudentDaoImplDbIntegrationTest {
     }
 
     @Test
-    void persistStudent_shouldAddNewStudent_whenStudentIsValid() {
+    void addNewStudent_shouldAddNewStudent_whenStudentIsValid() {
         student.setFirstName("Stan");
         student.setLastName("Smith");
 
-        Student insertedStudent = studentDbManager.persist(student);
+        Student insertedStudent = studentDbManager.persistStudent(student);
 
         Student actualStudent = studentDbManager.findById(insertedStudent.getStudentId());
 
@@ -62,13 +62,13 @@ class StudentDaoImplDbIntegrationTest {
     }
 
     @Test
-    void persistStudent_shouldSetGroupIdNull_whenGroupIdIsNull() {
+    void addNewStudent_shouldSetGroupIdNull_whenGroupIdIsNull() {
         Student insertedStudent = new Student();
         insertedStudent.setFirstName("Max");
         insertedStudent.setLastName("Maximov");
         insertedStudent.setGroup(null);
 
-        Student actualStudent = studentDbManager.persist(insertedStudent);
+        Student actualStudent = studentDbManager.persistStudent(insertedStudent);
 
         assertNull(actualStudent.getGroup());
 
@@ -78,7 +78,7 @@ class StudentDaoImplDbIntegrationTest {
     void deleteStudent_shouldDeleteStudent_whenStudentIdIsCorrect() {
         Student studentToDelete = studentDbManager.findById(1);
 
-        int rowsAffected = studentDbManager.delete(studentToDelete);
+        int rowsAffected = studentDbManager.deleteStudent(studentToDelete);
         assertEquals(1, rowsAffected);
         assertThrows(EmptyResultDataAccessException.class, () -> {
             studentDbManager.findById(1);
@@ -89,14 +89,14 @@ class StudentDaoImplDbIntegrationTest {
     void updateStudent_shouldUpdateGroupId_whenInputCorrectStudentId() {
         Group groupToAssign = new Group();
         groupToAssign.setGroupId(2);
-        groupToAssign.setName("BB-22");
+        groupToAssign.setGroupName("BB-22");
 
         student.setStudentId(1);
         student.setFirstName("Ivan");
         student.setLastName("Ivanov");
         student.setGroup(groupToAssign);
 
-        studentDbManager.update(student);
+        studentDbManager.updateStudent(student);
 
         Integer expectedGroupId = groupToAssign.getGroupId();
         Integer actualGroupId = studentDbManager.findById(student.getStudentId()).getGroup().getGroupId();
@@ -112,7 +112,7 @@ class StudentDaoImplDbIntegrationTest {
         Student studentToUpdate = studentDbManager.findById(3);
         studentToUpdate.addCourse(newCourse);
 
-        studentDbManager.update(studentToUpdate);
+        studentDbManager.updateStudent(studentToUpdate);
         Set<Course> expectedCourses = studentToUpdate.getCourses();
 
         Set<Course> actualCourses = studentDbManager.findById(3).getCourses();
@@ -133,7 +133,7 @@ class StudentDaoImplDbIntegrationTest {
         originalStudent.addCourse(course);
 
         originalStudent.removeCourse(course);
-        studentDbManager.update(originalStudent);
+        studentDbManager.updateStudent(originalStudent);
 
         Student modifiedStudent = studentDbManager.findById(2);
         Set<Course> courses = modifiedStudent.getCourses();

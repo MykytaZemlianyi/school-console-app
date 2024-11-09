@@ -48,7 +48,7 @@ class StudentDaoImplTest {
     }
 
     @Test
-    void persistStudent_shouldReturnCorrectStudent_whenJdbcTemplateReturnsCorrectGeneratedKeys() {
+    void addNewStudent_shouldReturnCorrectStudent_whenJdbcTemplateReturnsCorrectGeneratedKeys() {
         Student inputStudent = new Student();
         inputStudent.setFirstName("Mykyta");
         inputStudent.setLastName("Zemlianyi");
@@ -56,18 +56,18 @@ class StudentDaoImplTest {
         Student expectedStudent = inputStudent;
         expectedStudent.setStudentId(1);
 
-        Student actualStudent = studentDbManager.persist(inputStudent);
+        Student actualStudent = studentDbManager.persistStudent(inputStudent);
 
         assertEquals(expectedStudent, actualStudent);
 
     }
 
     @Test
-    void persistStudent_shouldHandleException_whenEntityManagerThrowsException() {
+    void addNewStudent_shouldHandleException_whenEntityManagerThrowsException() {
         doThrow(new PersistenceException("error")).when(mockEntityManager).persist(student);
         when(mockTransaction.isActive()).thenReturn(true);
         assertThrows(PersistenceException.class, () -> {
-            studentDbManager.persist(student);
+            studentDbManager.persistStudent(student);
         });
         verify(mockEntityManager).close();
         verify(mockTransaction).rollback();
@@ -77,7 +77,7 @@ class StudentDaoImplTest {
     void updateStudent_shouldUpdateStudent_whenStudentIsModifiedBesideHibernateControl() {
         Group group = new Group();
         group.setGroupId(1);
-        group.setName("AA-11");
+        group.setGroupName("AA-11");
 
         Course course = new Course();
         course.setCourseId(10);
@@ -90,7 +90,7 @@ class StudentDaoImplTest {
         modStudent.setGroup(group);
         modStudent.addCourse(course);
 
-        studentDbManager.update(modStudent);
+        studentDbManager.updateStudent(modStudent);
 
         verify(mockEntityManager).merge(modStudent);
         verify(mockTransaction).commit();

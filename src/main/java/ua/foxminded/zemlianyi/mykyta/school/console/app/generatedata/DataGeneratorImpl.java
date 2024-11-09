@@ -79,7 +79,7 @@ public class DataGeneratorImpl implements DataGenerator {
                 Constants.GROUP_NAME_END_ASCII_CODE));
 
         int num = 10 + random.getRandomValue(Constants.GROUP_NAME_MAX_INT);
-        group.setName(String.format(Constants.GROUP_NAME_FORMAT, char1, char2, num));
+        group.setGroupName(String.format(Constants.GROUP_NAME_FORMAT, char1, char2, num));
 
         return group;
     }

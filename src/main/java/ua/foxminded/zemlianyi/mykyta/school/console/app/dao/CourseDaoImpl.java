@@ -32,9 +32,10 @@ public class CourseDaoImpl implements CourseDao {
      *         otherwise, returns the original course object.
      */
     @Override
-    public Course persist(Course course) {
+    public Course addNewCourse(Course course) {
         EntityManager em = entityManagerFactory.createEntityManager();
         EntityTransaction transaction = em.getTransaction();
+
         try {
             transaction.begin();
             em.persist(course);
@@ -60,7 +61,7 @@ public class CourseDaoImpl implements CourseDao {
      */
     @Transactional(readOnly = true)
     @Override
-    public List<Course> findAll() {
+    public List<Course> getCourses() {
         EntityManager em = entityManagerFactory.createEntityManager();
 
         try {
@@ -79,7 +80,7 @@ public class CourseDaoImpl implements CourseDao {
      */
     @Transactional(readOnly = true)
     @Override
-    public List<Course> findForStudent(Integer studentId) {
+    public List<Course> getCoursesForStudent(Integer studentId) {
         EntityManager em = entityManagerFactory.createEntityManager();
         try {
             return em.createQuery(Constants.FIND_COURSES_FOR_STUDENT, Course.class).setParameter("studentId", studentId)

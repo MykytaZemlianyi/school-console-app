@@ -32,7 +32,7 @@ class CourseServiceImplTest {
     CourseServiceImpl courseServiceImpl;
 
     @Test
-    void addMultiple_shouldUpdadeStudentTable_whenStudentListValid() {
+    void addMultipleCourses_shouldUpdadeStudentTable_whenStudentListValid() {
         Course course1 = new Course();
         course1.setName("Math");
 
@@ -41,75 +41,75 @@ class CourseServiceImplTest {
 
         List<Course> courseList = Arrays.asList(course1, course2);
 
-        doReturn(course1).when(courseDbManager).persist(course1);
-        doReturn(course2).when(courseDbManager).persist(course2);
+        doReturn(course1).when(courseDbManager).addNewCourse(course1);
+        doReturn(course2).when(courseDbManager).addNewCourse(course2);
 
-        List<Course> updatedCourseList = courseServiceImpl.addMultiple(courseList);
+        List<Course> updatedCourseList = courseServiceImpl.addMultipleCourses(courseList);
 
-        verify(courseDbManager, times(2)).persist(any(Course.class));
+        verify(courseDbManager, times(2)).addNewCourse(any(Course.class));
 
         assertArrayEquals(courseList.toArray(), updatedCourseList.toArray());
     }
 
     @Test
-    void addMultiple_shouldThrowIllegalArgumentException_whenCourseListIsNull() {
+    void addMultipleCourses_shouldThrowIllegalArgumentException_whenCourseListIsNull() {
         assertThrows(IllegalArgumentException.class, () -> {
-            courseServiceImpl.addMultiple(null);
+            courseServiceImpl.addMultipleCourses(null);
         });
     }
 
     @Test
-    void addMultiple_shouldNotThrowException_whenaddNewThrowsException() {
+    void addMultipleCourses_shouldNotThrowException_whenAddNewCourseThrowsException() {
         Course course = new Course();
         List<Course> courseList = new ArrayList<>();
 
         courseList.add(course);
 
         assertDoesNotThrow(() -> {
-            courseServiceImpl.addMultiple(courseList);
+            courseServiceImpl.addMultipleCourses(courseList);
         });
     }
 
     @Test
-    void addMultiple_shouldThrowIllegalArgumentException_whenCourseListIsEmpty() {
+    void addMultipleCourses_shouldThrowIllegalArgumentException_whenCourseListIsEmpty() {
         List<Course> emptyStudentList = new ArrayList<>();
         assertThrows(IllegalArgumentException.class, () -> {
-            courseServiceImpl.addMultiple(emptyStudentList);
+            courseServiceImpl.addMultipleCourses(emptyStudentList);
         });
     }
 
     @Test
-    void addNew_shouldThrowIllegalArgumentException_whenCourseIsInvalid() {
+    void addNewCourse_shouldThrowIllegalArgumentException_whenCourseIsInvalid() {
         Course invalidCourse = new Course();
         assertThrows(IllegalArgumentException.class, () -> {
-            courseServiceImpl.addNew(invalidCourse);
+            courseServiceImpl.addNewCourse(invalidCourse);
         });
 
     }
 
     @Test
-    void addNew_shouldThrowIllegalArgumentException_whenCourseIsNull() {
+    void addNewCourse_shouldThrowIllegalArgumentException_whenCourseIsNull() {
         assertThrows(IllegalArgumentException.class, () -> {
-            courseServiceImpl.addNew(null);
+            courseServiceImpl.addNewCourse(null);
         });
 
     }
 
     @Test
-    void addNew_shouldThrowIllegalArgumentException_whenJdbcTemplateThrowsDataAccessException() {
+    void addNewCourse_shouldThrowIllegalArgumentException_whenJdbcTemplateThrowsDataAccessException() {
         Course course = new Course();
         course.setName("Math");
         course.setCourseDescription("Mathematics course");
 
-        doThrow(new EmptyResultDataAccessException(1)).when(courseDbManager).persist(course);
+        doThrow(new EmptyResultDataAccessException(1)).when(courseDbManager).addNewCourse(course);
 
         assertThrows(IllegalArgumentException.class, () -> {
-            courseServiceImpl.addNew(course);
+            courseServiceImpl.addNewCourse(course);
         });
     }
 
     @Test
-    void findAll_shouldReturnExpectedCourseList_whenCourseDbManagerReturnsExpectedCourse() {
+    void getCourses_shouldReturnExpectedCourseList_whenCourseDbManagerReturnsExpectedCourse() {
         List<Course> expectedCourseList = new ArrayList<>();
         Course course1 = new Course();
         course1.setName("course 1");
@@ -118,30 +118,30 @@ class CourseServiceImplTest {
         expectedCourseList.add(course1);
         expectedCourseList.add(course2);
 
-        doReturn(expectedCourseList).when(courseDbManager).findAll();
+        doReturn(expectedCourseList).when(courseDbManager).getCourses();
 
-        List<Course> actualCourseList = courseServiceImpl.findAll();
+        List<Course> actualCourseList = courseServiceImpl.getCourses();
 
         assertArrayEquals(expectedCourseList.toArray(), actualCourseList.toArray());
     }
 
     @Test
-    void findAll_shouldNotThrowException_whenJdbcTemplateThrowsDataAccessException() {
-        doThrow(new EmptyResultDataAccessException(1)).when(courseDbManager).findAll();
+    void getCourses_shouldNotThrowException_whenJdbcTemplateThrowsDataAccessException() {
+        doThrow(new EmptyResultDataAccessException(1)).when(courseDbManager).getCourses();
 
         assertDoesNotThrow(() -> {
-            courseServiceImpl.findAll();
+            courseServiceImpl.getCourses();
         });
     }
 
     @Test
-    void findAll_shouldReturnEmptyCourseList_whenJdbcTemplateThrowsDataAccessException() {
-        doThrow(new EmptyResultDataAccessException(1)).when(courseDbManager).findAll();
-        assertTrue(courseServiceImpl.findAll().isEmpty());
+    void getCourses_shouldReturnEmptyCourseList_whenJdbcTemplateThrowsDataAccessException() {
+        doThrow(new EmptyResultDataAccessException(1)).when(courseDbManager).getCourses();
+        assertTrue(courseServiceImpl.getCourses().isEmpty());
     }
 
     @Test
-    void findForStudent_shouldReturnCourseList_whenCourseDbManagerReturnsExpectedCourses() {
+    void getCoursesForStudent_shouldReturnCourseList_whenCourseDbManagerReturnsExpectedCourses() {
         int studentId = 1;
         List<Course> expectedCourseList = new ArrayList<>();
         Course course1 = new Course();
@@ -151,31 +151,31 @@ class CourseServiceImplTest {
         expectedCourseList.add(course1);
         expectedCourseList.add(course2);
 
-        doReturn(expectedCourseList).when(courseDbManager).findForStudent(studentId);
+        doReturn(expectedCourseList).when(courseDbManager).getCoursesForStudent(studentId);
 
-        List<Course> actualCourseList = courseServiceImpl.findForStudent(studentId);
+        List<Course> actualCourseList = courseServiceImpl.getCoursesForStudent(studentId);
 
         assertArrayEquals(expectedCourseList.toArray(), actualCourseList.toArray());
     }
 
     @Test
-    void findForStudent_shouldNotThrowException_whenJdbcTemplateThrowsDataAccessException() {
+    void getCoursesForStudent_shouldNotThrowException_whenJdbcTemplateThrowsDataAccessException() {
         int studentId = 1;
 
-        doThrow(new EmptyResultDataAccessException(1)).when(courseDbManager).findForStudent(studentId);
+        doThrow(new EmptyResultDataAccessException(1)).when(courseDbManager).getCoursesForStudent(studentId);
 
         assertDoesNotThrow(() -> {
-            courseServiceImpl.findForStudent(studentId);
+            courseServiceImpl.getCoursesForStudent(studentId);
         });
     }
 
     @Test
-    void findForStudent_shouldReturnEmptyCourseList_whenJdbcTemplateThrowsDataAccessException() {
+    void getCoursesForStudent_shouldReturnEmptyCourseList_whenJdbcTemplateThrowsDataAccessException() {
         int studentId = 1;
 
-        doThrow(new EmptyResultDataAccessException(1)).when(courseDbManager).findForStudent(studentId);
+        doThrow(new EmptyResultDataAccessException(1)).when(courseDbManager).getCoursesForStudent(studentId);
 
-        assertTrue(courseServiceImpl.findForStudent(studentId).isEmpty());
+        assertTrue(courseServiceImpl.getCoursesForStudent(studentId).isEmpty());
     }
 
 }

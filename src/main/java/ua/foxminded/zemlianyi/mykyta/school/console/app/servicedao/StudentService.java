@@ -5,25 +5,25 @@ import java.util.List;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Student;
 
 public interface StudentService {
-    public List<Student> addMultiple(List<Student> studentList);
+    public List<Student> addMultipleStudents(List<Student> studentList);
 
-    public Student addNew(Student student);
+    public Student addNewStudent(Student student);
 
-    public void updateGroups(List<Student> studentList);
+    public void updateStudentGroups(List<Student> studentList);
 
-    public int assignToGroup(Student student);
+    public int assignStudentToGroup(Student student);
 
-    public void updateCourses(List<Student> studentList);
+    public void updateStudentCourses(List<Student> studentList);
 
-    public int assignToCourse(Integer studentId, Integer courseId);
+    public int assignStudentToCourse(Integer studentId, Integer courseId);
 
-    public int removeCourse(Integer studentId, Integer courseId);
+    public int removeStudentFromCourse(Integer studentId, Integer courseId);
 
-    public List<Student> findByCourseName(String courseName);
+    public List<Student> findStudentsByCourseName(String courseName);
 
-    public int delete(Integer studentId);
+    public int deleteStudent(Integer studentId);
 
-    public List<Student> findUnenrolled(Integer courseId);
+    public List<Student> findStudentsThatAreNotOnCourse(Integer courseId);
 
     public Student findById(Integer studentId);
 }

@@ -6,9 +6,9 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Group;
 
 public interface GroupService {
     
-    List<Group> addMultiple(List<Group> groupList);
+    List<Group> addMultipleGroups(List<Group> groupList);
 
-    Group addNew(Group group);
+    Group addNewGroup(Group group);
 
-    List<Group> findWithStudentCount(int studentCount);
+    List<Group> findGroupsWithStudentCount(int studentCount);
 }

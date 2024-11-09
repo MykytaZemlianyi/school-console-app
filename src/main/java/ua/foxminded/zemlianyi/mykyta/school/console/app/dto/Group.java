@@ -22,18 +22,18 @@ public class Group {
     private int groupId;
 
     @Column(name = "group_name")
-    private String name;
+    private String groupName;
 
     @OneToMany(mappedBy = "group", cascade = CascadeType.ALL)
     private Set<Student> students = new HashSet<>();
 
     public String getName() {
-        return name;
+        return groupName;
     }
 
-    public void setName(String name) {
-        if (verifyName(name)) {
-            this.name = name;
+    public void setGroupName(String name) {
+        if (verifyInputNameString(name)) {
+            this.groupName = name;
         } else {
             throw new IllegalArgumentException("group name is invalid");
         }
@@ -64,10 +64,10 @@ public class Group {
     }
 
     public boolean verify() {
-        return verifyName(this.name);
+        return verifyInputNameString(this.groupName);
     }
 
-    private boolean verifyName(String inputNameString) {
+    private boolean verifyInputNameString(String inputNameString) {
         return (inputNameString != null && !inputNameString.equals(Constants.EMPTY_STRING)
                 && inputNameString.matches(Constants.GROUP_NAME_REGEX));
     }
@@ -79,7 +79,7 @@ public class Group {
         if (o == null || getClass() != o.getClass())
             return false;
         Group group = (Group) o;
-        return Objects.equals(groupId, group.groupId) && Objects.equals(name, group.name);
+        return Objects.equals(groupId, group.groupId) && Objects.equals(groupName, group.groupName);
     }
 
     @Override

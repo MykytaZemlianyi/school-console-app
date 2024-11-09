@@ -5,13 +5,13 @@ import java.util.List;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Course;
 
 public interface CourseService {
-    Course addNew(Course course);
+    Course addNewCourse(Course course);
 
-    List<Course> addMultiple(List<Course> courseList);
+    List<Course> addMultipleCourses(List<Course> courseList);
 
-    List<Course> findAll();
+    List<Course> getCourses();
 
-    List<Course> findForStudent(Integer studentId);
+    List<Course> getCoursesForStudent(Integer studentId);
 
     Course findById(Integer courseId);
 
