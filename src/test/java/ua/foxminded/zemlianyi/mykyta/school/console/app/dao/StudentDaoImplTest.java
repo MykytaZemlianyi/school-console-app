@@ -4,32 +4,34 @@ import static org.junit.Assert.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.EntityTransaction;
 import jakarta.persistence.PersistenceException;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Course;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Group;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Student;
 
+@ExtendWith(MockitoExtension.class)
 class StudentDaoImplTest {
-    StudentDaoImpl studentDbManager;
 
     @Mock
-    EntityManagerFactory entityManagerFactory = mock(EntityManagerFactory.class);
+    EntityManager emMock;
+
+    @InjectMocks
+    StudentDaoImpl studentDao;
 
     @Mock
-    EntityManager mockEntityManager = mock(EntityManager.class);
-    @Mock
-    EntityTransaction mockTransaction = mock(EntityTransaction.class);
+    EntityTransaction mockTransaction;
 
     Student student;
 
@@ -41,10 +43,7 @@ class StudentDaoImplTest {
         student.setLastName("Zemlianyi");
         student.setStudentId(1);
 
-        studentDbManager = new StudentDaoImpl(entityManagerFactory);
-
-        doReturn(mockEntityManager).when(entityManagerFactory).createEntityManager();
-        doReturn(mockTransaction).when(mockEntityManager).getTransaction();
+        doReturn(mockTransaction).when(emMock).getTransaction();
     }
 
     @Test
@@ -56,7 +55,7 @@ class StudentDaoImplTest {
         Student expectedStudent = inputStudent;
         expectedStudent.setStudentId(1);
 
-        Student actualStudent = studentDbManager.persist(inputStudent);
+        Student actualStudent = studentDao.persist(inputStudent);
 
         assertEquals(expectedStudent, actualStudent);
 
@@ -64,12 +63,12 @@ class StudentDaoImplTest {
 
     @Test
     void persistStudent_shouldHandleException_whenEntityManagerThrowsException() {
-        doThrow(new PersistenceException("error")).when(mockEntityManager).persist(student);
+        doThrow(new PersistenceException("error")).when(emMock).persist(student);
         when(mockTransaction.isActive()).thenReturn(true);
         assertThrows(PersistenceException.class, () -> {
-            studentDbManager.persist(student);
+            studentDao.persist(student);
         });
-        verify(mockEntityManager).close();
+        verify(emMock).close();
         verify(mockTransaction).rollback();
     }
 
@@ -90,11 +89,11 @@ class StudentDaoImplTest {
         modStudent.setGroup(group);
         modStudent.addCourse(course);
 
-        studentDbManager.update(modStudent);
+        studentDao.update(modStudent);
 
-        verify(mockEntityManager).merge(modStudent);
+        verify(emMock).merge(modStudent);
         verify(mockTransaction).commit();
-        verify(mockEntityManager).close();
+        verify(emMock).close();
 
     }
 }

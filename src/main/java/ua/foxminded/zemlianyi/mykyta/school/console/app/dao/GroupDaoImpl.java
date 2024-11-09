@@ -6,22 +6,18 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.hibernate.JDBCException;
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Transactional;
 
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.EntityTransaction;
+import jakarta.persistence.PersistenceContext;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Group;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Constants;
 
 @Repository
 public class GroupDaoImpl implements GroupDao {
     private static Logger logger = LogManager.getLogger(GroupDaoImpl.class.getName());
-    private final EntityManagerFactory entityManagerFactory;
-
-    public GroupDaoImpl(EntityManagerFactory entityManagerFactory) {
-        this.entityManagerFactory = entityManagerFactory;
-    }
+    @PersistenceContext
+    private EntityManager em;
 
     /**
      * Adds a new group to the database.
@@ -33,7 +29,6 @@ public class GroupDaoImpl implements GroupDao {
      */
     @Override
     public Group persist(Group group) {
-        EntityManager em = entityManagerFactory.createEntityManager();
         EntityTransaction transaction = em.getTransaction();
         try {
             transaction.begin();
@@ -59,9 +54,7 @@ public class GroupDaoImpl implements GroupDao {
      *         number enrolled.
      */
     @Override
-    @Transactional(readOnly = true)
     public List<Group> findAll() {
-        EntityManager em = entityManagerFactory.createEntityManager();
         try {
             return em.createQuery(Constants.GET_GROUP_TABLE, Group.class).getResultList();
         } finally {

@@ -3,30 +3,31 @@ package ua.foxminded.zemlianyi.mykyta.school.console.app.dao;
 import static org.junit.Assert.assertThrows;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 
 import org.hibernate.JDBCException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.EntityTransaction;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Course;
 
+@ExtendWith(MockitoExtension.class)
 class CourseDaoImplTest {
 
-    CourseDaoImpl courseDbManager;
+    @Mock
+    EntityManager emMock;
+
+    @InjectMocks
+    CourseDaoImpl courseDao;
 
     @Mock
-    EntityManagerFactory entityManagerFactory = mock(EntityManagerFactory.class);
-
-    @Mock
-    EntityManager mockEntityManager = mock(EntityManager.class);
-    @Mock
-    EntityTransaction mockTransaction = mock(EntityTransaction.class);
+    EntityTransaction mockTransaction;
 
     Course course;
 
@@ -37,10 +38,7 @@ class CourseDaoImplTest {
         course.setName("very good course");
         course.setCourseDescription("description of course");
 
-        courseDbManager = new CourseDaoImpl(entityManagerFactory);
-
-        doReturn(mockEntityManager).when(entityManagerFactory).createEntityManager();
-        doReturn(mockTransaction).when(mockEntityManager).getTransaction();
+        doReturn(mockTransaction).when(emMock).getTransaction();
 
     }
 
@@ -50,13 +48,13 @@ class CourseDaoImplTest {
         newCourse.setName("Physics");
         newCourse.setCourseDescription("Physics course description");
 
-        courseDbManager.persist(newCourse);
+        courseDao.persist(newCourse);
 
-        verify(mockEntityManager).persist(newCourse);
+        verify(emMock).persist(newCourse);
 
         verify(mockTransaction).begin();
         verify(mockTransaction).commit();
-        verify(mockEntityManager).close();
+        verify(emMock).close();
     }
 
     @Test
@@ -64,14 +62,14 @@ class CourseDaoImplTest {
         Course newCourse = new Course();
         newCourse.setName("Physics");
         doReturn(true).when(mockTransaction).isActive();
-        doThrow(new JDBCException("Database error", null)).when(mockEntityManager).persist(newCourse);
+        doThrow(new JDBCException("Database error", null)).when(emMock).persist(newCourse);
 
         assertThrows(JDBCException.class, () -> {
-            courseDbManager.persist(newCourse);
+            courseDao.persist(newCourse);
         });
 
         verify(mockTransaction).begin();
         verify(mockTransaction).rollback();
-        verify(mockEntityManager).close();
+        verify(emMock).close();
     }
 }

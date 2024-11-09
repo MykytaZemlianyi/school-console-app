@@ -3,37 +3,37 @@ package ua.foxminded.zemlianyi.mykyta.school.console.app.dao;
 import static org.junit.Assert.assertThrows;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 
 import org.hibernate.JDBCException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.EntityTransaction;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Group;
 
+@ExtendWith(MockitoExtension.class)
 class GroupDaoImplTest {
 
     @Mock
-    EntityManagerFactory entityManagerFactory = mock(EntityManagerFactory.class);
+    EntityManager emMock;
+
+    @InjectMocks
+    GroupDaoImpl groupDao;
 
     @Mock
-    EntityManager mockEntityManager = mock(EntityManager.class);
-    @Mock
-    EntityTransaction mockTransaction = mock(EntityTransaction.class);
-
-    GroupDaoImpl groupDbManager = new GroupDaoImpl(entityManagerFactory);
+    EntityTransaction mockTransaction;
 
     Group group;
 
     @BeforeEach
     void setUp() {
-        doReturn(mockEntityManager).when(entityManagerFactory).createEntityManager();
-        doReturn(mockTransaction).when(mockEntityManager).getTransaction();
+        doReturn(mockTransaction).when(emMock).getTransaction();
     }
 
     @Test
@@ -41,13 +41,13 @@ class GroupDaoImplTest {
         Group inputGroup = new Group();
         inputGroup.setName("AA-11");
 
-        groupDbManager.persist(inputGroup);
+        groupDao.persist(inputGroup);
 
-        verify(mockEntityManager).persist(inputGroup);
+        verify(emMock).persist(inputGroup);
 
         verify(mockTransaction).begin();
         verify(mockTransaction).commit();
-        verify(mockEntityManager).close();
+        verify(emMock).close();
     }
 
     @Test
@@ -55,14 +55,14 @@ class GroupDaoImplTest {
         Group invalidGroup = new Group();
 
         doReturn(true).when(mockTransaction).isActive();
-        doThrow(new JDBCException("Database error", null)).when(mockEntityManager).persist(invalidGroup);
+        doThrow(new JDBCException("Database error", null)).when(emMock).persist(invalidGroup);
 
         assertThrows(JDBCException.class, () -> {
-            groupDbManager.persist(invalidGroup);
+            groupDao.persist(invalidGroup);
         });
         verify(mockTransaction).begin();
         verify(mockTransaction).rollback();
-        verify(mockEntityManager).close();
+        verify(emMock).close();
     }
 
 }
