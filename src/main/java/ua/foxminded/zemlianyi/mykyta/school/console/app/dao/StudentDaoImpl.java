@@ -24,7 +24,7 @@ public class StudentDaoImpl implements StudentDao {
     }
 
     @Override
-    public Student persistStudent(Student student) {
+    public Student persist(Student student) {
         EntityManager em = entityManagerFactory.createEntityManager();
         EntityTransaction transaction = em.getTransaction();
         try {
@@ -44,7 +44,7 @@ public class StudentDaoImpl implements StudentDao {
     }
 
     @Override
-    public int updateStudent(Student detachedStudent) {
+    public int update(Student detachedStudent) {
         EntityManager em = entityManagerFactory.createEntityManager();
         EntityTransaction transaction = em.getTransaction();
         try {
@@ -72,7 +72,7 @@ public class StudentDaoImpl implements StudentDao {
      */
     @Transactional(readOnly = true)
     @Override
-    public List<Student> findStudentsByCourseName(String courseName) {
+    public List<Student> findByCourseName(String courseName) {
         EntityManager em = entityManagerFactory.createEntityManager();
         try {
             return em.createQuery(Constants.FIND_STUDENTS_IN_COURSE, Student.class)
@@ -89,7 +89,7 @@ public class StudentDaoImpl implements StudentDao {
      * @throws IllegalArgumentException if the student ID is null.
      */
     @Override
-    public int deleteStudent(Student student) {
+    public int delete(Student student) {
         EntityManager em = entityManagerFactory.createEntityManager();
         EntityTransaction transaction = em.getTransaction();
         try {
@@ -119,7 +119,7 @@ public class StudentDaoImpl implements StudentDao {
      */
     @Transactional(readOnly = true)
     @Override
-    public List<Student> findStudentsThatAreNotOnCourse(Integer courseId) {
+    public List<Student> findUnenrolled(Integer courseId) {
         EntityManager em = entityManagerFactory.createEntityManager();
         try {
             return em.createQuery(Constants.FIND_STUDENTS_THAT_ARE_NOT_ON_COURSE, Student.class)

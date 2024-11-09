@@ -42,9 +42,9 @@ class DataProviderImplTest {
                 .thenReturn(mockStudentList);
         when(dataGenerator.generateCourseList(coursesNamesList)).thenReturn(mockCourseList);
 
-        when(groupService.addMultipleGroups(mockGroupList)).thenReturn(mockGroupList);
-        when(studentService.addMultipleStudents(mockStudentList)).thenReturn(mockStudentList);
-        when(courseService.addMultipleCourses(mockCourseList)).thenReturn(mockCourseList);
+        when(groupService.addMultiple(mockGroupList)).thenReturn(mockGroupList);
+        when(studentService.addMultiple(mockStudentList)).thenReturn(mockStudentList);
+        when(courseService.addMultiple(mockCourseList)).thenReturn(mockCourseList);
 
         dataProvider.generateAndPushToDB(firstNamesList, lastNamesList, coursesNamesList, groupListSize,
                 studentListSize);
@@ -53,14 +53,14 @@ class DataProviderImplTest {
         verify(dataGenerator).generateStudentList(firstNamesList, lastNamesList, studentListSize);
         verify(dataGenerator).generateCourseList(coursesNamesList);
 
-        verify(groupService).addMultipleGroups(mockGroupList);
-        verify(studentService).addMultipleStudents(mockStudentList);
-        verify(courseService).addMultipleCourses(mockCourseList);
+        verify(groupService).addMultiple(mockGroupList);
+        verify(studentService).addMultiple(mockStudentList);
+        verify(courseService).addMultiple(mockCourseList);
 
         verify(dataGenerator).assignStudentsToGroups(mockStudentList, mockGroupList);
         verify(dataGenerator).assignStudentsToCourses(mockStudentList, mockCourseList);
 
-        verify(studentService).updateStudentGroups(mockStudentList);
-        verify(studentService).updateStudentCourses(mockStudentList);
+        verify(studentService).updateGroups(mockStudentList);
+        verify(studentService).updateCourses(mockStudentList);
     }
 }

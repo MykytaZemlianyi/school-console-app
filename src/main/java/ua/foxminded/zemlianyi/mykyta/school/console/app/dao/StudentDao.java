@@ -5,16 +5,16 @@ import java.util.List;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Student;
 
 public interface StudentDao {
-    Student persistStudent(Student student);
+    Student persist(Student student);
 
-    int updateStudent(Student detachedStudent);
+    int update(Student detachedStudent);
 
     Student findById(Integer studentId);
 
-    int deleteStudent(Student student);
+    int delete(Student student);
 
-    List<Student> findStudentsByCourseName(String courseName);
+    List<Student> findByCourseName(String courseName);
 
-    List<Student> findStudentsThatAreNotOnCourse(Integer courseId);
+    List<Student> findUnenrolled(Integer courseId);
 
 }

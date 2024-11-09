@@ -37,11 +37,11 @@ class GroupDaoImplTest {
     }
 
     @Test
-    void addNewGroup_shouldReturnCorrectGroup_whenCorrectInput() {
+    void persist_shouldReturnCorrectGroup_whenCorrectInput() {
         Group inputGroup = new Group();
-        inputGroup.setGroupName("AA-11");
+        inputGroup.setName("AA-11");
 
-        groupDbManager.addNewGroup(inputGroup);
+        groupDbManager.persist(inputGroup);
 
         verify(mockEntityManager).persist(inputGroup);
 
@@ -51,14 +51,14 @@ class GroupDaoImplTest {
     }
 
     @Test
-    void addNewGroup_shouldRollbackTransaction_whenExceptionOccurs() {
+    void persist_shouldRollbackTransaction_whenExceptionOccurs() {
         Group invalidGroup = new Group();
 
         doReturn(true).when(mockTransaction).isActive();
         doThrow(new JDBCException("Database error", null)).when(mockEntityManager).persist(invalidGroup);
 
         assertThrows(JDBCException.class, () -> {
-            groupDbManager.addNewGroup(invalidGroup);
+            groupDbManager.persist(invalidGroup);
         });
         verify(mockTransaction).begin();
         verify(mockTransaction).rollback();

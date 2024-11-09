@@ -55,7 +55,7 @@ public class Course {
         return students;
     }
 
-    public void setStudentIds(Set<Student> students) {
+    public void setStudents(Set<Student> students) {
         this.students = students;
     }
 

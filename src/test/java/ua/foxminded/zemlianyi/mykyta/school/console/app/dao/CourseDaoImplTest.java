@@ -45,12 +45,12 @@ class CourseDaoImplTest {
     }
 
     @Test
-    void addNewCourse_shouldPersistCourse_whenEntityManagerReturnsExpectedResult() {
+    void persist_shouldPersistCourse_whenEntityManagerReturnsExpectedResult() {
         Course newCourse = new Course();
         newCourse.setName("Physics");
         newCourse.setCourseDescription("Physics course description");
 
-        courseDbManager.addNewCourse(newCourse);
+        courseDbManager.persist(newCourse);
 
         verify(mockEntityManager).persist(newCourse);
 
@@ -60,14 +60,14 @@ class CourseDaoImplTest {
     }
 
     @Test
-    void addNewCourse_shouldRollbackTransaction_whenExceptionOccurs() {
+    void persist_shouldRollbackTransaction_whenExceptionOccurs() {
         Course newCourse = new Course();
         newCourse.setName("Physics");
         doReturn(true).when(mockTransaction).isActive();
         doThrow(new JDBCException("Database error", null)).when(mockEntityManager).persist(newCourse);
 
         assertThrows(JDBCException.class, () -> {
-            courseDbManager.addNewCourse(newCourse);
+            courseDbManager.persist(newCourse);
         });
 
         verify(mockTransaction).begin();

@@ -31,17 +31,17 @@ public class ResponseService {
     }
 
     public List<String> findGroupWithLessOrEqualStudent(Integer maxStudentsInGroup) {
-        return dataPreparator.prepareStudentInGroupList(groupService.findGroupsWithStudentCount(maxStudentsInGroup));
+        return dataPreparator.prepareStudentInGroupList(groupService.findWithStudentCount(maxStudentsInGroup));
     }
 
     public List<String> findAllStudentsInCourse(String courseName) {
-        return dataPreparator.prepareStudentListForStudentInCourse(studentService.findStudentsByCourseName(courseName));
+        return dataPreparator.prepareStudentListForStudentInCourse(studentService.findByCourseName(courseName));
     }
 
     public List<String> addNewStudent(Student newStudent) {
         List<String> lines = new ArrayList<>();
         try {
-            studentService.addNewStudent(newStudent);
+            studentService.addNew(newStudent);
             lines.add("Student added successfully");
         } catch (IllegalArgumentException e) {
             logger.error(e.getMessage());
@@ -53,7 +53,7 @@ public class ResponseService {
     public List<String> deleteStudent(int studentId) {
         List<String> lines = new ArrayList<>();
         try {
-            studentService.deleteStudent(studentId);
+            studentService.delete(studentId);
             lines.add("Student deleted successfully");
         } catch (IllegalArgumentException e) {
             logger.error(e.getMessage());
@@ -65,7 +65,7 @@ public class ResponseService {
     public List<String> addStudentToCourse(int studentId, int courseId) {
         List<String> lines = new ArrayList<>();
         try {
-            studentService.assignStudentToCourse(studentId, courseId);
+            studentService.assignToCourse(studentId, courseId);
             lines.add("Student added to the courses successfully");
 
         } catch (IllegalArgumentException e) {
@@ -80,23 +80,23 @@ public class ResponseService {
     }
 
     private List<Course> getCourseList() {
-        return courseService.getCourses();
+        return courseService.findAll();
     }
 
     public List<String> getFormattedStudentListForStudentsNotOnCourse(int courseId) {
         return dataPreparator
-                .prepareStudentListForStudentInCourse(studentService.findStudentsThatAreNotOnCourse(courseId));
+                .prepareStudentListForStudentInCourse(studentService.findUnenrolled(courseId));
     }
 
     public List<String> getFormattedCourseListForStudent(int studentId) {
 
-        return dataPreparator.prepareCourseListToPrint(courseService.getCoursesForStudent(studentId));
+        return dataPreparator.prepareCourseListToPrint(courseService.findForStudent(studentId));
     }
 
     public List<String> deleteStudentFromCourse(int studentId, int courseId) {
         List<String> lines = new ArrayList<>();
         try {
-            studentService.removeStudentFromCourse(studentId, courseId);
+            studentService.removeCourse(studentId, courseId);
             logger.info("Student removed from course successfully");
             lines.add("Student removed from course successfully");
         } catch (IllegalArgumentException e) {

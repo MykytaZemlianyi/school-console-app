@@ -25,14 +25,14 @@ public class CourseServiceImpl implements CourseService {
     }
 
     @Override
-    public Course addNewCourse(Course course) {
+    public Course addNew(Course course) {
         if (course == null || !course.verify()) {
             logger.warn(Constants.COURSE_OBJECT_INVALID_MSG);
             throw new IllegalArgumentException(Constants.COURSE_OBJECT_INVALID_MSG);
         }
         try {
             logger.info("Adding new course - {}", course.getName());
-            return courseDao.addNewCourse(course);
+            return courseDao.persist(course);
         } catch (DataAccessException e) {
             throw new IllegalArgumentException(Constants.ADD_COURSE_ERROR);
         }
@@ -46,12 +46,12 @@ public class CourseServiceImpl implements CourseService {
      *         that were added successfully.
      */
     @Override
-    public List<Course> addMultipleCourses(List<Course> courseList) {
+    public List<Course> addMultiple(List<Course> courseList) {
         ListVerifyer.verifyList(courseList, "courseList");
 
         return courseList.stream().map(course -> {
             try {
-                return addNewCourse(course);
+                return addNew(course);
             } catch (IllegalArgumentException e) {
                 logger.warn("Skipping course object -{}", e.getMessage());
                 return null;
@@ -60,11 +60,11 @@ public class CourseServiceImpl implements CourseService {
     }
 
     @Override
-    public List<Course> getCourses() {
+    public List<Course> findAll() {
         logger.info("Getting courses");
         List<Course> courseList = new ArrayList<>();
         try {
-            courseList = courseDao.getCourses();
+            courseList = courseDao.findAll();
         } catch (DataAccessException e) {
             logger.error(Constants.DAO_EXCEPTION, e.getMessage());
         }
@@ -72,11 +72,11 @@ public class CourseServiceImpl implements CourseService {
     }
 
     @Override
-    public List<Course> getCoursesForStudent(Integer studentId) {
+    public List<Course> findForStudent(Integer studentId) {
         logger.info("getting courses for student with ID: {}", studentId);
         List<Course> courseList = new ArrayList<>();
         try {
-            courseList = courseDao.getCoursesForStudent(studentId);
+            courseList = courseDao.findForStudent(studentId);
         } catch (DataAccessException e) {
             logger.error(Constants.DAO_EXCEPTION, e.getMessage());
         }

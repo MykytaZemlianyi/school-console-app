@@ -51,11 +51,11 @@ class StudentServiceImplTest {
     void setUp() {
         group1 = new Group();
         group1.setGroupId(10);
-        group1.setGroupName("AA-11");
+        group1.setName("AA-11");
 
         group2 = new Group();
         group2.setGroupId(9);
-        group2.setGroupName("BB-22");
+        group2.setName("BB-22");
 
         Set<Course> courses = new HashSet<>();
         course1 = new Course();
@@ -87,7 +87,7 @@ class StudentServiceImplTest {
     }
 
     @Test
-    void addMultipleStudents_shouldUpdateStudentTable_whenStudentListValid() {
+    void addMultiple_shouldUpdateStudentTable_whenStudentListValid() {
         Student student1 = new Student();
         student1.setFirstName("Petr");
         student1.setLastName("Petrovich");
@@ -99,83 +99,83 @@ class StudentServiceImplTest {
 
         List<Student> studentList = Arrays.asList(student1, student2);
 
-        doReturn(student1).when(studentDao).persistStudent(student1);
-        doReturn(student2).when(studentDao).persistStudent(student2);
+        doReturn(student1).when(studentDao).persist(student1);
+        doReturn(student2).when(studentDao).persist(student2);
 
-        List<Student> result = studentService.addMultipleStudents(studentList);
+        List<Student> result = studentService.addMultiple(studentList);
 
-        verify(studentDao, times(1)).persistStudent(student1);
-        verify(studentDao, times(1)).persistStudent(student2);
+        verify(studentDao, times(1)).persist(student1);
+        verify(studentDao, times(1)).persist(student2);
         assertEquals(2, result.size());
         assertEquals(student1, result.get(0));
         assertEquals(student2, result.get(1));
     }
 
     @Test
-    void addMultipleStudents_shouldNotThrowException_whenStudentInListIsInvalid() {
+    void addMultiple_shouldNotThrowException_whenStudentInListIsInvalid() {
         Student invalidStudent = new Student();
         List<Student> studentList = new ArrayList<>(Arrays.asList(invalidStudent));
 
         assertDoesNotThrow(() -> {
-            studentService.addMultipleStudents(studentList);
+            studentService.addMultiple(studentList);
         });
     }
 
     @Test
-    void addMultipleStudents_shouldReturnCorrectStudentList_whenStudentInListIsInvalid() {
+    void addMultiple_shouldReturnCorrectStudentList_whenStudentInListIsInvalid() {
         Student invalidStudent = new Student();
-        doReturn(student).when(studentDao).persistStudent(student);
-        doReturn(invalidStudent).when(studentDao).persistStudent(invalidStudent);
+        doReturn(student).when(studentDao).persist(student);
+        doReturn(invalidStudent).when(studentDao).persist(invalidStudent);
 
         List<Student> studentList = new ArrayList<>(Arrays.asList(student, invalidStudent));
         List<Student> expectedStudentList = new ArrayList<>(Arrays.asList(student));
 
-        List<Student> actualStudentList = studentService.addMultipleStudents(studentList);
+        List<Student> actualStudentList = studentService.addMultiple(studentList);
 
         assertArrayEquals(expectedStudentList.toArray(), actualStudentList.toArray());
     }
 
     @Test
-    void addMultipleStudents_shouldThrowIllegalArgumentException_whenStudentListIsEmpty() {
+    void addMultiple_shouldThrowIllegalArgumentException_whenStudentListIsEmpty() {
         List<Student> emptyStudentList = new ArrayList<>();
         assertThrows(IllegalArgumentException.class, () -> {
-            studentService.addMultipleStudents(emptyStudentList);
+            studentService.addMultiple(emptyStudentList);
         });
     }
 
     @Test
-    void addMultipleStudents_shouldThrowIllegalArgumentException_whenStudentListIsNull() {
+    void addMultiple_shouldThrowIllegalArgumentException_whenStudentListIsNull() {
         assertThrows(IllegalArgumentException.class, () -> {
-            studentService.addMultipleStudents(null);
+            studentService.addMultiple(null);
         });
     }
 
     @Test
-    void addNewStudent_shouldThrowIllegalArgumentException_whenStudentIsInvalid() {
+    void addNew_shouldThrowIllegalArgumentException_whenStudentIsInvalid() {
         Student invalidStudent = new Student();
         assertThrows(IllegalArgumentException.class, () -> {
-            studentService.addNewStudent(invalidStudent);
+            studentService.addNew(invalidStudent);
         });
     }
 
     @Test
-    void addNewStudent_shouldThrowIllegalArgumentException_whenStudentObjectNull() {
+    void addNew_shouldThrowIllegalArgumentException_whenStudentObjectNull() {
         assertThrows(IllegalArgumentException.class, () -> {
-            studentService.addNewStudent(null);
+            studentService.addNew(null);
         });
     }
 
     @Test
-    void addNewStudent_shouldThrowIllegalArgumentException_whenUnableToAddStudent() {
-        doThrow(new EmptyResultDataAccessException(1)).when(studentDao).persistStudent(student);
+    void addNew_shouldThrowIllegalArgumentException_whenUnableToAddStudent() {
+        doThrow(new EmptyResultDataAccessException(1)).when(studentDao).persist(student);
 
         assertThrows(IllegalArgumentException.class, () -> {
-            studentService.addNewStudent(student);
+            studentService.addNew(student);
         });
     }
 
     @Test
-    void updateStudentGroupRelationsInDB_shouldAssingStudents_whenStudentValid() {
+    void updateGroups_shouldAssingStudents_whenStudentValid() {
         Student student1 = new Student();
         student1.setStudentId(1);
         student1.setGroup(group1);
@@ -185,270 +185,270 @@ class StudentServiceImplTest {
 
         List<Student> studentList = Arrays.asList(student1, student2);
 
-        studentService.updateStudentGroups(studentList);
+        studentService.updateGroups(studentList);
 
-        verify(studentDao, times(1)).updateStudent(student1);
-        verify(studentDao, times(1)).updateStudent(student2);
+        verify(studentDao, times(1)).update(student1);
+        verify(studentDao, times(1)).update(student2);
     }
 
     @Test
-    void updateStudentGroupRelationsInDB_shouldNotThrowException_whenStudentListContainsInvalidStudentObject() {
+    void updateGroups_shouldNotThrowException_whenStudentListContainsInvalidStudentObject() {
         Student invalidStudent = new Student();
         List<Student> studentList = new ArrayList<>(Arrays.asList(invalidStudent));
 
         assertDoesNotThrow(() -> {
-            studentService.updateStudentGroups(studentList);
+            studentService.updateGroups(studentList);
         });
     }
 
     @Test
-    void assignStudentToGroup_shouldThrowIllegalArgumentException_whenStudentIsNull() {
+    void assignToGroup_shouldThrowIllegalArgumentException_whenStudentIsNull() {
 
         assertThrows(IllegalArgumentException.class, () -> {
-            studentService.assignStudentToGroup(null);
+            studentService.assignToGroup(null);
         });
     }
 
     @Test
-    void assignStudentToGroup_shouldThrowIllegalArgumentException_whenStudentIdIsNull() {
+    void assignToGroup_shouldThrowIllegalArgumentException_whenStudentIdIsNull() {
         Student studentWithNoId = new Student();
 
         assertThrows(IllegalArgumentException.class, () -> {
-            studentService.assignStudentToGroup(studentWithNoId);
+            studentService.assignToGroup(studentWithNoId);
         });
     }
 
     @Test
-    void assignStudentToGroup_shouldThrowIllegalArgumentException_whenGroupIdIsNull() {
+    void assignToGroup_shouldThrowIllegalArgumentException_whenGroupIdIsNull() {
         student.setGroup(null);
         assertThrows(IllegalArgumentException.class, () -> {
-            studentService.assignStudentToGroup(student);
+            studentService.assignToGroup(student);
         });
     }
 
     @Test
-    void assignStudentToGroup_shouldNotThrowException_whenStudentDbManagerThrowsException() {
-        doThrow(new EmptyResultDataAccessException(1)).when(studentDao).updateStudent(student);
+    void assignToGroup_shouldNotThrowException_whenStudentDbManagerThrowsException() {
+        doThrow(new EmptyResultDataAccessException(1)).when(studentDao).update(student);
 
         assertDoesNotThrow(() -> {
-            studentService.assignStudentToGroup(student);
+            studentService.assignToGroup(student);
         });
     }
 
     @Test
-    void assignStudentToCourse_shouldThrowIllegalArgumentException_whenStudentIdIsNull() {
+    void assignToCourse_shouldThrowIllegalArgumentException_whenStudentIdIsNull() {
         Student newStudent = new Student();
         newStudent.setStudentId(1);
         doThrow(new EmptyResultDataAccessException(1)).when(courseDao).findById(null);
         assertThrows(IllegalArgumentException.class, () -> {
-            studentService.assignStudentToCourse(1, null);
+            studentService.assignToCourse(1, null);
         });
     }
 
     @Test
-    void assignStudentToCourse_shouldThrowIllegalArgumentException_whenStudentIsNull() {
+    void assignToCourse_shouldThrowIllegalArgumentException_whenStudentIsNull() {
         doThrow(new EmptyResultDataAccessException(1)).when(studentDao).findById(null);
         assertThrows(IllegalArgumentException.class, () -> {
-            studentService.assignStudentToCourse(null, 1);
+            studentService.assignToCourse(null, 1);
         });
     }
 
     @Test
-    void assignStudentToCourse_shouldNotThrowException_whenStudentDbManagerThrowsException() {
-        doThrow(new EmptyResultDataAccessException(1)).when(studentDao).updateStudent(student);
+    void assignToCourse_shouldNotThrowException_whenStudentDbManagerThrowsException() {
+        doThrow(new EmptyResultDataAccessException(1)).when(studentDao).update(student);
         assertThrows(IllegalArgumentException.class, () -> {
-            studentService.assignStudentToCourse(1, 1);
+            studentService.assignToCourse(1, 1);
         });
     }
 
     @Test
-    void assignStudentToCourse_shouldReturnNull_whenNoRowsAffected() {
+    void assignToCourse_shouldReturnNull_whenNoRowsAffected() {
         student.setCourses(new HashSet<>(Set.of(course1, course2)));
-        doReturn(0).when(studentDao).updateStudent(student);
+        doReturn(0).when(studentDao).update(student);
 
-        int rowsAffected = studentService.assignStudentToCourse(1, 3);
+        int rowsAffected = studentService.assignToCourse(1, 3);
 
         assertEquals(0, rowsAffected);
     }
 
     @Test
-    void updateStudentCourseRelationsInDB_shouldUpdateStudent_whenStudentIsValid() {
+    void updateCourses_shouldUpdateStudent_whenStudentIsValid() {
         List<Student> studentList = new ArrayList<>(Arrays.asList(student));
-        studentService.updateStudentCourses(studentList);
-        verify(studentDao).updateStudent(student);
+        studentService.updateCourses(studentList);
+        verify(studentDao).update(student);
     }
 
     @Test
-    void updateStudentCourseRelationsInDB_shouldThrowIllegalArgumentException_whenStudentListIsNull() {
+    void updateCourses_shouldThrowIllegalArgumentException_whenStudentListIsNull() {
         assertThrows(IllegalArgumentException.class, () -> {
-            studentService.updateStudentCourses(null);
+            studentService.updateCourses(null);
         });
     }
 
     @Test
-    void updateStudentCourseRelationsInDB_shouldThrowIllegalArgumentException_whenStudentListIsEmpty() {
+    void updateCourses_shouldThrowIllegalArgumentException_whenStudentListIsEmpty() {
         List<Student> invalidStudentList = new ArrayList<>();
         assertThrows(IllegalArgumentException.class, () -> {
-            studentService.updateStudentCourses(invalidStudentList);
+            studentService.updateCourses(invalidStudentList);
         });
     }
 
     @Test
-    void updateStudentCourseRelationsInDB_shouldNotThrowException_whenStudentIsInvalid() {
+    void updateCourses_shouldNotThrowException_whenStudentIsInvalid() {
         Student invalidStudent = new Student();
         List<Student> studentList = new ArrayList<>(Arrays.asList(invalidStudent));
 
         assertDoesNotThrow(() -> {
-            studentService.updateStudentCourses(studentList);
+            studentService.updateCourses(studentList);
         });
     }
 
     @Test
-    void deleteStudent_shouldThrowIllegalArgumentException_whenStudentIdIsNull() {
+    void delete_shouldThrowIllegalArgumentException_whenStudentIdIsNull() {
         assertThrows(IllegalArgumentException.class, () -> {
-            studentService.deleteStudent(null);
+            studentService.delete(null);
         });
     }
 
     @Test
-    void deleteStudent_shouldDeleteStudent_whenInputCorrectStudentId() {
+    void delete_shoulddelete_whenInputCorrectStudentId() {
         Integer studentId = student.getStudentId();
-        when(studentDao.deleteStudent(student)).thenReturn(1);
-        studentService.deleteStudent(studentId);
-        verify(studentDao).deleteStudent(student);
+        when(studentDao.delete(student)).thenReturn(1);
+        studentService.delete(studentId);
+        verify(studentDao).delete(student);
     }
 
     @Test
-    void deleteStudent_shouldThrowIllegalArgumentException_whenStudentDbManagerThrowsException() {
+    void delete_shouldThrowIllegalArgumentException_whenStudentDbManagerThrowsException() {
         Integer studentId = student.getStudentId();
 
-        doThrow(new EmptyResultDataAccessException(1)).when(studentDao).deleteStudent(student);
+        doThrow(new EmptyResultDataAccessException(1)).when(studentDao).delete(student);
 
         assertThrows(IllegalArgumentException.class, () -> {
-            studentService.deleteStudent(studentId);
+            studentService.delete(studentId);
         });
     }
 
     @Test
-    void findStudentsThatAreNotOnCourse_shouldThrowIllegalArgumentException_whenCourseIdIsNull() {
+    void findUnenrolled_shouldThrowIllegalArgumentException_whenCourseIdIsNull() {
 
         assertThrows(IllegalArgumentException.class, () -> {
-            studentService.findStudentsThatAreNotOnCourse(null);
+            studentService.findUnenrolled(null);
         });
     }
 
     @Test
-    void findStudentsThatAreNotOnCourse_shouldReturnExpectedStudentList_whenCourseIdIsCorrect() {
+    void findUnenrolled_shouldReturnExpectedStudentList_whenCourseIdIsCorrect() {
         Integer courseId = 2;
         List<Student> expectedStudentList = new ArrayList<>(Arrays.asList(student));
-        doReturn(expectedStudentList).when(studentDao).findStudentsThatAreNotOnCourse(courseId);
+        doReturn(expectedStudentList).when(studentDao).findUnenrolled(courseId);
 
-        List<Student> actualStudentList = studentService.findStudentsThatAreNotOnCourse(courseId);
+        List<Student> actualStudentList = studentService.findUnenrolled(courseId);
 
         assertArrayEquals(expectedStudentList.toArray(), actualStudentList.toArray());
     }
 
     @Test
-    void findStudentsThatAreNotOnCourse_shouldNotThrowException_whenStudentDbManagerThrowsException() {
+    void findUnenrolled_shouldNotThrowException_whenStudentDbManagerThrowsException() {
         Integer courseId = 2;
-        doThrow(new EmptyResultDataAccessException(1)).when(studentDao).findStudentsThatAreNotOnCourse(courseId);
+        doThrow(new EmptyResultDataAccessException(1)).when(studentDao).findUnenrolled(courseId);
 
         assertDoesNotThrow(() -> {
-            studentService.findStudentsThatAreNotOnCourse(courseId);
+            studentService.findUnenrolled(courseId);
         });
     }
 
     @Test
-    void findStudentsThatAreNotOnCourse_shouldReturnEmptyList_whenStudentDbManagerThrowsException() {
+    void findUnenrolled_shouldReturnEmptyList_whenStudentDbManagerThrowsException() {
         Integer courseId = 2;
-        doThrow(new EmptyResultDataAccessException(1)).when(studentDao).findStudentsThatAreNotOnCourse(courseId);
+        doThrow(new EmptyResultDataAccessException(1)).when(studentDao).findUnenrolled(courseId);
 
-        List<Student> actualStudentList = studentService.findStudentsThatAreNotOnCourse(courseId);
+        List<Student> actualStudentList = studentService.findUnenrolled(courseId);
         assertTrue(actualStudentList.isEmpty());
     }
 
     @Test
-    void removeStudentFromCourse_shouldThrowIllegalArgumentException_whenStudentIdIsNull() {
+    void removeCourse_shouldThrowIllegalArgumentException_whenStudentIdIsNull() {
         int courseId = 1;
         doThrow(new EmptyResultDataAccessException(1)).when(studentDao).findById(null);
         assertThrows(IllegalArgumentException.class, () -> {
-            studentService.removeStudentFromCourse(null, courseId);
+            studentService.removeCourse(null, courseId);
         });
     }
 
     @Test
-    void removeStudentFromCourse_shouldThrowIllegalArgumentException_whenCourseIdIsNull() {
+    void removeCourse_shouldThrowIllegalArgumentException_whenCourseIdIsNull() {
         int studentId = 1;
         assertThrows(IllegalArgumentException.class, () -> {
-            studentService.removeStudentFromCourse(studentId, null);
+            studentService.removeCourse(studentId, null);
         });
     }
 
     @Test
-    void removeStudentFromCourse_shouldRemoveStudent_whenStudentIdAndCourseIdAreValid() {
+    void removeCourse_shouldRemoveStudent_whenStudentIdAndCourseIdAreValid() {
         int studentId = 1;
         int courseId = 1;
 
-        studentService.removeStudentFromCourse(studentId, courseId);
-        verify(studentDao).updateStudent(student);
+        studentService.removeCourse(studentId, courseId);
+        verify(studentDao).update(student);
     }
 
     @Test
-    void removeStudentFromCourse_shouldThrowIllegalArgumentException_whenStudentDbManagerThrowsException() {
+    void removeCourse_shouldThrowIllegalArgumentException_whenStudentDbManagerThrowsException() {
         int studentId = 1;
         int courseId = 1;
 
-        doThrow(new EmptyResultDataAccessException(1)).when(studentDao).updateStudent(student);
+        doThrow(new EmptyResultDataAccessException(1)).when(studentDao).update(student);
 
         assertThrows(IllegalArgumentException.class, () -> {
-            studentService.removeStudentFromCourse(studentId, courseId);
+            studentService.removeCourse(studentId, courseId);
         });
     }
 
     @Test
-    void findStudentByCourseName_shouldReturnExpectedStudent_whenInputCorrectCourseName() {
+    void findByCourseName_shouldReturnExpectedStudent_whenInputCorrectCourseName() {
         String courseName = "Biology";
 
         List<Student> expectedStudentList = new ArrayList<>(Arrays.asList(student));
 
-        doReturn(expectedStudentList).when(studentDao).findStudentsByCourseName(courseName);
-        List<Student> actualStudentList = studentService.findStudentsByCourseName(courseName);
+        doReturn(expectedStudentList).when(studentDao).findByCourseName(courseName);
+        List<Student> actualStudentList = studentService.findByCourseName(courseName);
 
         assertArrayEquals(expectedStudentList.toArray(), actualStudentList.toArray());
     }
 
     @Test
-    void findStudentByCourseName_shouldNotThrowException_whenStudentDbManagerThrowsException() {
+    void findByCourseName_shouldNotThrowException_whenStudentDbManagerThrowsException() {
         String courseName = "Biology";
-        doThrow(new EmptyResultDataAccessException(1)).when(studentDao).findStudentsByCourseName(courseName);
+        doThrow(new EmptyResultDataAccessException(1)).when(studentDao).findByCourseName(courseName);
 
         assertDoesNotThrow(() -> {
-            studentService.findStudentsByCourseName(courseName);
+            studentService.findByCourseName(courseName);
         });
     }
 
     @Test
-    void findStudentByCourseName_shouldThrowIllegalArgumentException_whenCourseNameIsNull() {
+    void findByCourseName_shouldThrowIllegalArgumentException_whenCourseNameIsNull() {
         assertThrows(IllegalArgumentException.class, () -> {
-            studentService.findStudentsByCourseName(null);
+            studentService.findByCourseName(null);
         });
     }
 
     @Test
-    void findStudentByCourseName_shouldThrowIllegalArgumentException_whenCourseNameIsEmpty() {
+    void findByCourseName_shouldThrowIllegalArgumentException_whenCourseNameIsEmpty() {
         String courseName = "";
 
         assertThrows(IllegalArgumentException.class, () -> {
-            studentService.findStudentsByCourseName(courseName);
+            studentService.findByCourseName(courseName);
         });
     }
 
     @Test
-    void findStudentByCourseName_shouldThrowIllegalArgumentException_whenCourseNameIsBlank() {
+    void findByCourseName_shouldThrowIllegalArgumentException_whenCourseNameIsBlank() {
         String courseName = " ";
 
         assertThrows(IllegalArgumentException.class, () -> {
-            studentService.findStudentsByCourseName(courseName);
+            studentService.findByCourseName(courseName);
         });
     }
 

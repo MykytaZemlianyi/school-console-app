@@ -36,12 +36,12 @@ public class GroupServiceImpl implements GroupService {
      * @throws IllegalArgumentException if the groupList is null or empty.
      */
     @Override
-    public List<Group> addMultipleGroups(List<Group> groupList) {
+    public List<Group> addMultiple(List<Group> groupList) {
         ListVerifyer.verifyList(groupList, Constants.GROUP_LIST_NAME);
 
         return groupList.stream().map(group -> {
             try {
-                return addNewGroup(group);
+                return addNew(group);
             } catch (IllegalArgumentException e) {
                 logger.warn(Constants.GROUP_OBJECT_SKIP_MSG, e, group);
                 return null;
@@ -51,24 +51,24 @@ public class GroupServiceImpl implements GroupService {
     }
 
     @Override
-    public Group addNewGroup(Group group) {
+    public Group addNew(Group group) {
         if (group == null || !group.verify()) {
             logger.warn(Constants.GROUP_OBJECT_INVALID_MSG);
             throw new IllegalArgumentException(Constants.GROUP_OBJECT_INVALID_MSG);
         }
         try {
             logger.info("Adding new group - {}", group.getName());
-            return groupDbManager.addNewGroup(group);
+            return groupDbManager.persist(group);
         } catch (DataAccessException e) {
             throw new IllegalArgumentException(Constants.ADD_GROUP_ERROR);
         }
     }
 
     @Override
-    public List<Group> findGroupsWithStudentCount(int studentCount) {
+    public List<Group> findWithStudentCount(int studentCount) {
         logger.info("Searching for groups with less than {} student count", studentCount);
         try {
-            List<Group> groups = groupDbManager.getGroupTable();
+            List<Group> groups = groupDbManager.findAll();
             return groups.stream().filter(group -> group.getStudentCount() < studentCount)
                     .sorted(Comparator.comparingInt(Group::getGroupId)).toList();
         } catch (DataAccessException e) {

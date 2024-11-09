@@ -6,8 +6,8 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Group;
 
 public interface GroupDao {
 
-    Group addNewGroup(Group group);
+    Group persist(Group group);
 
-    List<Group> getGroupTable();
+    List<Group> findAll();
 
 }
