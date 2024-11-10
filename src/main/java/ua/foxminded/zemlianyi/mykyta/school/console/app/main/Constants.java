@@ -55,7 +55,7 @@ public class Constants {
     public static final String INSERT_INTO_COURSE = "INSERT INTO school_schema.courses (course_name, course_description) VALUES (:courseName,:courseDescription) RETURNING course_id;";
     public static final String INSERT_INTO_STUDENT_COURSES = "INSERT INTO school_schema.student_courses (student_id,course_id) VALUES (?,?)";
     public static final String UPDATE_GROUP_ID_IN_STUDENT = "UPDATE school_schema.students set group_id =? where student_id =?";
-    public static final String DELETE_STUDENT = "DELETE FROM Student s WHERE s.id = :studentId";
+    public static final String DELETE_STUDENT = "DELETE FROM Student s WHERE s.studentId = :studentId";
     public static final String DELETE_STUDENT_FROM_COURSE = "DELETE FROM school_schema.student_courses WHERE student_id = ? AND course_id = ?";
     public static final String FIND_STUDENT_BY_ID = "SELECT s FROM Student s LEFT JOIN FETCH s.courses WHERE s.id = :studentId";
     public static final String FIND_COURSE_BY_ID = "Select c FROM Course c LEFT JOIN FETCH c.students WHERE c.id = :courseId";

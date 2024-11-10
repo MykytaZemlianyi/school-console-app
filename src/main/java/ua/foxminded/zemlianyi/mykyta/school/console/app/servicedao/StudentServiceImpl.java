@@ -9,6 +9,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.CourseDao;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.StudentDao;
@@ -20,23 +21,15 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Constants;
 @Service
 public class StudentServiceImpl implements StudentService {
     private static Logger logger = LogManager.getLogger(StudentServiceImpl.class.getName());
-    StudentDao studentDao;
-    CourseDao courseDao;
+    private StudentDao studentDao;
+    private CourseDao courseDao;
 
     public StudentServiceImpl(StudentDao studentDao, CourseDao courseDao) {
         this.studentDao = studentDao;
         this.courseDao = courseDao;
     }
 
-    /**
-     * Adds multiple students from a list to the database. Each student in the
-     * provided list is added individually.
-     * 
-     * @param studentList List of students to be added.
-     * @return A list of successfully added students. Contains only those students
-     *         that were added successfully.
-     * @throws IllegalArgumentException if the studentList is null or empty.
-     */
+    @Override
     public List<Student> addMultiple(List<Student> studentList) {
         ListVerifyer.verifyList(studentList, Constants.STUDENT_LIST_NAME);
 
@@ -66,12 +59,6 @@ public class StudentServiceImpl implements StudentService {
         }
     }
 
-    /**
-     * Updates the database group relationships of the provided list of students.
-     * 
-     * @param studentList List of students whose group relations are to be updated.
-     *                    Must not be null or empty.
-     */
     public void updateGroups(List<Student> studentList) {
         ListVerifyer.verifyList(studentList, Constants.COURSE_LIST_NAME);
         studentList.stream().forEach(student -> {
@@ -101,13 +88,7 @@ public class StudentServiceImpl implements StudentService {
 
     }
 
-    /**
-     * Updates the database to reflect the course assignments of the provided list
-     * of students.
-     * 
-     * @param studentList List of students whose course assignments are to be
-     *                    updated. Must not be null or empty.
-     */
+    @Override
     public void updateCourses(List<Student> studentList) {
         ListVerifyer.verifyList(studentList, Constants.COURSE_LIST_NAME);
         studentList.stream().forEach(student -> studentDao.update(student));

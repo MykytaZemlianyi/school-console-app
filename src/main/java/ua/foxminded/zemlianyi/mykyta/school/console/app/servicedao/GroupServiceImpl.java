@@ -10,6 +10,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.GroupDaoImpl;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Group;
@@ -19,22 +20,12 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Constants;
 @Service
 public class GroupServiceImpl implements GroupService {
     private static Logger logger = LogManager.getLogger(GroupServiceImpl.class.getName());
-    GroupDaoImpl groupDbManager;
+    private GroupDaoImpl groupDbManager;
 
     public GroupServiceImpl(GroupDaoImpl groupDbManager) {
         this.groupDbManager = groupDbManager;
     }
 
-
-    /**
-     * Adds multiple groups to the database. Each group in the provided list is
-     * added individually.
-     * 
-     * @param groupList List of groups to be added. Must not be null or empty.
-     * @return A list of successfully added groups. Contains only those groups that
-     *         were added successfully.
-     * @throws IllegalArgumentException if the groupList is null or empty.
-     */
     @Override
     public List<Group> addMultiple(List<Group> groupList) {
         ListVerifyer.verifyList(groupList, Constants.GROUP_LIST_NAME);

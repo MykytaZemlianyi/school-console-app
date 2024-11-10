@@ -18,7 +18,7 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Constants;
 @Service
 public class CourseServiceImpl implements CourseService {
     private static Logger logger = LogManager.getLogger(CourseServiceImpl.class.getName());
-    CourseDao courseDao;
+    private CourseDao courseDao;
 
     public CourseServiceImpl(CourseDao courseDao) {
         this.courseDao = courseDao;
