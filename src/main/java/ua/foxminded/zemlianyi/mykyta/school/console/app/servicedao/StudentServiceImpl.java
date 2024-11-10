@@ -21,21 +21,24 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Constants;
 @Service
 public class StudentServiceImpl implements StudentService {
     private static Logger logger = LogManager.getLogger(StudentServiceImpl.class.getName());
+    private final StudentServiceImpl self;
     private StudentDao studentDao;
     private CourseDao courseDao;
 
-    public StudentServiceImpl(StudentDao studentDao, CourseDao courseDao) {
+    public StudentServiceImpl(StudentServiceImpl self, StudentDao studentDao, CourseDao courseDao) {
         this.studentDao = studentDao;
         this.courseDao = courseDao;
+        this.self = self;
     }
 
+    @Transactional
     @Override
     public List<Student> addMultiple(List<Student> studentList) {
         ListVerifyer.verifyList(studentList, Constants.STUDENT_LIST_NAME);
 
         return studentList.stream().map(student -> {
             try {
-                return addNew(student);
+                return self.addNew(student);
             } catch (IllegalArgumentException e) {
                 logger.warn(Constants.STUDENT_OBJECT_SKIP_MSG, student, e);
                 return null;
@@ -45,6 +48,7 @@ public class StudentServiceImpl implements StudentService {
 
     }
 
+    @Transactional
     @Override
     public Student addNew(Student student) {
         if (student == null || !student.verify()) {
@@ -59,11 +63,12 @@ public class StudentServiceImpl implements StudentService {
         }
     }
 
+    @Transactional
     public void updateGroups(List<Student> studentList) {
         ListVerifyer.verifyList(studentList, Constants.COURSE_LIST_NAME);
         studentList.stream().forEach(student -> {
             try {
-                assignToGroup(student);
+                self.assignToGroup(student);
             } catch (IllegalArgumentException e) {
                 logger.warn(Constants.STUDENT_OBJECT_SKIP_MSG, student, e);
             }
@@ -71,6 +76,7 @@ public class StudentServiceImpl implements StudentService {
         });
     }
 
+    @Transactional
     @Override
     public int assignToGroup(Student student) {
 
@@ -88,12 +94,14 @@ public class StudentServiceImpl implements StudentService {
 
     }
 
+    @Transactional
     @Override
     public void updateCourses(List<Student> studentList) {
         ListVerifyer.verifyList(studentList, Constants.COURSE_LIST_NAME);
         studentList.stream().forEach(student -> studentDao.update(student));
     }
 
+    @Transactional
     @Override
     public int assignToCourse(Integer studentId, Integer courseId) {
         Student student = findById(studentId);
@@ -115,6 +123,7 @@ public class StudentServiceImpl implements StudentService {
         }
     }
 
+    @Transactional
     @Override
     public int removeCourse(Integer studentId, Integer courseId) {
         logger.info("Removing student {} from course {}", studentId, courseId);
@@ -135,20 +144,7 @@ public class StudentServiceImpl implements StudentService {
 
     }
 
-    @Override
-    public List<Student> findByCourseName(String courseName) {
-        logger.info("Searching for students in course {}", courseName);
-        if (courseName == null || courseName.isEmpty() || courseName.isBlank()) {
-            throw new IllegalArgumentException(Constants.EMPTY_COURSE_NAME_EXCEPTION);
-        }
-        try {
-            return studentDao.findByCourseName(courseName);
-        } catch (DataAccessException e) {
-            logger.error(Constants.DAO_EXCEPTION, e.getMessage());
-            return new ArrayList<>();
-        }
-    }
-
+    @Transactional
     @Override
     public int delete(Integer studentId) {
         logger.info("Removing student with ID: {}", studentId);
@@ -165,6 +161,20 @@ public class StudentServiceImpl implements StudentService {
             throw new IllegalArgumentException(Constants.DELETE_STUDENT_ERROR);
         }
 
+    }
+
+    @Override
+    public List<Student> findByCourseName(String courseName) {
+        logger.info("Searching for students in course {}", courseName);
+        if (courseName == null || courseName.isEmpty() || courseName.isBlank()) {
+            throw new IllegalArgumentException(Constants.EMPTY_COURSE_NAME_EXCEPTION);
+        }
+        try {
+            return studentDao.findByCourseName(courseName);
+        } catch (DataAccessException e) {
+            logger.error(Constants.DAO_EXCEPTION, e.getMessage());
+            return new ArrayList<>();
+        }
     }
 
     @Override
