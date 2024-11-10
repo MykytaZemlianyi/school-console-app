@@ -79,11 +79,16 @@ public class StudentServiceImpl implements StudentService {
     @Transactional
     @Override
     public int assignToGroup(Student student) {
-
         if (student == null || student.getStudentId() == null || student.getGroup() == null) {
             logger.error(Constants.STUDENT_OBJECT_INVALID_MSG);
             throw new IllegalArgumentException(Constants.STUDENT_OBJECT_INVALID_MSG);
         }
+
+        if (!verifyGroupChanges(student)) {
+            logger.error("Attempted to update fields other than group for student {}", student.getStudentId());
+            throw new IllegalArgumentException("Only the group field can be updated using this method.");
+        }
+
         try {
             logger.info("Assigning student {} to group {}", student.getStudentId(), student.getGroup());
             return studentDao.update(student);
@@ -91,7 +96,21 @@ public class StudentServiceImpl implements StudentService {
             logger.error(Constants.DAO_EXCEPTION, e.getMessage());
             return 0;
         }
+    }
 
+    private boolean verifyGroupChanges(Student student) {
+        Student studentInDb = studentDao.findById(student.getStudentId());
+
+        if (studentInDb == null) {
+            logger.warn("Student with ID {} not found in database.", student.getStudentId());
+            return false;
+        }
+
+        boolean sameFirstName = Objects.equals(student.getFirstName(), studentInDb.getFirstName());
+        boolean sameLastName = Objects.equals(student.getLastName(), studentInDb.getLastName());
+        boolean sameCourses = Objects.equals(student.getCourses(), studentInDb.getCourses());
+
+        return sameFirstName && sameLastName && sameCourses;
     }
 
     @Transactional
