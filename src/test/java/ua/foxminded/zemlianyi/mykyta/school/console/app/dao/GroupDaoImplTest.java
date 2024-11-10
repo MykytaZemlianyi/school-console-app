@@ -41,7 +41,7 @@ class GroupDaoImplTest {
         Group inputGroup = new Group();
         inputGroup.setName("AA-11");
 
-        groupDao.persist(inputGroup);
+        groupDao.addNew(inputGroup);
 
         verify(emMock).persist(inputGroup);
 
@@ -58,7 +58,7 @@ class GroupDaoImplTest {
         doThrow(new JDBCException("Database error", null)).when(emMock).persist(invalidGroup);
 
         assertThrows(JDBCException.class, () -> {
-            groupDao.persist(invalidGroup);
+            groupDao.addNew(invalidGroup);
         });
         verify(mockTransaction).begin();
         verify(mockTransaction).rollback();

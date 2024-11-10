@@ -46,8 +46,8 @@ class GroupServiceImplTest {
         updGroup1.setGroupId(10);
         List<Group> expectedGroupList = Arrays.asList(updGroup1, updGroup2);
 
-        doReturn(updGroup1).when(groupDbManager).persist(group1);
-        doReturn(updGroup2).when(groupDbManager).persist(group2);
+        doReturn(updGroup1).when(groupDbManager).addNew(group1);
+        doReturn(updGroup2).when(groupDbManager).addNew(group2);
 
         List<Group> actualGroupList = groupService.addMultiple(groupList);
 
@@ -94,7 +94,7 @@ class GroupServiceImplTest {
         List<Group> expectedGroupList = new ArrayList<>();
         expectedGroupList.add(validGroup);
 
-        when(groupDbManager.persist(validGroup)).thenReturn(validGroup);
+        when(groupDbManager.addNew(validGroup)).thenReturn(validGroup);
 
         List<Group> actualGroupList = groupService.addMultiple(groupList);
 
@@ -114,7 +114,7 @@ class GroupServiceImplTest {
     void addNew_shouldThrowIllegalArgumentException_whenJdbcTemplateThrowsDataAccessException() {
         Group group = new Group();
         group.setName("AA-11");
-        doThrow(new EmptyResultDataAccessException(1)).when(groupDbManager).persist(group);
+        doThrow(new EmptyResultDataAccessException(1)).when(groupDbManager).addNew(group);
 
         assertThrows(IllegalArgumentException.class, () -> {
             groupService.addNew(group);

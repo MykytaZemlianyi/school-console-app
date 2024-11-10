@@ -64,7 +64,7 @@ class GroupDaoImplDbIntegrationTest {
     void findAll_shouldAddNewGroup_whenGroupIsValid() {
         Group newGroup = new Group();
         newGroup.setName("CC-33");
-        Group expectedGroup = groupDbManager.persist(newGroup);
+        Group expectedGroup = groupDbManager.addNew(newGroup);
 
         Group actualGroup = findGroup(expectedGroup.getGroupId());
 

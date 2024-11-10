@@ -1,7 +1,6 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.servicedao;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -20,10 +19,10 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Constants;
 @Service
 public class GroupServiceImpl implements GroupService {
     private static Logger logger = LogManager.getLogger(GroupServiceImpl.class.getName());
-    private GroupDaoImpl groupDbManager;
+    private GroupDaoImpl groupDao;
 
     public GroupServiceImpl(GroupDaoImpl groupDbManager) {
-        this.groupDbManager = groupDbManager;
+        this.groupDao = groupDbManager;
     }
 
     @Override
@@ -49,7 +48,7 @@ public class GroupServiceImpl implements GroupService {
         }
         try {
             logger.info("Adding new group - {}", group.getName());
-            return groupDbManager.persist(group);
+            return groupDao.addNew(group);
         } catch (DataAccessException e) {
             throw new IllegalArgumentException(Constants.ADD_GROUP_ERROR);
         }
@@ -59,9 +58,7 @@ public class GroupServiceImpl implements GroupService {
     public List<Group> findWithStudentCount(int studentCount) {
         logger.info("Searching for groups with less than {} student count", studentCount);
         try {
-            List<Group> groups = groupDbManager.findAll();
-            return groups.stream().filter(group -> group.getStudentCount() < studentCount)
-                    .sorted(Comparator.comparingInt(Group::getGroupId)).toList();
+            return groupDao.findWithStudentCount(studentCount);
         } catch (DataAccessException e) {
             logger.error(Constants.DAO_EXCEPTION, e.getMessage());
             return new ArrayList<>();

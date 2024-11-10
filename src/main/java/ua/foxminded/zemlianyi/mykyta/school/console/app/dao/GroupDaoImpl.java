@@ -1,5 +1,6 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.dao;
 
+import java.util.Comparator;
 import java.util.List;
 
 import org.springframework.stereotype.Repository;
@@ -15,7 +16,7 @@ public class GroupDaoImpl implements GroupDao {
     private EntityManager em;
 
     @Override
-    public Group persist(Group group) {
+    public Group addNew(Group group) {
         try {
             em.persist(group);
         } finally {
@@ -31,6 +32,12 @@ public class GroupDaoImpl implements GroupDao {
         } finally {
             em.close();
         }
+    }
+
+    @Override
+    public List<Group> findWithStudentCount(int studentCount) {
+        return findAll().stream().filter(group -> group.getStudentCount() < studentCount)
+                .sorted(Comparator.comparingInt(Group::getGroupId)).toList();
     }
 
 }
