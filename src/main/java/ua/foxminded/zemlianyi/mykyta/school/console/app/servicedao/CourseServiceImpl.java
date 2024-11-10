@@ -9,6 +9,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.CourseDao;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Course;
@@ -18,12 +19,30 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Constants;
 @Service
 public class CourseServiceImpl implements CourseService {
     private static Logger logger = LogManager.getLogger(CourseServiceImpl.class.getName());
+    private final CourseServiceImpl self;
     private CourseDao courseDao;
 
-    public CourseServiceImpl(CourseDao courseDao) {
+    public CourseServiceImpl(CourseServiceImpl self, CourseDao courseDao) {
         this.courseDao = courseDao;
+        this.self = self;
     }
 
+    @Transactional
+    @Override
+    public List<Course> addMultiple(List<Course> courseList) {
+        ListVerifyer.verifyList(courseList, "courseList");
+
+        return courseList.stream().map(course -> {
+            try {
+                return self.addNew(course);
+            } catch (IllegalArgumentException e) {
+                logger.warn("Skipping course object -{}", e.getMessage());
+                return null;
+            }
+        }).filter(Objects::nonNull).collect(Collectors.toCollection(ArrayList::new));
+    }
+
+    @Transactional
     @Override
     public Course addNew(Course course) {
         if (course == null || !course.verify()) {
@@ -36,27 +55,6 @@ public class CourseServiceImpl implements CourseService {
         } catch (DataAccessException e) {
             throw new IllegalArgumentException(Constants.ADD_COURSE_ERROR);
         }
-    }
-
-    /**
-     * Adds multiple courses to the database.
-     * 
-     * @param courseList List of courses to be added.
-     * @return A list of successfully added courses. Contains only those courses
-     *         that were added successfully.
-     */
-    @Override
-    public List<Course> addMultiple(List<Course> courseList) {
-        ListVerifyer.verifyList(courseList, "courseList");
-
-        return courseList.stream().map(course -> {
-            try {
-                return addNew(course);
-            } catch (IllegalArgumentException e) {
-                logger.warn("Skipping course object -{}", e.getMessage());
-                return null;
-            }
-        }).filter(Objects::nonNull).collect(Collectors.toCollection(ArrayList::new));
     }
 
     @Override
