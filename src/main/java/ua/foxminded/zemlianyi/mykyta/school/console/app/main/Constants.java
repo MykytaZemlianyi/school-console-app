@@ -13,8 +13,6 @@ public class Constants {
     public static final String DAO_EXCEPTION = "Error when executing query - {}";
     public static final String LOGGER_DB_CLOSE_CONNECTION_ERROR_MSG = "Unable to close connection or statement - {}: {}, {}";
     public static final String LOGGER_DB_EXECUTION_INFO_MSG = "executing prepared statement - {}";
-    public static final String UPDATE_SUCCESS_LOG = "jdbcTemplate affected {} rows. Update successfull. New ID: {}";
-    public static final String UPDATE_ERROR_LOG = "jdbcTemplate affected {} rows. Update failed";
 
     public static final int STUDENT_LIST_MAX_CAPACITY = 200;
     public static final int GROUP_LIST_MAX_CAPACITY = 10;
@@ -50,11 +48,6 @@ public class Constants {
 
     public static final String EMPTY_STRING = "";
 
-    public static final String INSERT_INTO_STUDENT = "INSERT INTO school_schema.students (student_first_name, student_last_name, group_id) VALUES (?,?,?) RETURNING student_id;";
-    public static final String INSERT_INTO_GROUPS = "INSERT INTO school_schema.groups (group_name) VALUES (?) RETURNING group_id;";
-    public static final String INSERT_INTO_COURSE = "INSERT INTO school_schema.courses (course_name, course_description) VALUES (:courseName,:courseDescription) RETURNING course_id;";
-    public static final String INSERT_INTO_STUDENT_COURSES = "INSERT INTO school_schema.student_courses (student_id,course_id) VALUES (?,?)";
-    public static final String UPDATE_GROUP_ID_IN_STUDENT = "UPDATE school_schema.students set group_id =? where student_id =?";
     public static final String DELETE_STUDENT = "DELETE FROM Student s WHERE s.studentId = :studentId";
     public static final String DELETE_STUDENT_FROM_COURSE = "DELETE FROM school_schema.student_courses WHERE student_id = ? AND course_id = ?";
     public static final String FIND_STUDENT_BY_ID = "SELECT s FROM Student s LEFT JOIN FETCH s.courses WHERE s.id = :studentId";
