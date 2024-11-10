@@ -19,19 +19,22 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Constants;
 @Service
 public class GroupServiceImpl implements GroupService {
     private static Logger logger = LogManager.getLogger(GroupServiceImpl.class.getName());
+    private final GroupDaoImpl self;
     private GroupDaoImpl groupDao;
 
-    public GroupServiceImpl(GroupDaoImpl groupDbManager) {
-        this.groupDao = groupDbManager;
+    public GroupServiceImpl(GroupDaoImpl self, GroupDaoImpl groupDao) {
+        this.groupDao = groupDao;
+        this.self = self;
     }
 
+    @Transactional
     @Override
     public List<Group> addMultiple(List<Group> groupList) {
         ListVerifyer.verifyList(groupList, Constants.GROUP_LIST_NAME);
 
         return groupList.stream().map(group -> {
             try {
-                return addNew(group);
+                return self.addNew(group);
             } catch (IllegalArgumentException e) {
                 logger.warn(Constants.GROUP_OBJECT_SKIP_MSG, e, group);
                 return null;
@@ -40,6 +43,7 @@ public class GroupServiceImpl implements GroupService {
         }).filter(Objects::nonNull).collect(Collectors.toCollection(ArrayList::new));
     }
 
+    @Transactional
     @Override
     public Group addNew(Group group) {
         if (group == null || !group.verify()) {
