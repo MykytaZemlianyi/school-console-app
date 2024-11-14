@@ -1,7 +1,6 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.dao;
 
 import static org.junit.Assert.assertThrows;
-import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 

@@ -26,7 +26,7 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Group;
 @SpringBootTest(classes = { GroupServiceImpl.class })
 class GroupServiceImplTest {
     @MockBean
-    GroupDaoImpl groupDbManager;
+    GroupDaoImpl groupDao;
 
     @Autowired
     GroupServiceImpl groupService;
@@ -46,8 +46,8 @@ class GroupServiceImplTest {
         updGroup1.setGroupId(10);
         List<Group> expectedGroupList = Arrays.asList(updGroup1, updGroup2);
 
-        doReturn(updGroup1).when(groupDbManager).addNew(group1);
-        doReturn(updGroup2).when(groupDbManager).addNew(group2);
+        doReturn(updGroup1).when(groupDao).addNew(group1);
+        doReturn(updGroup2).when(groupDao).addNew(group2);
 
         List<Group> actualGroupList = groupService.addMultiple(groupList);
 
@@ -94,7 +94,7 @@ class GroupServiceImplTest {
         List<Group> expectedGroupList = new ArrayList<>();
         expectedGroupList.add(validGroup);
 
-        when(groupDbManager.addNew(validGroup)).thenReturn(validGroup);
+        when(groupDao.addNew(validGroup)).thenReturn(validGroup);
 
         List<Group> actualGroupList = groupService.addMultiple(groupList);
 
@@ -114,7 +114,7 @@ class GroupServiceImplTest {
     void addNew_shouldThrowIllegalArgumentException_whenJdbcTemplateThrowsDataAccessException() {
         Group group = new Group();
         group.setName("AA-11");
-        doThrow(new EmptyResultDataAccessException(1)).when(groupDbManager).addNew(group);
+        doThrow(new EmptyResultDataAccessException(1)).when(groupDao).addNew(group);
 
         assertThrows(IllegalArgumentException.class, () -> {
             groupService.addNew(group);
@@ -124,7 +124,7 @@ class GroupServiceImplTest {
     @Test
     void findWithStudentCount_shouldNotThrowException_whenGroupDbManagerThrowsDataAccessException() {
         int studentCount = 1;
-        doThrow(new EmptyResultDataAccessException(1)).when(groupDbManager).findAll();
+        doThrow(new EmptyResultDataAccessException(1)).when(groupDao).findAll();
 
         assertDoesNotThrow(() -> {
             groupService.findWithStudentCount(studentCount);
@@ -134,20 +134,20 @@ class GroupServiceImplTest {
     @Test
     void findWithStudentCount_shouldReturnEmptyGroupList_whenGroupDbManagerThrowsDataAccessException() {
         int studentCount = 1;
-        doThrow(new EmptyResultDataAccessException(1)).when(groupDbManager).findAll();
+        doThrow(new EmptyResultDataAccessException(1)).when(groupDao).findAll();
 
         assertTrue(groupService.findWithStudentCount(studentCount).isEmpty());
     }
 
     @Test
-    void findWithStudentCount_shouldReturnCorrectGroupList_whenInputCorrectStudentId() {
+    void findWithStudentCount_shouldReturnCorrectGroupList_whenInputCorrectStudentCount() {
         int studentCount = 1;
         List<Group> expectedGroupList = new ArrayList<>();
         Group group = new Group();
         group.setName("AA-11");
         expectedGroupList.add(group);
 
-        doReturn(expectedGroupList).when(groupDbManager).findAll();
+        doReturn(expectedGroupList).when(groupDao).findWithStudentCount(studentCount);
 
         List<Group> actualGroupList = groupService.findWithStudentCount(studentCount);
 

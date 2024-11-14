@@ -26,7 +26,7 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Course;
 @SpringBootTest(classes = { CourseServiceImpl.class })
 class CourseServiceImplTest {
     @MockBean
-    CourseDaoImpl courseDbManager;
+    CourseDaoImpl courseDao;
 
     @Autowired
     CourseServiceImpl courseServiceImpl;
@@ -41,12 +41,12 @@ class CourseServiceImplTest {
 
         List<Course> courseList = Arrays.asList(course1, course2);
 
-        doReturn(course1).when(courseDbManager).persist(course1);
-        doReturn(course2).when(courseDbManager).persist(course2);
+        doReturn(course1).when(courseDao).persist(course1);
+        doReturn(course2).when(courseDao).persist(course2);
 
         List<Course> updatedCourseList = courseServiceImpl.addMultiple(courseList);
 
-        verify(courseDbManager, times(2)).persist(any(Course.class));
+        verify(courseDao, times(2)).persist(any(Course.class));
 
         assertArrayEquals(courseList.toArray(), updatedCourseList.toArray());
     }
@@ -101,7 +101,7 @@ class CourseServiceImplTest {
         course.setName("Math");
         course.setCourseDescription("Mathematics course");
 
-        doThrow(new EmptyResultDataAccessException(1)).when(courseDbManager).persist(course);
+        doThrow(new EmptyResultDataAccessException(1)).when(courseDao).persist(course);
 
         assertThrows(IllegalArgumentException.class, () -> {
             courseServiceImpl.addNew(course);
@@ -118,7 +118,7 @@ class CourseServiceImplTest {
         expectedCourseList.add(course1);
         expectedCourseList.add(course2);
 
-        doReturn(expectedCourseList).when(courseDbManager).findAll();
+        doReturn(expectedCourseList).when(courseDao).findAll();
 
         List<Course> actualCourseList = courseServiceImpl.findAll();
 
@@ -127,7 +127,7 @@ class CourseServiceImplTest {
 
     @Test
     void findAll_shouldNotThrowException_whenJdbcTemplateThrowsDataAccessException() {
-        doThrow(new EmptyResultDataAccessException(1)).when(courseDbManager).findAll();
+        doThrow(new EmptyResultDataAccessException(1)).when(courseDao).findAll();
 
         assertDoesNotThrow(() -> {
             courseServiceImpl.findAll();
@@ -136,7 +136,7 @@ class CourseServiceImplTest {
 
     @Test
     void findAll_shouldReturnEmptyCourseList_whenJdbcTemplateThrowsDataAccessException() {
-        doThrow(new EmptyResultDataAccessException(1)).when(courseDbManager).findAll();
+        doThrow(new EmptyResultDataAccessException(1)).when(courseDao).findAll();
         assertTrue(courseServiceImpl.findAll().isEmpty());
     }
 
@@ -151,7 +151,7 @@ class CourseServiceImplTest {
         expectedCourseList.add(course1);
         expectedCourseList.add(course2);
 
-        doReturn(expectedCourseList).when(courseDbManager).findForStudent(studentId);
+        doReturn(expectedCourseList).when(courseDao).findForStudent(studentId);
 
         List<Course> actualCourseList = courseServiceImpl.findForStudent(studentId);
 
@@ -162,7 +162,7 @@ class CourseServiceImplTest {
     void findForStudent_shouldNotThrowException_whenJdbcTemplateThrowsDataAccessException() {
         int studentId = 1;
 
-        doThrow(new EmptyResultDataAccessException(1)).when(courseDbManager).findForStudent(studentId);
+        doThrow(new EmptyResultDataAccessException(1)).when(courseDao).findForStudent(studentId);
 
         assertDoesNotThrow(() -> {
             courseServiceImpl.findForStudent(studentId);
@@ -173,7 +173,7 @@ class CourseServiceImplTest {
     void findForStudent_shouldReturnEmptyCourseList_whenJdbcTemplateThrowsDataAccessException() {
         int studentId = 1;
 
-        doThrow(new EmptyResultDataAccessException(1)).when(courseDbManager).findForStudent(studentId);
+        doThrow(new EmptyResultDataAccessException(1)).when(courseDao).findForStudent(studentId);
 
         assertTrue(courseServiceImpl.findForStudent(studentId).isEmpty());
     }

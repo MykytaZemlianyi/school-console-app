@@ -175,15 +175,22 @@ class StudentServiceImplTest {
     }
 
     @Test
-    void updateGroups_shouldAssingStudents_whenStudentValid() {
+    void updateGroups_shouldAssignStudents_whenStudentValid() {
+        Student originalStudent1 = new Student();
+        originalStudent1.setStudentId(1);
         Student student1 = new Student();
         student1.setStudentId(1);
         student1.setGroup(group1);
         Student student2 = new Student();
         student2.setStudentId(2);
         student2.setGroup(group2);
+        Student originalStudent2 = new Student();
+        originalStudent1.setStudentId(1);
 
         List<Student> studentList = Arrays.asList(student1, student2);
+
+        doReturn(originalStudent1).when(studentDao).findById(1);
+        doReturn(originalStudent2).when(studentDao).findById(2);
 
         studentService.updateGroups(studentList);
 
