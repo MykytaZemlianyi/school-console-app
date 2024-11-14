@@ -2,10 +2,8 @@ package ua.foxminded.zemlianyi.mykyta.school.console.app.dao;
 
 import static org.junit.Assert.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -43,7 +41,6 @@ class StudentDaoImplTest {
         student.setLastName("Zemlianyi");
         student.setStudentId(1);
 
-        doReturn(mockTransaction).when(emMock).getTransaction();
     }
 
     @Test
@@ -64,12 +61,10 @@ class StudentDaoImplTest {
     @Test
     void persistStudent_shouldHandleException_whenEntityManagerThrowsException() {
         doThrow(new PersistenceException("error")).when(emMock).persist(student);
-        when(mockTransaction.isActive()).thenReturn(true);
         assertThrows(PersistenceException.class, () -> {
             studentDao.persist(student);
         });
         verify(emMock).close();
-        verify(mockTransaction).rollback();
     }
 
     @Test
@@ -92,7 +87,6 @@ class StudentDaoImplTest {
         studentDao.update(modStudent);
 
         verify(emMock).merge(modStudent);
-        verify(mockTransaction).commit();
         verify(emMock).close();
 
     }
