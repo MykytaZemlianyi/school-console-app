@@ -19,12 +19,10 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Constants;
 @Service
 public class CourseServiceImpl implements CourseService {
     private static Logger logger = LogManager.getLogger(CourseServiceImpl.class.getName());
-    private final CourseServiceImpl self;
     private CourseDao courseDao;
 
-    public CourseServiceImpl(CourseServiceImpl self, CourseDao courseDao) {
+    public CourseServiceImpl(CourseDao courseDao) {
         this.courseDao = courseDao;
-        this.self = self;
     }
 
     @Transactional
@@ -34,7 +32,7 @@ public class CourseServiceImpl implements CourseService {
 
         return courseList.stream().map(course -> {
             try {
-                return self.addNew(course);
+                return persist(course);
             } catch (IllegalArgumentException e) {
                 logger.warn("Skipping course object -{}", e.getMessage());
                 return null;
@@ -45,6 +43,10 @@ public class CourseServiceImpl implements CourseService {
     @Transactional
     @Override
     public Course addNew(Course course) {
+        return persist(course);
+    }
+
+    private Course persist(Course course) {
         if (course == null || !course.verify()) {
             logger.warn(Constants.COURSE_OBJECT_INVALID_MSG);
             throw new IllegalArgumentException(Constants.COURSE_OBJECT_INVALID_MSG);

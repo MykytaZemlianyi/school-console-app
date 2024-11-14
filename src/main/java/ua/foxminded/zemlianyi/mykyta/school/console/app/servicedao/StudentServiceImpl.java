@@ -21,14 +21,12 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Constants;
 @Service
 public class StudentServiceImpl implements StudentService {
     private static Logger logger = LogManager.getLogger(StudentServiceImpl.class.getName());
-    private final StudentServiceImpl self;
     private StudentDao studentDao;
     private CourseDao courseDao;
 
-    public StudentServiceImpl(StudentServiceImpl self, StudentDao studentDao, CourseDao courseDao) {
+    public StudentServiceImpl(StudentDao studentDao, CourseDao courseDao) {
         this.studentDao = studentDao;
         this.courseDao = courseDao;
-        this.self = self;
     }
 
     @Transactional
@@ -38,7 +36,7 @@ public class StudentServiceImpl implements StudentService {
 
         return studentList.stream().map(student -> {
             try {
-                return self.addNew(student);
+                return persist(student);
             } catch (IllegalArgumentException e) {
                 logger.warn(Constants.STUDENT_OBJECT_SKIP_MSG, student, e);
                 return null;
@@ -51,6 +49,10 @@ public class StudentServiceImpl implements StudentService {
     @Transactional
     @Override
     public Student addNew(Student student) {
+        return persist(student);
+    }
+
+    private Student persist(Student student) {
         if (student == null || !student.verify()) {
             logger.warn(Constants.STUDENT_OBJECT_INVALID_MSG);
             throw new IllegalArgumentException(Constants.STUDENT_OBJECT_INVALID_MSG);
@@ -68,7 +70,7 @@ public class StudentServiceImpl implements StudentService {
         ListVerifyer.verifyList(studentList, Constants.COURSE_LIST_NAME);
         studentList.stream().forEach(student -> {
             try {
-                self.assignToGroup(student);
+                assignStudentToGroup(student);
             } catch (IllegalArgumentException e) {
                 logger.warn(Constants.STUDENT_OBJECT_SKIP_MSG, student, e);
             }
@@ -79,6 +81,10 @@ public class StudentServiceImpl implements StudentService {
     @Transactional
     @Override
     public int assignToGroup(Student student) {
+        return assignStudentToGroup(student);
+    }
+
+    private int assignStudentToGroup(Student student) {
         if (student == null || student.getStudentId() == null || student.getGroup() == null) {
             logger.error(Constants.STUDENT_OBJECT_INVALID_MSG);
             throw new IllegalArgumentException(Constants.STUDENT_OBJECT_INVALID_MSG);

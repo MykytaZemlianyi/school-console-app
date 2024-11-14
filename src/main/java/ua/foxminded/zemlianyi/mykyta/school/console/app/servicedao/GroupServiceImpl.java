@@ -19,12 +19,10 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Constants;
 @Service
 public class GroupServiceImpl implements GroupService {
     private static Logger logger = LogManager.getLogger(GroupServiceImpl.class.getName());
-    private final GroupDaoImpl self;
     private GroupDaoImpl groupDao;
 
     public GroupServiceImpl(GroupDaoImpl self, GroupDaoImpl groupDao) {
         this.groupDao = groupDao;
-        this.self = self;
     }
 
     @Transactional
@@ -34,7 +32,7 @@ public class GroupServiceImpl implements GroupService {
 
         return groupList.stream().map(group -> {
             try {
-                return self.addNew(group);
+                return persist(group);
             } catch (IllegalArgumentException e) {
                 logger.warn(Constants.GROUP_OBJECT_SKIP_MSG, e, group);
                 return null;
@@ -46,6 +44,10 @@ public class GroupServiceImpl implements GroupService {
     @Transactional
     @Override
     public Group addNew(Group group) {
+        return persist(group);
+    }
+
+    private Group persist(Group group) {
         if (group == null || !group.verify()) {
             logger.warn(Constants.GROUP_OBJECT_INVALID_MSG);
             throw new IllegalArgumentException(Constants.GROUP_OBJECT_INVALID_MSG);
@@ -56,6 +58,7 @@ public class GroupServiceImpl implements GroupService {
         } catch (DataAccessException e) {
             throw new IllegalArgumentException(Constants.ADD_GROUP_ERROR);
         }
+
     }
 
     @Override
