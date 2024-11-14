@@ -14,6 +14,7 @@ import org.springframework.boot.testcontainers.service.connection.ServiceConnect
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.jdbc.Sql;
+import org.springframework.transaction.annotation.Transactional;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -22,6 +23,7 @@ import jakarta.persistence.EntityManagerFactory;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Group;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Main;
 
+@Transactional
 @Testcontainers
 @SpringBootTest(classes = { Main.class })
 @ActiveProfiles("test")
@@ -32,7 +34,7 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Main;
 class GroupDaoImplDbIntegrationTest {
 
     @Autowired
-    GroupDaoImpl groupDbManager;
+    GroupDaoImpl groupDao;
 
     @Autowired
     EntityManagerFactory entityManagerFactory;
@@ -55,16 +57,17 @@ class GroupDaoImplDbIntegrationTest {
         expectedGroupList.add(group1);
         expectedGroupList.add(group2);
 
-        List<Group> actualGroupList = groupDbManager.findAll();
+        List<Group> actualGroupList = groupDao.findAll();
 
         assertArrayEquals(expectedGroupList.toArray(), actualGroupList.toArray());
     }
 
     @Test
-    void findAll_shouldAddNewGroup_whenGroupIsValid() {
+    void addNew_shouldAddNewGroup_whenGroupIsValid() {
+        // TODO This test is looped and doesn't pass
         Group newGroup = new Group();
         newGroup.setName("CC-33");
-        Group expectedGroup = groupDbManager.addNew(newGroup);
+        Group expectedGroup = groupDao.addNew(newGroup);
 
         Group actualGroup = findGroup(expectedGroup.getGroupId());
 

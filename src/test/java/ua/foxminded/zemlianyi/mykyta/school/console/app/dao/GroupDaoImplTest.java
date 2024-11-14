@@ -1,12 +1,10 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.dao;
 
 import static org.junit.Assert.assertThrows;
-import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 
 import org.hibernate.JDBCException;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -31,11 +29,6 @@ class GroupDaoImplTest {
 
     Group group;
 
-    @BeforeEach
-    void setUp() {
-        doReturn(mockTransaction).when(emMock).getTransaction();
-    }
-
     @Test
     void persist_shouldReturnCorrectGroup_whenCorrectInput() {
         Group inputGroup = new Group();
@@ -45,23 +38,18 @@ class GroupDaoImplTest {
 
         verify(emMock).persist(inputGroup);
 
-        verify(mockTransaction).begin();
-        verify(mockTransaction).commit();
         verify(emMock).close();
     }
 
     @Test
-    void persist_shouldRollbackTransaction_whenExceptionOccurs() {
+    void persist_shouldCloseEntityManager_whenExceptionOccurs() {
         Group invalidGroup = new Group();
 
-        doReturn(true).when(mockTransaction).isActive();
         doThrow(new JDBCException("Database error", null)).when(emMock).persist(invalidGroup);
 
         assertThrows(JDBCException.class, () -> {
             groupDao.addNew(invalidGroup);
         });
-        verify(mockTransaction).begin();
-        verify(mockTransaction).rollback();
         verify(emMock).close();
     }
 

@@ -38,8 +38,6 @@ class CourseDaoImplTest {
         course.setName("very good course");
         course.setCourseDescription("description of course");
 
-        doReturn(mockTransaction).when(emMock).getTransaction();
-
     }
 
     @Test
@@ -51,25 +49,19 @@ class CourseDaoImplTest {
         courseDao.persist(newCourse);
 
         verify(emMock).persist(newCourse);
-
-        verify(mockTransaction).begin();
-        verify(mockTransaction).commit();
         verify(emMock).close();
     }
 
     @Test
-    void persist_shouldRollbackTransaction_whenExceptionOccurs() {
+    void persist_shouldCloseEntityManager_whenExceptionOccurs() {
         Course newCourse = new Course();
         newCourse.setName("Physics");
-        doReturn(true).when(mockTransaction).isActive();
         doThrow(new JDBCException("Database error", null)).when(emMock).persist(newCourse);
 
         assertThrows(JDBCException.class, () -> {
             courseDao.persist(newCourse);
         });
 
-        verify(mockTransaction).begin();
-        verify(mockTransaction).rollback();
         verify(emMock).close();
     }
 }
