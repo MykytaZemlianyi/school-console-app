@@ -51,7 +51,8 @@ public class Constants {
     public static final String DELETE_STUDENT = "DELETE FROM Student s WHERE s.studentId = :studentId";
     public static final String DELETE_STUDENT_FROM_COURSE = "DELETE FROM school_schema.student_courses WHERE student_id = ? AND course_id = ?";
     public static final String FIND_STUDENT_BY_ID = "SELECT s FROM Student s LEFT JOIN FETCH s.courses WHERE s.id = :studentId";
-    public static final String FIND_COURSE_BY_ID = "Select c FROM Course c LEFT JOIN FETCH c.students WHERE c.id = :courseId";
+    public static final String FIND_COURSE_BY_ID = "SELECT c FROM Course c LEFT JOIN FETCH c.students WHERE c.id = :courseId";
+    public static final String FIND_GROUP_BY_ID = "SELECT g FROM Group g LEFT JOIN FETCH g.students WHERE g.id = :groupId";
     public static final String GET_GROUP_TABLE = "SELECT g FROM Group g LEFT JOIN FETCH g.students";
 
     public static final String FIND_STUDENTS_IN_COURSE = "SELECT s FROM Student s JOIN s.courses c WHERE c.name = :courseName";

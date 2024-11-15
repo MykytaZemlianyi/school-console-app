@@ -64,19 +64,13 @@ class GroupDaoImplDbIntegrationTest {
 
     @Test
     void addNew_shouldAddNewGroup_whenGroupIsValid() {
-        // TODO This test is looped and doesn't pass
         Group newGroup = new Group();
         newGroup.setName("CC-33");
         Group expectedGroup = groupDao.addNew(newGroup);
 
-        Group actualGroup = findGroup(expectedGroup.getGroupId());
+        Group actualGroup = groupDao.findById(expectedGroup.getGroupId());
 
         assertEquals(expectedGroup, actualGroup);
 
     }
-
-    private Group findGroup(int groupId) {
-        return entityManagerFactory.createEntityManager().find(Group.class, groupId);
-    }
-
 }
