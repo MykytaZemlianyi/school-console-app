@@ -53,9 +53,10 @@ public class Constants {
     public static final String FIND_STUDENT_BY_ID = "SELECT s FROM Student s LEFT JOIN FETCH s.courses WHERE s.id = :studentId";
     public static final String FIND_COURSE_BY_ID = "SELECT c FROM Course c LEFT JOIN FETCH c.students WHERE c.id = :courseId";
     public static final String FIND_GROUP_BY_ID = "SELECT g FROM Group g LEFT JOIN FETCH g.students WHERE g.id = :groupId";
-    public static final String GET_GROUP_TABLE = "SELECT g FROM Group g LEFT JOIN FETCH g.students";
-
+    public static final String FIND_ALL_GROUPS = "SELECT g FROM Group g LEFT JOIN FETCH g.students";
     public static final String FIND_STUDENTS_IN_COURSE = "SELECT s FROM Student s JOIN s.courses c WHERE c.name = :courseName";
+    public static final String FIND_GROUPS_WITH_STUDENT_COUNT = "SELECT g FROM Group g LEFT JOIN FETCH g.students WHERE (SELECT COUNT(s) FROM g.students s) <= :studentCount";
+    public static final String FIND_COURSES = "SELECT c FROM Course c";
     public static final String FIND_STUDENTS_THAT_ARE_NOT_ON_COURSE = """
             SELECT s FROM Student s
                 WHERE s.id NOT IN (
@@ -73,7 +74,6 @@ public class Constants {
             JOIN school_schema.courses c ON sc.course_id = c.course_id
             JOIN school_schema.groups g ON s.group_id = g.group_id;
                         """;
-    public static final String FIND_COURSES = "SELECT c FROM Course c";
     public static final int MAX_STUDENTS_IN_GROUP = 30;
     public static final int MIN_COURSES_FOR_STUDENT = 1;
     public static final int MAX_COURSES_FOR_STUDENT = 3;
