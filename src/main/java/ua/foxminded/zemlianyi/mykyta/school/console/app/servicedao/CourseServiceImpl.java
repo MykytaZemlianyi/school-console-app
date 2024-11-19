@@ -53,7 +53,7 @@ public class CourseServiceImpl implements CourseService {
         }
         try {
             logger.info("Adding new course - {}", course.getName());
-            return courseDao.persist(course);
+            return courseDao.addNew(course);
         } catch (DataAccessException e) {
             throw new IllegalArgumentException(Constants.ADD_COURSE_ERROR);
         }

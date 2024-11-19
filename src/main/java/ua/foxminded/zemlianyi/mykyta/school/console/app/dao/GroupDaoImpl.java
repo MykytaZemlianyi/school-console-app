@@ -17,31 +17,19 @@ public class GroupDaoImpl implements GroupDao {
 
     @Override
     public Group addNew(Group group) {
-        try {
             em.persist(group);
-        } finally {
-            em.close();
-        }
         return group;
     }
 
     @Override
     public Group findById(int groupId) {
-        try {
             return em.createQuery(Constants.FIND_GROUP_BY_ID, Group.class).setParameter("groupId", groupId)
                     .getSingleResult();
-        } finally {
-            em.close();
-        }
     }
 
     @Override
     public List<Group> findAll() {
-        try {
             return em.createQuery(Constants.GET_GROUP_TABLE, Group.class).getResultList();
-        } finally {
-            em.close();
-        }
     }
 
     @Override

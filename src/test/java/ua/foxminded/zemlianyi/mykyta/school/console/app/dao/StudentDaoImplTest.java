@@ -52,7 +52,7 @@ class StudentDaoImplTest {
         Student expectedStudent = inputStudent;
         expectedStudent.setStudentId(1);
 
-        Student actualStudent = studentDao.persist(inputStudent);
+        Student actualStudent = studentDao.addNew(inputStudent);
 
         assertEquals(expectedStudent, actualStudent);
 
@@ -62,7 +62,7 @@ class StudentDaoImplTest {
     void persistStudent_shouldHandleException_whenEntityManagerThrowsException() {
         doThrow(new PersistenceException("error")).when(emMock).persist(student);
         assertThrows(PersistenceException.class, () -> {
-            studentDao.persist(student);
+            studentDao.addNew(student);
         });
         verify(emMock).close();
     }

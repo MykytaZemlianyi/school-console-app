@@ -59,7 +59,7 @@ public class StudentServiceImpl implements StudentService {
         }
         try {
             logger.info("Trying to add new student: {} {}", student.getFirstName(), student.getLastName());
-            return studentDao.persist(student);
+            return studentDao.addNew(student);
         } catch (DataAccessException e) {
             throw new IllegalArgumentException(Constants.ADD_STUDENT_ERROR);
         }

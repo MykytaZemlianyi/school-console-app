@@ -15,44 +15,26 @@ public class CourseDaoImpl implements CourseDao {
     private EntityManager em;
 
     @Override
-    public Course persist(Course course) {
-        try {
+    public Course addNew(Course course) {
             em.persist(course);
-        } finally {
-            em.close();
-        }
         return course;
     }
 
     @Override
     public List<Course> findAll() {
-
-        try {
             return em.createQuery(Constants.FIND_COURSES, Course.class).getResultList();
-        } finally {
-            em.close();
-        }
     }
 
     @Override
     public List<Course> findForStudent(Integer studentId) {
-        try {
             return em.createQuery(Constants.FIND_COURSES_FOR_STUDENT, Course.class).setParameter("studentId", studentId)
                     .getResultList();
-        } finally {
-            em.close();
-        }
-
     }
 
     @Override
     public Course findById(Integer courseId) {
-        try {
             return em.createQuery(Constants.FIND_COURSE_BY_ID, Course.class).setParameter("courseId", courseId)
                     .getSingleResult();
-        } finally {
-            em.close();
-        }
     }
 
 }

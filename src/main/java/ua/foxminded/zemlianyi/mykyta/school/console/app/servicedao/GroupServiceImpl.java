@@ -21,7 +21,7 @@ public class GroupServiceImpl implements GroupService {
     private static Logger logger = LogManager.getLogger(GroupServiceImpl.class.getName());
     private GroupDaoImpl groupDao;
 
-    public GroupServiceImpl(GroupDaoImpl self, GroupDaoImpl groupDao) {
+    public GroupServiceImpl(GroupDaoImpl groupDao) {
         this.groupDao = groupDao;
     }
 

@@ -41,12 +41,12 @@ class CourseServiceImplTest {
 
         List<Course> courseList = Arrays.asList(course1, course2);
 
-        doReturn(course1).when(courseDao).persist(course1);
-        doReturn(course2).when(courseDao).persist(course2);
+        doReturn(course1).when(courseDao).addNew(course1);
+        doReturn(course2).when(courseDao).addNew(course2);
 
         List<Course> updatedCourseList = courseServiceImpl.addMultiple(courseList);
 
-        verify(courseDao, times(2)).persist(any(Course.class));
+        verify(courseDao, times(2)).addNew(any(Course.class));
 
         assertArrayEquals(courseList.toArray(), updatedCourseList.toArray());
     }
@@ -101,7 +101,7 @@ class CourseServiceImplTest {
         course.setName("Math");
         course.setCourseDescription("Mathematics course");
 
-        doThrow(new EmptyResultDataAccessException(1)).when(courseDao).persist(course);
+        doThrow(new EmptyResultDataAccessException(1)).when(courseDao).addNew(course);
 
         assertThrows(IllegalArgumentException.class, () -> {
             courseServiceImpl.addNew(course);

@@ -15,66 +15,39 @@ public class StudentDaoImpl implements StudentDao {
     private EntityManager em;
 
     @Override
-    public Student persist(Student student) {
-        try {
-            em.persist(student);
-        } finally {
-            em.close();
-        }
+    public Student addNew(Student student) {
+        em.persist(student);
         return student;
     }
 
     @Override
     public int update(Student detachedStudent) {
-        try {
-            em.merge(detachedStudent);
-            return 1;
-        } finally {
-            em.close();
-        }
+        em.merge(detachedStudent);
+        return 1;
     }
 
-   
     @Override
     public List<Student> findByCourseName(String courseName) {
-        try {
-            return em.createQuery(Constants.FIND_STUDENTS_IN_COURSE, Student.class)
-                    .setParameter("courseName", courseName).getResultList();
-        } finally {
-            em.close();
-        }
+        return em.createQuery(Constants.FIND_STUDENTS_IN_COURSE, Student.class).setParameter("courseName", courseName)
+                .getResultList();
     }
 
-    
     @Override
     public int delete(Student student) {
-        try {
-            return em.createQuery(Constants.DELETE_STUDENT).setParameter("studentId", student.getStudentId())
-                    .executeUpdate();
-        } finally {
-            em.close();
-        }
+        return em.createQuery(Constants.DELETE_STUDENT).setParameter("studentId", student.getStudentId())
+                .executeUpdate();
     }
 
-    
     @Override
     public List<Student> findUnenrolled(Integer courseId) {
-        try {
-            return em.createQuery(Constants.FIND_STUDENTS_THAT_ARE_NOT_ON_COURSE, Student.class)
-                    .setParameter("courseId", courseId).getResultList();
-        } finally {
-            em.close();
-        }
+        return em.createQuery(Constants.FIND_STUDENTS_THAT_ARE_NOT_ON_COURSE, Student.class)
+                .setParameter("courseId", courseId).getResultList();
     }
 
     @Override
     public Student findById(Integer studentId) {
-        try {
-            return em.createQuery(Constants.FIND_STUDENT_BY_ID, Student.class).setParameter("studentId", studentId)
-                    .getSingleResult();
-        } finally {
-            em.close();
-        }
+        return em.createQuery(Constants.FIND_STUDENT_BY_ID, Student.class).setParameter("studentId", studentId)
+                .getSingleResult();
     }
 
 }

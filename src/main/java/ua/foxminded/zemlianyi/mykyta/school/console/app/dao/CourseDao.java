@@ -6,7 +6,7 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Course;
 
 public interface CourseDao {
 
-    Course persist(Course course);
+    Course addNew(Course course);
 
     List<Course> findAll();
 

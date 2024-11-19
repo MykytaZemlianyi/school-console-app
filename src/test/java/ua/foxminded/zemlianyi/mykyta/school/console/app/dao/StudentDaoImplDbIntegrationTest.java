@@ -56,7 +56,7 @@ class StudentDaoImplDbIntegrationTest {
         student.setFirstName("Stan");
         student.setLastName("Smith");
 
-        Student insertedStudent = studentDbManager.persist(student);
+        Student insertedStudent = studentDbManager.addNew(student);
 
         Student actualStudent = studentDbManager.findById(insertedStudent.getStudentId());
 
@@ -70,7 +70,7 @@ class StudentDaoImplDbIntegrationTest {
         insertedStudent.setLastName("Maximov");
         insertedStudent.setGroup(null);
 
-        Student actualStudent = studentDbManager.persist(insertedStudent);
+        Student actualStudent = studentDbManager.addNew(insertedStudent);
 
         assertNull(actualStudent.getGroup());
 

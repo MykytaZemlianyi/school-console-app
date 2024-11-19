@@ -99,13 +99,13 @@ class StudentServiceImplTest {
 
         List<Student> studentList = Arrays.asList(student1, student2);
 
-        doReturn(student1).when(studentDao).persist(student1);
-        doReturn(student2).when(studentDao).persist(student2);
+        doReturn(student1).when(studentDao).addNew(student1);
+        doReturn(student2).when(studentDao).addNew(student2);
 
         List<Student> result = studentService.addMultiple(studentList);
 
-        verify(studentDao, times(1)).persist(student1);
-        verify(studentDao, times(1)).persist(student2);
+        verify(studentDao, times(1)).addNew(student1);
+        verify(studentDao, times(1)).addNew(student2);
         assertEquals(2, result.size());
         assertEquals(student1, result.get(0));
         assertEquals(student2, result.get(1));
@@ -124,8 +124,8 @@ class StudentServiceImplTest {
     @Test
     void addMultiple_shouldReturnCorrectStudentList_whenStudentInListIsInvalid() {
         Student invalidStudent = new Student();
-        doReturn(student).when(studentDao).persist(student);
-        doReturn(invalidStudent).when(studentDao).persist(invalidStudent);
+        doReturn(student).when(studentDao).addNew(student);
+        doReturn(invalidStudent).when(studentDao).addNew(invalidStudent);
 
         List<Student> studentList = new ArrayList<>(Arrays.asList(student, invalidStudent));
         List<Student> expectedStudentList = new ArrayList<>(Arrays.asList(student));
@@ -167,7 +167,7 @@ class StudentServiceImplTest {
 
     @Test
     void addNew_shouldThrowIllegalArgumentException_whenUnableToAddStudent() {
-        doThrow(new EmptyResultDataAccessException(1)).when(studentDao).persist(student);
+        doThrow(new EmptyResultDataAccessException(1)).when(studentDao).addNew(student);
 
         assertThrows(IllegalArgumentException.class, () -> {
             studentService.addNew(student);

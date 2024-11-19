@@ -45,7 +45,7 @@ class CourseDaoImplTest {
         newCourse.setName("Physics");
         newCourse.setCourseDescription("Physics course description");
 
-        courseDao.persist(newCourse);
+        courseDao.addNew(newCourse);
 
         verify(emMock).persist(newCourse);
         verify(emMock).close();
@@ -58,7 +58,7 @@ class CourseDaoImplTest {
         doThrow(new JDBCException("Database error", null)).when(emMock).persist(newCourse);
 
         assertThrows(JDBCException.class, () -> {
-            courseDao.persist(newCourse);
+            courseDao.addNew(newCourse);
         });
 
         verify(emMock).close();

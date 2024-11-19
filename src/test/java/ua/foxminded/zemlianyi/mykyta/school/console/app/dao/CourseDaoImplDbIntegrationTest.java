@@ -49,7 +49,7 @@ class CourseDaoImplDbIntegrationTest {
         course.setName("very good course");
         course.setCourseDescription("description of course");
 
-        Course expectedCourse = courseDbManager.persist(course);
+        Course expectedCourse = courseDbManager.addNew(course);
 
         Course actualCourse = findCourse(expectedCourse.getCourseId());
 
