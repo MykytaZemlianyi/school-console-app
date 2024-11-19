@@ -17,22 +17,22 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Student;
 
 class DataPreparatorTest {
     DataPreparator dataPreparator = new DataPreparator();
-    Set<Student> fiveStudents;
-    Set<Student> threeStudents;
+    Set<Student> group1Students;
+    Set<Student> group2Students;
 
     @BeforeEach
     void setUp() {
-        fiveStudents = new HashSet<>();
+        group1Students = new HashSet<>();
         for (int i = 0; i < 5; i++) {
             Student student = new Student();
             student.setStudentId(i);
-            fiveStudents.add(student);
+            group1Students.add(student);
         }
-        threeStudents = new HashSet<>();
+        group2Students = new HashSet<>();
         for (int i = 0; i < 3; i++) {
             Student student = new Student();
             student.setStudentId(i);
-            threeStudents.add(student);
+            group2Students.add(student);
         }
 
     }
@@ -48,12 +48,12 @@ class DataPreparatorTest {
         Group group1 = new Group();
         group1.setGroupId(1);
         group1.setName("AA-11");
-        group1.setStudents(fiveStudents);
+        group1.setStudents(group1Students);
 
         Group group2 = new Group();
         group2.setGroupId(2);
         group2.setName("AB-12");
-        group2.setStudents(threeStudents);
+        group2.setStudents(group2Students);
 
         groupList.add(group1);
         groupList.add(group2);
@@ -73,7 +73,7 @@ class DataPreparatorTest {
         Group group1 = new Group();
         group1.setGroupId(1);
         group1.setName("AA-11");
-        group1.setStudents(fiveStudents);
+        group1.setStudents(group1Students);
 
         Group group2 = new Group();
 
@@ -95,7 +95,7 @@ class DataPreparatorTest {
         Group group1 = new Group();
         group1.setGroupId(1);
         group1.setName("AA-11");
-        group1.setStudents(fiveStudents);
+        group1.setStudents(group1Students);
 
         groupList.add(group1);
         groupList.add(null);
