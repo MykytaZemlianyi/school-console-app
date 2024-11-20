@@ -1,6 +1,7 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.dao;
 
 import static org.junit.Assert.assertArrayEquals;
+import static org.junit.Assert.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.ArrayList;
@@ -12,6 +13,7 @@ import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabas
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.annotation.ComponentScan;
+import org.springframework.dao.DataAccessException;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.transaction.annotation.Transactional;
@@ -72,5 +74,23 @@ class GroupDaoImplDbIntegrationTest {
 
         assertEquals(expectedGroup, actualGroup);
 
+    }
+
+    @Test
+    void findById_shouldReturnCorrectGroup_whenGroupExists() {
+        Group expectedGroup = new Group();
+        expectedGroup.setGroupId(1);
+        expectedGroup.setName("AA-11");
+
+        Group actualGroup = groupDao.findById(1);
+
+        assertEquals(expectedGroup, actualGroup);
+    }
+
+    @Test
+    void findById_shouldThrowDataAccessException_whenGroupDoesntExist() {
+        assertThrows(DataAccessException.class, () -> {
+            groupDao.findById(123);
+        });
     }
 }
