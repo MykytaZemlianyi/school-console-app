@@ -22,7 +22,12 @@ public class StudentDaoImpl implements StudentDao {
 
     @Override
     public int update(Student detachedStudent) {
-        em.merge(detachedStudent);
+        Student existingStudent = em.find(Student.class, detachedStudent.getStudentId());
+        if (existingStudent != null) {
+            em.merge(detachedStudent);
+        } else {
+            throw new IllegalArgumentException(Constants.UPDATE_NON_EXISTING_STUDENT_ERROR);
+        }
         return 1;
     }
 

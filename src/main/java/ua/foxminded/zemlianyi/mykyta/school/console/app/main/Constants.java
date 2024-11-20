@@ -32,6 +32,7 @@ public class Constants {
     public static final String FIND_STUDENT_LOGGER_INFO = "Looking for student with ID: {}";
     public static final String FIND_STUDENT_ERROR = "Unable to find student";
     public static final String DELETE_STUDENT_ERROR = "Unable to delete student";
+    public static final String UPDATE_NON_EXISTING_STUDENT_ERROR = "Student with this ID does not exist";
 
     public static final String GROUP_OBJECT_INVALID_MSG = "Group object is invalid";
     public static final String GROUP_OBJECT_SKIP_MSG = "Skipping group - {}, {}";
