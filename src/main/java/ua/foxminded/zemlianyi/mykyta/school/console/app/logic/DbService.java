@@ -33,10 +33,6 @@ public class DbService {
         this.dataProvider = dataProvider;
     }
 
-    public void prepareDbBeforeStart() {
-        dbManager.executeSqlBatchStatements(getSqlFileContent());
-    }
-
     public void fillDBwithGeneratedData() {
         File firstNamesFile = new File(Constants.FIRST_NAME_FILE_PATH);
         List<String> firstNamesList = fileReaderService.getFileContent(firstNamesFile);
@@ -52,11 +48,4 @@ public class DbService {
     public boolean isEmpty() {
         return (dbManager.getRowCount() == 0);
     }
-
-    private List<String> getSqlFileContent() {
-
-        File sqlFile = new File(Constants.TABLE_CREATION_SQL_FILE_PATH);
-        return fileContentBreakerImpl.breakQueryFile(fileReaderService.getFileContent(sqlFile));
-    }
-
 }
