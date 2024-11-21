@@ -7,7 +7,6 @@ import java.util.stream.Collectors;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -51,36 +50,20 @@ public class CourseServiceImpl implements CourseService {
             logger.warn(Constants.COURSE_OBJECT_INVALID_MSG);
             throw new IllegalArgumentException(Constants.COURSE_OBJECT_INVALID_MSG);
         }
-        try {
-            logger.info("Adding new course - {}", course.getName());
-            return courseDao.addNew(course);
-        } catch (DataAccessException e) {
-            throw new IllegalArgumentException(Constants.ADD_COURSE_ERROR);
-        }
+        logger.info("Adding new course - {}", course.getName());
+        return courseDao.addNew(course);
     }
 
     @Override
     public List<Course> findAll() {
         logger.info("Getting courses");
-        List<Course> courseList = new ArrayList<>();
-        try {
-            courseList = courseDao.findAll();
-        } catch (DataAccessException e) {
-            logger.error(Constants.DAO_EXCEPTION, e.getMessage());
-        }
-        return courseList;
+        return courseDao.findAll();
     }
 
     @Override
     public List<Course> findForStudent(Integer studentId) {
         logger.info("getting courses for student with ID: {}", studentId);
-        List<Course> courseList = new ArrayList<>();
-        try {
-            courseList = courseDao.findForStudent(studentId);
-        } catch (DataAccessException e) {
-            logger.error(Constants.DAO_EXCEPTION, e.getMessage());
-        }
-        return courseList;
+        return courseDao.findForStudent(studentId);
     }
 
     @Override
@@ -90,10 +73,6 @@ public class CourseServiceImpl implements CourseService {
             logger.error(Constants.STUDENT_ID_NULL_MSG);
             throw new IllegalArgumentException(Constants.STUDENT_ID_NULL_MSG);
         }
-        try {
-            return courseDao.findById(courseId);
-        } catch (DataAccessException e) {
-            throw new IllegalArgumentException(e.getMessage());
-        }
+        return courseDao.findById(courseId);
     }
 }

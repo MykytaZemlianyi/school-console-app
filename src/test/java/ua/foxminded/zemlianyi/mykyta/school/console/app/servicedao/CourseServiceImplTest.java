@@ -18,7 +18,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.dao.EmptyResultDataAccessException;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.CourseDaoImpl;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Course;
@@ -101,7 +100,7 @@ class CourseServiceImplTest {
         course.setName("Math");
         course.setCourseDescription("Mathematics course");
 
-        doThrow(new EmptyResultDataAccessException(1)).when(courseDao).addNew(course);
+        doThrow(new IllegalArgumentException("error")).when(courseDao).addNew(course);
 
         assertThrows(IllegalArgumentException.class, () -> {
             courseServiceImpl.addNew(course);
@@ -126,17 +125,8 @@ class CourseServiceImplTest {
     }
 
     @Test
-    void findAll_shouldNotThrowException_whenJdbcTemplateThrowsDataAccessException() {
-        doThrow(new EmptyResultDataAccessException(1)).when(courseDao).findAll();
-
-        assertDoesNotThrow(() -> {
-            courseServiceImpl.findAll();
-        });
-    }
-
-    @Test
     void findAll_shouldReturnEmptyCourseList_whenJdbcTemplateThrowsDataAccessException() {
-        doThrow(new EmptyResultDataAccessException(1)).when(courseDao).findAll();
+        doReturn(new ArrayList<>()).when(courseDao).findAll();
         assertTrue(courseServiceImpl.findAll().isEmpty());
     }
 
@@ -159,21 +149,10 @@ class CourseServiceImplTest {
     }
 
     @Test
-    void findForStudent_shouldNotThrowException_whenJdbcTemplateThrowsDataAccessException() {
-        int studentId = 1;
-
-        doThrow(new EmptyResultDataAccessException(1)).when(courseDao).findForStudent(studentId);
-
-        assertDoesNotThrow(() -> {
-            courseServiceImpl.findForStudent(studentId);
-        });
-    }
-
-    @Test
     void findForStudent_shouldReturnEmptyCourseList_whenJdbcTemplateThrowsDataAccessException() {
         int studentId = 1;
 
-        doThrow(new EmptyResultDataAccessException(1)).when(courseDao).findForStudent(studentId);
+        doReturn(new ArrayList<>()).when(courseDao).findForStudent(studentId);
 
         assertTrue(courseServiceImpl.findForStudent(studentId).isEmpty());
     }

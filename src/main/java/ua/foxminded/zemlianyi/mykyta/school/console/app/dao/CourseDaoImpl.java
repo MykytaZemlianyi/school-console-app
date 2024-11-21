@@ -3,6 +3,8 @@ package ua.foxminded.zemlianyi.mykyta.school.console.app.dao;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Repository;
 
@@ -13,6 +15,7 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Constants;
 
 @Repository
 public class CourseDaoImpl implements CourseDao {
+    private static Logger logger = LogManager.getLogger(CourseDaoImpl.class.getName());
     @PersistenceContext
     private EntityManager em;
 
@@ -22,7 +25,7 @@ public class CourseDaoImpl implements CourseDao {
             em.persist(course);
             return course;
         } catch (DataAccessException e) {
-            throw new IllegalArgumentException(Constants.DAO_EXCEPTION, e);
+            throw new IllegalArgumentException(Constants.ADD_COURSE_ERROR);
         }
     }
 
@@ -31,6 +34,7 @@ public class CourseDaoImpl implements CourseDao {
         try {
             return em.createQuery(Constants.FIND_COURSES, Course.class).getResultList();
         } catch (DataAccessException e) {
+            logger.error(Constants.DAO_EXCEPTION, e.getMessage());
             return new ArrayList<>();
         }
     }
@@ -41,6 +45,7 @@ public class CourseDaoImpl implements CourseDao {
             return em.createQuery(Constants.FIND_COURSES_FOR_STUDENT, Course.class).setParameter("studentId", studentId)
                     .getResultList();
         } catch (DataAccessException e) {
+            logger.error(Constants.DAO_EXCEPTION, e.getMessage());
             return new ArrayList<>();
         }
     }
