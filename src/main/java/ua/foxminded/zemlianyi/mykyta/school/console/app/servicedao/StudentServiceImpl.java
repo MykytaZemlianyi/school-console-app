@@ -7,7 +7,6 @@ import java.util.stream.Collectors;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -57,12 +56,8 @@ public class StudentServiceImpl implements StudentService {
             logger.warn(Constants.STUDENT_OBJECT_INVALID_MSG);
             throw new IllegalArgumentException(Constants.STUDENT_OBJECT_INVALID_MSG);
         }
-        try {
-            logger.info("Trying to add new student: {} {}", student.getFirstName(), student.getLastName());
-            return studentDao.addNew(student);
-        } catch (DataAccessException e) {
-            throw new IllegalArgumentException(Constants.ADD_STUDENT_ERROR);
-        }
+        logger.info("Trying to add new student: {} {}", student.getFirstName(), student.getLastName());
+        return studentDao.addNew(student);
     }
 
     @Transactional
@@ -95,13 +90,8 @@ public class StudentServiceImpl implements StudentService {
             throw new IllegalArgumentException("Only the group field can be updated using this method.");
         }
 
-        try {
-            logger.info("Assigning student {} to group {}", student.getStudentId(), student.getGroup());
-            return studentDao.update(student);
-        } catch (DataAccessException e) {
-            logger.error(Constants.DAO_EXCEPTION, e.getMessage());
-            return 0;
-        }
+        logger.info("Assigning student {} to group {}", student.getStudentId(), student.getGroup());
+        return studentDao.update(student);
     }
 
     private boolean verifyGroupChanges(Student student) {
@@ -138,14 +128,14 @@ public class StudentServiceImpl implements StudentService {
             student.addCourse(course);
         }
 
-        try {
-            logger.info("Assigning student {} to courses {}", studentId, courseId);
-            Integer rowsAffected = studentDao.update(student);
+        logger.info("Assigning student {} to courses {}", studentId, courseId);
+        Integer rowsAffected = studentDao.update(student);
+        if (rowsAffected == 0) {
+            logger.warn("Student hasn't been added to the course");
+        } else {
             logger.info("Student assigned to the course successfully");
-            return rowsAffected;
-        } catch (DataAccessException e) {
-            throw new IllegalArgumentException(Constants.DAO_EXCEPTION);
         }
+        return rowsAffected;
     }
 
     @Transactional
@@ -161,12 +151,13 @@ public class StudentServiceImpl implements StudentService {
             student.removeCourse(course);
         }
 
-        try {
-            return studentDao.update(student);
-        } catch (DataAccessException e) {
-            throw new IllegalArgumentException(Constants.DAO_EXCEPTION);
+        int rowsAffected = studentDao.update(student);
+        if (rowsAffected == 0) {
+            logger.warn("Student hasn't been removed from");
+        } else {
+            logger.info("Student removed from course successfully");
         }
-
+        return rowsAffected;
     }
 
     @Transactional
@@ -175,16 +166,12 @@ public class StudentServiceImpl implements StudentService {
         logger.info("Removing student with ID: {}", studentId);
         Student student = findById(studentId);
 
-        try {
-            int rowsAffected = studentDao.delete(student);
-            if (rowsAffected == 0) {
-                throw new IllegalArgumentException(Constants.DELETE_STUDENT_ERROR);
-            }
-            logger.debug("Student {} deleted", studentId);
-            return rowsAffected;
-        } catch (DataAccessException e) {
+        int rowsAffected = studentDao.delete(student);
+        if (rowsAffected == 0) {
             throw new IllegalArgumentException(Constants.DELETE_STUDENT_ERROR);
         }
+        logger.debug("Student {} deleted", studentId);
+        return rowsAffected;
 
     }
 
@@ -194,12 +181,7 @@ public class StudentServiceImpl implements StudentService {
         if (courseName == null || courseName.isEmpty() || courseName.isBlank()) {
             throw new IllegalArgumentException(Constants.EMPTY_COURSE_NAME_EXCEPTION);
         }
-        try {
-            return studentDao.findByCourseName(courseName);
-        } catch (DataAccessException e) {
-            logger.error(Constants.DAO_EXCEPTION, e.getMessage());
-            return new ArrayList<>();
-        }
+        return studentDao.findByCourseName(courseName);
     }
 
     @Override
@@ -209,31 +191,18 @@ public class StudentServiceImpl implements StudentService {
             logger.error(Constants.STUDENT_ID_NULL_MSG);
             throw new IllegalArgumentException(Constants.COURSE_ID_NULL_MSG);
         }
-        try {
-            return studentDao.findUnenrolled(courseId);
-        } catch (DataAccessException e) {
-            logger.error(Constants.DAO_EXCEPTION, e.getMessage());
-            return new ArrayList<>();
-        }
+        return studentDao.findUnenrolled(courseId);
     }
 
     @Override
     public Student findById(Integer studentId) {
-        try {
-            logger.info(Constants.FIND_STUDENT_LOGGER_INFO, studentId);
-            return studentDao.findById(studentId);
-        } catch (DataAccessException e) {
-            throw new IllegalArgumentException("Cannot find student with ID: " + studentId);
-        }
+        logger.info(Constants.FIND_STUDENT_LOGGER_INFO, studentId);
+        return studentDao.findById(studentId);
     }
 
     private Course findCourse(Integer courseId) {
-        try {
-            logger.info(Constants.FIND_COURSE_LOGGER_INFO, courseId);
-            return courseDao.findById(courseId);
-        } catch (DataAccessException e) {
-            throw new IllegalArgumentException("Cannot find course with ID: " + courseId);
-        }
+        logger.info(Constants.FIND_COURSE_LOGGER_INFO, courseId);
+        return courseDao.findById(courseId);
     }
 
 }
