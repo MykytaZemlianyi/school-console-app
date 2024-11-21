@@ -16,7 +16,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.dao.EmptyResultDataAccessException;
-import org.springframework.dao.InvalidDataAccessApiUsageException;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.transaction.annotation.Transactional;
@@ -124,17 +123,14 @@ class StudentDaoImplDbIntegrationTest {
     }
 
     @Test
-    void update_shouldThrowIllegalArgumentException_whenStudentDoesNotExist() {
+    void update_shouldReturn0_whenStudentDoesNotExist() {
         Student nonExistingStudent = new Student();
         nonExistingStudent.setStudentId(4);
         nonExistingStudent.setFirstName("Void");
         nonExistingStudent.setLastName("Voidovich");
+        int actualRowsAffected = studentDao.update(nonExistingStudent);
+        assertEquals(0, actualRowsAffected);
 
-        assertThrows(InvalidDataAccessApiUsageException.class, () -> {
-            // I don't know why, but IllegalArgumentException that i throw become
-            // InvalidDataAccessApiUsageException
-            studentDao.update(nonExistingStudent);
-        });
     }
 
     @Test

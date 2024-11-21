@@ -26,7 +26,7 @@ public class StudentDaoImpl implements StudentDao {
         if (existingStudent != null) {
             em.merge(detachedStudent);
         } else {
-            throw new IllegalArgumentException(Constants.UPDATE_NON_EXISTING_STUDENT_ERROR);
+            return 0;
         }
         return 1;
     }
