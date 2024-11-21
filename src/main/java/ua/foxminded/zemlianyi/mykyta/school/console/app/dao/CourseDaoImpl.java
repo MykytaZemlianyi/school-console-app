@@ -1,7 +1,9 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.dao;
 
+import java.util.ArrayList;
 import java.util.List;
 
+import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Repository;
 
 import jakarta.persistence.EntityManager;
@@ -16,25 +18,42 @@ public class CourseDaoImpl implements CourseDao {
 
     @Override
     public Course addNew(Course course) {
+        try {
             em.persist(course);
-        return course;
+            return course;
+        } catch (DataAccessException e) {
+            throw new IllegalArgumentException(Constants.DAO_EXCEPTION, e);
+        }
     }
 
     @Override
     public List<Course> findAll() {
+        try {
             return em.createQuery(Constants.FIND_COURSES, Course.class).getResultList();
+        } catch (DataAccessException e) {
+            return new ArrayList<>();
+        }
     }
 
     @Override
     public List<Course> findForStudent(Integer studentId) {
+        try {
             return em.createQuery(Constants.FIND_COURSES_FOR_STUDENT, Course.class).setParameter("studentId", studentId)
                     .getResultList();
+        } catch (DataAccessException e) {
+            return new ArrayList<>();
+        }
     }
 
     @Override
     public Course findById(Integer courseId) {
+        try {
             return em.createQuery(Constants.FIND_COURSE_BY_ID, Course.class).setParameter("courseId", courseId)
                     .getSingleResult();
+        } catch (DataAccessException e) {
+            throw new IllegalArgumentException(Constants.DAO_EXCEPTION, e);
+        }
+
     }
 
 }

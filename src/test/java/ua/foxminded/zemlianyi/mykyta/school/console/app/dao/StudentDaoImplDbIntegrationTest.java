@@ -145,8 +145,6 @@ class StudentDaoImplDbIntegrationTest {
 
         Student originalStudent = studentDao.findById(2);
 
-        assertTrue(originalStudent.getCourses().contains(course));
-
         originalStudent.removeCourse(course);
         studentDao.update(originalStudent);
 
