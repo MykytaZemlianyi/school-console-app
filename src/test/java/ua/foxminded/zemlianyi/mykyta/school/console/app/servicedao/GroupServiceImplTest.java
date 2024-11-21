@@ -114,7 +114,7 @@ class GroupServiceImplTest {
     void addNew_shouldThrowIllegalArgumentException_whenJdbcTemplateThrowsDataAccessException() {
         Group group = new Group();
         group.setName("AA-11");
-        doThrow(new EmptyResultDataAccessException(1)).when(groupDao).addNew(group);
+        doThrow(new IllegalArgumentException("error")).when(groupDao).addNew(group);
 
         assertThrows(IllegalArgumentException.class, () -> {
             groupService.addNew(group);

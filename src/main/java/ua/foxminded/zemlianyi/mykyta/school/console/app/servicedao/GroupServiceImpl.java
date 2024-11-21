@@ -7,7 +7,6 @@ import java.util.stream.Collectors;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -52,24 +51,15 @@ public class GroupServiceImpl implements GroupService {
             logger.warn(Constants.GROUP_OBJECT_INVALID_MSG);
             throw new IllegalArgumentException(Constants.GROUP_OBJECT_INVALID_MSG);
         }
-        try {
-            logger.info("Adding new group - {}", group.getName());
-            return groupDao.addNew(group);
-        } catch (DataAccessException e) {
-            throw new IllegalArgumentException(Constants.ADD_GROUP_ERROR);
-        }
+        logger.info("Adding new group - {}", group.getName());
+        return groupDao.addNew(group);
 
     }
 
     @Override
     public List<Group> findWithStudentCount(int studentCount) {
         logger.info("Searching for groups with less than {} student count", studentCount);
-        try {
-            return groupDao.findWithStudentCount(studentCount);
-        } catch (DataAccessException e) {
-            logger.error(Constants.DAO_EXCEPTION, e.getMessage());
-            return new ArrayList<>();
-        }
+        return groupDao.findWithStudentCount(studentCount);
     }
 
 }
