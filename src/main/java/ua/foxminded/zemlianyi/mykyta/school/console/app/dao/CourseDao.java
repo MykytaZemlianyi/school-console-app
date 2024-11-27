@@ -8,10 +8,11 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Course;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Constants;
 
 @Repository
 public interface CourseDao extends JpaRepository<Course, Integer> {
 
-    @Query("SELECT c FROM Course c JOIN c.students s WHERE s.id = :studentId")
+    @Query(Constants.FIND_COURSES_FOR_STUDENT)
     List<Course> findCoursesForStudent(@Param("studentId") Integer studentId);
 }
