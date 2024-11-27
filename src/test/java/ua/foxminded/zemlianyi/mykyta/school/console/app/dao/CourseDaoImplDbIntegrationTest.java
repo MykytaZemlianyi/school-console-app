@@ -19,7 +19,6 @@ import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
-import jakarta.persistence.EntityManagerFactory;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Course;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Main;
 
@@ -33,10 +32,8 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Main;
         "/sql/sample_data.sql" }, executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
 class CourseDaoImplDbIntegrationTest {
     @Autowired
-    CourseDaoImpl courseDbManager;
+    CourseDao courseDao;
 
-    @Autowired
-    EntityManagerFactory entityManagerFactory;
     Course course;
 
     @Container
@@ -49,16 +46,12 @@ class CourseDaoImplDbIntegrationTest {
         course.setName("very good course");
         course.setCourseDescription("description of course");
 
-        Course expectedCourse = courseDbManager.addNew(course);
+        Course expectedCourse = courseDao.save(course);
 
-        Course actualCourse = findCourse(expectedCourse.getCourseId());
+        Course actualCourse = courseDao.findById(expectedCourse.getCourseId()).get();
 
         assertEquals(expectedCourse, actualCourse);
 
-    }
-
-    private Course findCourse(int courseId) {
-        return courseDbManager.findById(courseId);
     }
 
     @Test
@@ -77,7 +70,7 @@ class CourseDaoImplDbIntegrationTest {
         mathematics.setCourseDescription("algebra course");
         expectedCourseList.add(mathematics);
 
-        List<Course> actualCourseList = courseDbManager.findAll();
+        List<Course> actualCourseList = courseDao.findAll();
 
         assertEquals(2, actualCourseList.size());
         assertArrayEquals(expectedCourseList.toArray(), actualCourseList.toArray());
@@ -100,7 +93,7 @@ class CourseDaoImplDbIntegrationTest {
         course2.setCourseDescription("algebra course");
         expectedCourseList.add(course2);
 
-        List<Course> actualCourseList = courseDbManager.findForStudent(studentId);
+        List<Course> actualCourseList = courseDao.findCoursesForStudent(studentId);
 
         assertArrayEquals(expectedCourseList.toArray(), actualCourseList.toArray());
 
