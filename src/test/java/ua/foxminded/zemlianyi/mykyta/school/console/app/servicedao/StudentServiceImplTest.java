@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -81,9 +82,10 @@ class StudentServiceImplTest {
         student.setCourses(courses);
 
         when(studentDao.findById(1)).thenReturn(student);
-        when(courseDao.findById(1)).thenReturn(course1);
-        when(courseDao.findById(2)).thenReturn(course2);
-        when(courseDao.findById(3)).thenReturn(course3);
+
+        when(courseDao.findById(1)).thenReturn(Optional.of(course1));
+        when(courseDao.findById(2)).thenReturn(Optional.of(course2));
+        when(courseDao.findById(3)).thenReturn(Optional.of(course3));
     }
 
     @Test

@@ -13,7 +13,7 @@ import jakarta.persistence.PersistenceContext;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Course;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Constants;
 
-@Repository
+
 public class CourseDaoImpl implements CourseDao {
     private static Logger logger = LogManager.getLogger(CourseDaoImpl.class.getName());
     @PersistenceContext

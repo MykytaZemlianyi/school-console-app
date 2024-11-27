@@ -19,13 +19,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.CourseDaoImpl;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.CourseDao;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Course;
 
 @SpringBootTest(classes = { CourseServiceImpl.class })
 class CourseServiceImplTest {
     @MockBean
-    CourseDaoImpl courseDao;
+    CourseDao courseDao;
 
     @Autowired
     CourseServiceImpl courseServiceImpl;
@@ -40,12 +40,12 @@ class CourseServiceImplTest {
 
         List<Course> courseList = Arrays.asList(course1, course2);
 
-        doReturn(course1).when(courseDao).addNew(course1);
-        doReturn(course2).when(courseDao).addNew(course2);
+        doReturn(course1).when(courseDao).save(course1);
+        doReturn(course2).when(courseDao).save(course2);
 
         List<Course> updatedCourseList = courseServiceImpl.addMultiple(courseList);
 
-        verify(courseDao, times(2)).addNew(any(Course.class));
+        verify(courseDao, times(2)).save(any(Course.class));
 
         assertArrayEquals(courseList.toArray(), updatedCourseList.toArray());
     }
@@ -100,7 +100,7 @@ class CourseServiceImplTest {
         course.setName("Math");
         course.setCourseDescription("Mathematics course");
 
-        doThrow(new IllegalArgumentException("error")).when(courseDao).addNew(course);
+        doThrow(new IllegalArgumentException("error")).when(courseDao).save(course);
 
         assertThrows(IllegalArgumentException.class, () -> {
             courseServiceImpl.addNew(course);
@@ -141,7 +141,7 @@ class CourseServiceImplTest {
         expectedCourseList.add(course1);
         expectedCourseList.add(course2);
 
-        doReturn(expectedCourseList).when(courseDao).findForStudent(studentId);
+        doReturn(expectedCourseList).when(courseDao).findCoursesForStudent(studentId);
 
         List<Course> actualCourseList = courseServiceImpl.findForStudent(studentId);
 
@@ -152,7 +152,7 @@ class CourseServiceImplTest {
     void findForStudent_shouldReturnEmptyCourseList_whenJdbcTemplateThrowsDataAccessException() {
         int studentId = 1;
 
-        doReturn(new ArrayList<>()).when(courseDao).findForStudent(studentId);
+        doReturn(new ArrayList<>()).when(courseDao).findCoursesForStudent(studentId);
 
         assertTrue(courseServiceImpl.findForStudent(studentId).isEmpty());
     }

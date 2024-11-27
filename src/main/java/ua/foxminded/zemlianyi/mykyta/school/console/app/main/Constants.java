@@ -96,5 +96,6 @@ public class Constants {
     public static final int COURSE_DESCRIPTION_WORD_END_ASCII_CODE = 122;
     public static final String QUIT = "q";
     public static final String BACK = "b";
+    public static final String COURSE_FIND_BY_ID_ERROR = "Unable to find course with ID: ";
 
 }

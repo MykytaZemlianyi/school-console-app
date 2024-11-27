@@ -51,7 +51,7 @@ public class CourseServiceImpl implements CourseService {
             throw new IllegalArgumentException(Constants.COURSE_OBJECT_INVALID_MSG);
         }
         logger.info("Adding new course - {}", course.getName());
-        return courseDao.addNew(course);
+        return courseDao.save(course);
     }
 
     @Override
@@ -63,7 +63,7 @@ public class CourseServiceImpl implements CourseService {
     @Override
     public List<Course> findForStudent(Integer studentId) {
         logger.info("getting courses for student with ID: {}", studentId);
-        return courseDao.findForStudent(studentId);
+        return courseDao.findCoursesForStudent(studentId);
     }
 
     @Override
@@ -71,8 +71,9 @@ public class CourseServiceImpl implements CourseService {
         logger.info("Searching for course with ID: {}", courseId);
         if (courseId == null) {
             logger.error(Constants.STUDENT_ID_NULL_MSG);
-            throw new IllegalArgumentException(Constants.STUDENT_ID_NULL_MSG);
+            throw new IllegalArgumentException(Constants.COURSE_ID_NULL_MSG);
         }
-        return courseDao.findById(courseId);
+        return courseDao.findById(courseId)
+                .orElseThrow(() -> new IllegalArgumentException(Constants.COURSE_FIND_BY_ID_ERROR + courseId));
     }
 }

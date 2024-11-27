@@ -202,7 +202,8 @@ public class StudentServiceImpl implements StudentService {
 
     private Course findCourse(Integer courseId) {
         logger.info(Constants.FIND_COURSE_LOGGER_INFO, courseId);
-        return courseDao.findById(courseId);
+        return courseDao.findById(courseId)
+                .orElseThrow(() -> new IllegalArgumentException(Constants.COURSE_FIND_BY_ID_ERROR));
     }
 
 }
