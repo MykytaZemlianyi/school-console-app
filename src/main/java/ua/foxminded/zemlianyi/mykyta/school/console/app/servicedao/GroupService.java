@@ -11,4 +11,6 @@ public interface GroupService {
     Group addNew(Group group);
 
     List<Group> findWithStudentCount(int studentCount);
+
+    List<Group> findAll();
 }

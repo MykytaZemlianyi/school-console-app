@@ -188,4 +188,8 @@ public class StudentServiceImpl implements StudentService {
                 .orElseThrow(() -> new IllegalArgumentException(Constants.COURSE_FIND_BY_ID_ERROR));
     }
 
+    public List<Student> findAll() {
+        return studentDao.findAll();
+    }
+
 }

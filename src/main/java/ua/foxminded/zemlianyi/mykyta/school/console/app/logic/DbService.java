@@ -7,7 +7,6 @@ import org.springframework.stereotype.Service;
 
 import ua.foxminded.zemlianyi.mykyta.formula1reports.filereader.FileReaderService;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.CourseDao;
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.DbManager;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.GroupDao;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.StudentDao;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.fileoperators.FileContentBreaker;
@@ -16,7 +15,6 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Constants;
 
 @Service
 public class DbService {
-    DbManager dbManager;
     FileReaderService fileReaderService;
     StudentDao studentDao;
     GroupDao groupDao;
@@ -26,10 +24,9 @@ public class DbService {
     DataProviderImpl dataProvider;
 
     public DbService(FileReaderService fileReaderService, FileContentBreaker fileContentBreakerImpl,
-            DbManager dbManager, DataProviderImpl dataProvider) {
+            DataProviderImpl dataProvider) {
         this.fileReaderService = fileReaderService;
         this.fileContentBreakerImpl = fileContentBreakerImpl;
-        this.dbManager = dbManager;
         this.dataProvider = dataProvider;
     }
 
@@ -46,6 +43,6 @@ public class DbService {
     }
 
     public boolean isEmpty() {
-        return (dbManager.getRowCount() == 0);
+        return (dataProvider.getRowCount() == 0);
     }
 }

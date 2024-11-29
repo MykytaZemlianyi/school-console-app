@@ -26,4 +26,6 @@ public interface StudentService {
     public List<Student> findUnenrolled(Integer courseId);
 
     public Student findById(Integer studentId);
+
+    public List<Student> findAll();
 }

@@ -45,4 +45,9 @@ public class GroupServiceImpl implements GroupService {
         return groupDao.findWithStudentCount(studentCount);
     }
 
+    @Override
+    public List<Group> findAll() {
+        return groupDao.findAll();
+    }
+
 }
