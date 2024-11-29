@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.GroupDao;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Group;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.logic.ListVerifyer;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Constants;
 
 @Service
@@ -21,9 +22,8 @@ public class GroupServiceImpl implements GroupService {
 
     @Override
     public List<Group> addMultiple(List<Group> groupList) {
-        if (groupList == null || groupList.isEmpty()) {
-            throw new IllegalArgumentException(Constants.GROUP_LIST_INVALID_MSG);
-        }
+        ListVerifyer.verifyList(groupList, Constants.GROUP_LIST_NAME);
+
         logger.info("Adding list of groups {}", groupList);
         return groupDao.saveAll(groupList);
     }

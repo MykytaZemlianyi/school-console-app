@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.CourseDao;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Course;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.logic.ListVerifyer;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Constants;
 
 @Service
@@ -20,9 +21,7 @@ public class CourseServiceImpl implements CourseService {
 
     @Override
     public List<Course> addMultiple(List<Course> courseList) {
-        if (courseList == null || courseList.isEmpty()) {
-            throw new IllegalArgumentException(Constants.GROUP_LIST_INVALID_MSG);
-        }
+        ListVerifyer.verifyList(courseList, Constants.COURSE_LIST_NAME);
 
         logger.info("Adding list of groups {}", courseList);
         return courseDao.saveAll(courseList);
