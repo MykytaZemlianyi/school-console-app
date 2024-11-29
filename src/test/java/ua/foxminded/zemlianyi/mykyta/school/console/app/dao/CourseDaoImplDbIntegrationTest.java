@@ -14,7 +14,6 @@ import org.springframework.boot.testcontainers.service.connection.ServiceConnect
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.jdbc.Sql;
-import org.springframework.transaction.annotation.Transactional;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -22,7 +21,6 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Course;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Main;
 
-@Transactional
 @Testcontainers
 @SpringBootTest(classes = { Main.class })
 @ActiveProfiles("test")

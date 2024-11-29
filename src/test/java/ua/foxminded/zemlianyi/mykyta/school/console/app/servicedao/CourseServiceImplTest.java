@@ -4,10 +4,8 @@ import static org.junit.Assert.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 import java.util.ArrayList;
@@ -40,12 +38,11 @@ class CourseServiceImplTest {
 
         List<Course> courseList = Arrays.asList(course1, course2);
 
-        doReturn(course1).when(courseDao).save(course1);
-        doReturn(course2).when(courseDao).save(course2);
+        doReturn(courseList).when(courseDao).saveAll(courseList);
 
         List<Course> updatedCourseList = courseServiceImpl.addMultiple(courseList);
 
-        verify(courseDao, times(2)).save(any(Course.class));
+        verify(courseDao).saveAll(courseList);
 
         assertArrayEquals(courseList.toArray(), updatedCourseList.toArray());
     }

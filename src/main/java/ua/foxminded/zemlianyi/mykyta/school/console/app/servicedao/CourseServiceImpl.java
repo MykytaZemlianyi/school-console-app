@@ -1,18 +1,12 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.servicedao;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
-import java.util.stream.Collectors;
-
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.CourseDao;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Course;
-import ua.foxminded.zemlianyi.mykyta.school.console.app.logic.ListVerifyer;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Constants;
 
 @Service
@@ -24,28 +18,18 @@ public class CourseServiceImpl implements CourseService {
         this.courseDao = courseDao;
     }
 
-    @Transactional
     @Override
     public List<Course> addMultiple(List<Course> courseList) {
-        ListVerifyer.verifyList(courseList, "courseList");
+        if (courseList == null || courseList.isEmpty()) {
+            throw new IllegalArgumentException(Constants.GROUP_LIST_INVALID_MSG);
+        }
 
-        return courseList.stream().map(course -> {
-            try {
-                return persist(course);
-            } catch (IllegalArgumentException e) {
-                logger.warn("Skipping course object -{}", e.getMessage());
-                return null;
-            }
-        }).filter(Objects::nonNull).collect(Collectors.toCollection(ArrayList::new));
+        logger.info("Adding list of groups {}", courseList);
+        return courseDao.saveAll(courseList);
     }
 
-    @Transactional
     @Override
     public Course addNew(Course course) {
-        return persist(course);
-    }
-
-    private Course persist(Course course) {
         if (course == null || !course.verify()) {
             logger.warn(Constants.COURSE_OBJECT_INVALID_MSG);
             throw new IllegalArgumentException(Constants.COURSE_OBJECT_INVALID_MSG);
