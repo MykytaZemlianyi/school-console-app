@@ -1,7 +1,6 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.servicedao;
 
 import static org.junit.Assert.assertArrayEquals;
-import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -20,13 +19,13 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.dao.EmptyResultDataAccessException;
 
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.GroupDaoImpl;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.GroupDao;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Group;
 
 @SpringBootTest(classes = { GroupServiceImpl.class })
 class GroupServiceImplTest {
     @MockBean
-    GroupDaoImpl groupDao;
+    GroupDao groupDao;
 
     @Autowired
     GroupServiceImpl groupService;
@@ -46,8 +45,7 @@ class GroupServiceImplTest {
         updGroup1.setGroupId(10);
         List<Group> expectedGroupList = Arrays.asList(updGroup1, updGroup2);
 
-        doReturn(updGroup1).when(groupDao).addNew(group1);
-        doReturn(updGroup2).when(groupDao).addNew(group2);
+        doReturn(expectedGroupList).when(groupDao).saveAll(groupList);
 
         List<Group> actualGroupList = groupService.addMultiple(groupList);
 
@@ -80,26 +78,21 @@ class GroupServiceImplTest {
     }
 
     @Test
-    void addMultiple_shouldReturnOneGroup_whenSecondGroupIsInvalid() {
+    void addMultiple_shouldThrowIllegalArgumentException_whenSecondGroupIsInvalid() {
         List<Group> groupList = new ArrayList<>();
 
         Group validGroup = new Group();
         validGroup.setName("AA-11");
-
         Group invalidGroup = new Group();
 
         groupList.add(validGroup);
         groupList.add(invalidGroup);
 
-        List<Group> expectedGroupList = new ArrayList<>();
-        expectedGroupList.add(validGroup);
+        doThrow(new IllegalArgumentException("invalid list")).when(groupDao).saveAll(groupList);
+        assertThrows(IllegalArgumentException.class, () -> {
+            groupService.addMultiple(groupList);
+        });
 
-        when(groupDao.addNew(validGroup)).thenReturn(validGroup);
-
-        List<Group> actualGroupList = groupService.addMultiple(groupList);
-
-        assertEquals(1, actualGroupList.size());
-        assertArrayEquals(expectedGroupList.toArray(), actualGroupList.toArray());
     }
 
     @Test
@@ -114,7 +107,7 @@ class GroupServiceImplTest {
     void addNew_shouldThrowIllegalArgumentException_whenJdbcTemplateThrowsDataAccessException() {
         Group group = new Group();
         group.setName("AA-11");
-        doThrow(new IllegalArgumentException("error")).when(groupDao).addNew(group);
+        doThrow(new IllegalArgumentException("error")).when(groupDao).save(group);
 
         assertThrows(IllegalArgumentException.class, () -> {
             groupService.addNew(group);

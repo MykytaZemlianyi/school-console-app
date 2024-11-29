@@ -5,6 +5,36 @@ public class Constants {
         throw new IllegalStateException("Utility class");
     }
 
+    public static final int MAX_STUDENTS_IN_GROUP = 30;
+    public static final int MIN_COURSES_FOR_STUDENT = 1;
+    public static final int MAX_COURSES_FOR_STUDENT = 3;
+    public static final int STUDENT_LIST_MAX_CAPACITY = 200;
+    public static final int GROUP_LIST_MAX_CAPACITY = 10;
+    public static final int GROUP_NAME_MAX_INT = 89;
+    public static final char GROUP_NAME_START_ASCII_CODE = 65;
+    public static final int GROUP_NAME_END_ASCII_CODE = 90;
+    public static final int INDEX_COLUMN_WIDTH = 3;
+    public static final int COURSE_DESCRIPTION_WORD_COUNT = 10;
+    public static final int COURSE_DESCRIPTION_WORD_MIN_LENGHT = 3;
+    public static final int COURSE_DESCRIPTION_WORD_MAX_LENGHT = 10;
+    public static final char COURSE_DESCRIPTION_WORD_START_ASCII_CODE = 97;
+    public static final int COURSE_DESCRIPTION_WORD_END_ASCII_CODE = 122;
+
+    public static final String PIPE = "|";
+    public static final String SPACE = " ";
+    public static final String SEMICOLON = ";";
+    public static final String NEXT_LINE_SYMBOL = "\n";
+    public static final String EMPTY_STRING = "";
+    public static final String QUIT = "q";
+    public static final String BACK = "b";
+
+    public static final String GROUP_NAME_FORMAT = "%c%c-%d";
+    public static final String GROUP_NAME_REGEX = "^[a-zA-Z]{2}-\\d{2}$";
+    public static final String CLEAR_CONSOLE_REGEX = "\033[H\033[2J";
+    public static final String STUDENT_LIST_NAME = "Student list";
+    public static final String GROUP_LIST_NAME = "Group list";
+    public static final String COURSE_LIST_NAME = "Course list";
+
     public static final String TABLE_CREATION_SQL_FILE_PATH = "src\\main\\resources\\DB_tables_creation.sql";
     public static final String FIRST_NAME_FILE_PATH = "src\\main\\resources\\firstName.txt";
     public static final String LAST_NAME_FILE_PATH = "src\\main\\resources\\lastName.txt";
@@ -14,18 +44,10 @@ public class Constants {
     public static final String LOGGER_DB_CLOSE_CONNECTION_ERROR_MSG = "Unable to close connection or statement - {}: {}, {}";
     public static final String LOGGER_DB_EXECUTION_INFO_MSG = "executing prepared statement - {}";
 
-    public static final int STUDENT_LIST_MAX_CAPACITY = 200;
-    public static final int GROUP_LIST_MAX_CAPACITY = 10;
-    public static final int GROUP_NAME_MAX_INT = 89;
-    public static final char GROUP_NAME_START_ASCII_CODE = 65;
-    public static final int GROUP_NAME_END_ASCII_CODE = 90;
-    public static final String GROUP_NAME_FORMAT = "%c%c-%d";
-    public static final String GROUP_NAME_REGEX = "^[a-zA-Z]{2}-\\d{2}$";
-
     public static final String STUDENT_ID_NULL_MSG = "Student ID is null";
     public static final String COURSE_ID_NULL_MSG = "Course ID is null";
 
-    public static final String STUDENT_OBJECT_INVALID_MSG = "Student object is invalid";
+    public static final String STUDENT_INVALID_MSG = "Student object is invalid";
     public static final String STUDENT_OBJECT_SKIP_MSG = "Skipping student - {}, {}";
     public static final String STUDENT_LIST_INVALID_MSG = "Student list is invalid";
     public static final String ADD_STUDENT_ERROR = "Error when adding student";
@@ -33,13 +55,14 @@ public class Constants {
     public static final String FIND_STUDENT_ERROR = "Unable to find student";
     public static final String DELETE_STUDENT_ERROR = "Unable to delete student";
     public static final String UPDATE_NON_EXISTING_STUDENT_ERROR = "Student with this ID does not exist";
+    public static final String COURSE_FIND_BY_ID_ERROR = "Unable to find course with ID: ";
 
     public static final String GROUP_OBJECT_INVALID_MSG = "Group object is invalid";
     public static final String GROUP_OBJECT_SKIP_MSG = "Skipping group - {}, {}";
     public static final String GROUP_LIST_INVALID_MSG = "Group list is invalid";
     public static final String ADD_GROUP_ERROR = "Error when adding group";
 
-    public static final String FIND_COURSE_LOGGER_INFO = "Looking for student with ID: {}";
+    public static final String FIND_COURSE_LOGGER_INFO = "Looking for course with ID: {}";
     public static final String COURSE_OBJECT_INVALID_MSG = "Course object is invalid";
     public static final String COURSE_OBJECT_SKIP_MSG = "Skipping course - {}, {}";
     public static final String COURSE_LIST_INVALID_MSG = "Course list is invalid";
@@ -47,17 +70,11 @@ public class Constants {
     public static final String ADD_COURSE_ERROR = "Error when adding course";
     public static final String TRANSACTION_ROLLBACK_MSG = "Rolling back transaction - {}";
 
-    public static final String EMPTY_STRING = "";
-
     public static final String DELETE_STUDENT = "DELETE FROM Student s WHERE s.studentId = :studentId";
     public static final String DELETE_STUDENT_FROM_COURSE = "DELETE FROM school_schema.student_courses WHERE student_id = ? AND course_id = ?";
     public static final String FIND_STUDENT_BY_ID = "SELECT s FROM Student s LEFT JOIN FETCH s.courses WHERE s.id = :studentId";
-    public static final String FIND_COURSE_BY_ID = "SELECT c FROM Course c LEFT JOIN FETCH c.students WHERE c.id = :courseId";
-    public static final String FIND_GROUP_BY_ID = "SELECT g FROM Group g LEFT JOIN FETCH g.students WHERE g.id = :groupId";
-    public static final String FIND_ALL_GROUPS = "SELECT g FROM Group g LEFT JOIN FETCH g.students";
     public static final String FIND_STUDENTS_IN_COURSE = "SELECT s FROM Student s JOIN s.courses c WHERE c.name = :courseName";
     public static final String FIND_GROUPS_WITH_STUDENT_COUNT = "SELECT g FROM Group g LEFT JOIN FETCH g.students WHERE (SELECT COUNT(s) FROM g.students s) <= :studentCount";
-    public static final String FIND_COURSES = "SELECT c FROM Course c";
     public static final String FIND_STUDENTS_THAT_ARE_NOT_ON_COURSE = """
             SELECT s FROM Student s
                 WHERE s.id NOT IN (
@@ -75,27 +92,5 @@ public class Constants {
             JOIN school_schema.courses c ON sc.course_id = c.course_id
             JOIN school_schema.groups g ON s.group_id = g.group_id;
                         """;
-    public static final int MAX_STUDENTS_IN_GROUP = 30;
-    public static final int MIN_COURSES_FOR_STUDENT = 1;
-    public static final int MAX_COURSES_FOR_STUDENT = 3;
-
-    public static final String PIPE = "|";
-    public static final String SPACE = " ";
-    public static final String SEMICOLON = ";";
-    public static final String NEXT_LINE_SYMBOL = "\n";
-    public static final String CLEAR_CONSOLE_REGEX = "\033[H\033[2J";
-    public static final String STUDENT_LIST_NAME = "Student list";
-    public static final String GROUP_LIST_NAME = "Group list";
-    public static final String COURSE_LIST_NAME = "Course list";
-
-    public static final int INDEX_COLUMN_WIDTH = 3;
-    public static final int COURSE_DESCRIPTION_WORD_COUNT = 10;
-    public static final int COURSE_DESCRIPTION_WORD_MIN_LENGHT = 3;
-    public static final int COURSE_DESCRIPTION_WORD_MAX_LENGHT = 10;
-    public static final char COURSE_DESCRIPTION_WORD_START_ASCII_CODE = 97;
-    public static final int COURSE_DESCRIPTION_WORD_END_ASCII_CODE = 122;
-    public static final String QUIT = "q";
-    public static final String BACK = "b";
-    public static final String COURSE_FIND_BY_ID_ERROR = "Unable to find course with ID: ";
 
 }

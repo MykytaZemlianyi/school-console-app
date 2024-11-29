@@ -1,7 +1,7 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.dao;
 
 import static org.junit.Assert.assertArrayEquals;
-import static org.junit.Assert.assertThrows;
+import static org.junit.Assert.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.ArrayList;
@@ -13,7 +13,6 @@ import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabas
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.annotation.ComponentScan;
-import org.springframework.dao.DataAccessException;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,7 +20,6 @@ import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
-import jakarta.persistence.EntityManagerFactory;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Group;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Main;
 
@@ -36,10 +34,7 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Main;
 class GroupDaoImplDbIntegrationTest {
 
     @Autowired
-    GroupDaoImpl groupDao;
-
-    @Autowired
-    EntityManagerFactory entityManagerFactory;
+    GroupDao groupDao;
 
     @Container
     @ServiceConnection
@@ -68,9 +63,9 @@ class GroupDaoImplDbIntegrationTest {
     void addNew_shouldAddNewGroup_whenGroupIsValid() {
         Group newGroup = new Group();
         newGroup.setName("CC-33");
-        Group expectedGroup = groupDao.addNew(newGroup);
+        Group expectedGroup = groupDao.save(newGroup);
 
-        Group actualGroup = groupDao.findById(expectedGroup.getGroupId());
+        Group actualGroup = groupDao.findById(expectedGroup.getGroupId()).get();
 
         assertEquals(expectedGroup, actualGroup);
 
@@ -82,15 +77,13 @@ class GroupDaoImplDbIntegrationTest {
         expectedGroup.setGroupId(1);
         expectedGroup.setName("AA-11");
 
-        Group actualGroup = groupDao.findById(1);
+        Group actualGroup = groupDao.findById(1).get();
 
         assertEquals(expectedGroup, actualGroup);
     }
 
     @Test
-    void findById_shouldThrowDataAccessException_whenGroupDoesntExist() {
-        assertThrows(DataAccessException.class, () -> {
-            groupDao.findById(123);
-        });
+    void findById_shouldReturnOptionalEmpty_whenGroupDoesntExist() {
+        assertTrue(groupDao.findById(123).isEmpty());
     }
 }

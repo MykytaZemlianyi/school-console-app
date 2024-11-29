@@ -53,8 +53,8 @@ public class StudentServiceImpl implements StudentService {
 
     private Student persist(Student student) {
         if (student == null || !student.verify()) {
-            logger.warn(Constants.STUDENT_OBJECT_INVALID_MSG);
-            throw new IllegalArgumentException(Constants.STUDENT_OBJECT_INVALID_MSG);
+            logger.warn(Constants.STUDENT_INVALID_MSG);
+            throw new IllegalArgumentException(Constants.STUDENT_INVALID_MSG);
         }
         logger.info("Trying to add new student: {} {}", student.getFirstName(), student.getLastName());
         return studentDao.addNew(student);
@@ -81,8 +81,8 @@ public class StudentServiceImpl implements StudentService {
 
     private int assignStudentToGroup(Student student) {
         if (student == null || student.getStudentId() == null || student.getGroup() == null) {
-            logger.error(Constants.STUDENT_OBJECT_INVALID_MSG);
-            throw new IllegalArgumentException(Constants.STUDENT_OBJECT_INVALID_MSG);
+            logger.error(Constants.STUDENT_INVALID_MSG);
+            throw new IllegalArgumentException(Constants.STUDENT_INVALID_MSG);
         }
 
         if (!verifyGroupChanges(student)) {

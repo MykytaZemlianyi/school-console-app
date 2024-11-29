@@ -1,64 +1,47 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.servicedao;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
-import java.util.stream.Collectors;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.GroupDaoImpl;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.GroupDao;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Group;
-import ua.foxminded.zemlianyi.mykyta.school.console.app.logic.ListVerifyer;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Constants;
 
 @Service
 public class GroupServiceImpl implements GroupService {
     private static Logger logger = LogManager.getLogger(GroupServiceImpl.class.getName());
-    private GroupDaoImpl groupDao;
+    private GroupDao groupDao;
 
-    public GroupServiceImpl(GroupDaoImpl groupDao) {
+    public GroupServiceImpl(GroupDao groupDao) {
         this.groupDao = groupDao;
     }
 
-    @Transactional
     @Override
     public List<Group> addMultiple(List<Group> groupList) {
-        ListVerifyer.verifyList(groupList, Constants.GROUP_LIST_NAME);
-
-        return groupList.stream().map(group -> {
-            try {
-                return persist(group);
-            } catch (IllegalArgumentException e) {
-                logger.warn(Constants.GROUP_OBJECT_SKIP_MSG, e, group);
-                return null;
-            }
-
-        }).filter(Objects::nonNull).collect(Collectors.toCollection(ArrayList::new));
+        if (groupList == null || groupList.isEmpty()) {
+            throw new IllegalArgumentException(Constants.GROUP_LIST_INVALID_MSG);
+        }
+        logger.info("Adding list of groups {}", groupList);
+        return groupDao.saveAll(groupList);
     }
 
-    @Transactional
     @Override
     public Group addNew(Group group) {
-        return persist(group);
-    }
-
-    private Group persist(Group group) {
         if (group == null || !group.verify()) {
             logger.warn(Constants.GROUP_OBJECT_INVALID_MSG);
             throw new IllegalArgumentException(Constants.GROUP_OBJECT_INVALID_MSG);
         }
         logger.info("Adding new group - {}", group.getName());
-        return groupDao.addNew(group);
+        return groupDao.save(group);
 
     }
 
     @Override
     public List<Group> findWithStudentCount(int studentCount) {
-        logger.info("Searching for groups with less than {} student count", studentCount);
+        logger.info("Searching for groups with less or equal to {} students", studentCount);
         return groupDao.findWithStudentCount(studentCount);
     }
 
