@@ -1,9 +1,8 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.servicedao;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import java.util.stream.Collectors;
+import java.util.Optional;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -28,39 +27,24 @@ public class StudentServiceImpl implements StudentService {
         this.courseDao = courseDao;
     }
 
-    @Transactional
     @Override
     public List<Student> addMultiple(List<Student> studentList) {
         ListVerifyer.verifyList(studentList, Constants.STUDENT_LIST_NAME);
-
-        return studentList.stream().map(student -> {
-            try {
-                return persist(student);
-            } catch (IllegalArgumentException e) {
-                logger.warn(Constants.STUDENT_OBJECT_SKIP_MSG, student, e);
-                return null;
-            }
-
-        }).filter(Objects::nonNull).collect(Collectors.toCollection(ArrayList::new));
+        logger.info("Adding list of students {}", studentList);
+        return studentDao.saveAll(studentList);
 
     }
 
-    @Transactional
     @Override
     public Student addNew(Student student) {
-        return persist(student);
-    }
-
-    private Student persist(Student student) {
         if (student == null || !student.verify()) {
             logger.warn(Constants.STUDENT_INVALID_MSG);
             throw new IllegalArgumentException(Constants.STUDENT_INVALID_MSG);
         }
         logger.info("Trying to add new student: {} {}", student.getFirstName(), student.getLastName());
-        return studentDao.addNew(student);
+        return studentDao.save(student);
     }
 
-    @Transactional
     public void updateGroups(List<Student> studentList) {
         ListVerifyer.verifyList(studentList, Constants.COURSE_LIST_NAME);
         studentList.stream().forEach(student -> {
@@ -73,7 +57,6 @@ public class StudentServiceImpl implements StudentService {
         });
     }
 
-    @Transactional
     @Override
     public int assignToGroup(Student student) {
         return assignStudentToGroup(student);
@@ -91,20 +74,21 @@ public class StudentServiceImpl implements StudentService {
         }
 
         logger.info("Assigning student {} to group {}", student.getStudentId(), student.getGroup());
-        return studentDao.update(student);
+        studentDao.save(student);
+        return 1;
     }
 
     private boolean verifyGroupChanges(Student student) {
-        Student studentInDb = studentDao.findById(student.getStudentId());
+        Optional<Student> studentInDb = studentDao.findById(student.getStudentId());
 
-        if (studentInDb == null) {
+        if (studentInDb.isEmpty()) {
             logger.warn("Student with ID {} not found in database.", student.getStudentId());
             return false;
         }
-
-        boolean sameFirstName = Objects.equals(student.getFirstName(), studentInDb.getFirstName());
-        boolean sameLastName = Objects.equals(student.getLastName(), studentInDb.getLastName());
-        boolean sameCourses = Objects.equals(student.getCourses(), studentInDb.getCourses());
+        Student fetchedStudent = studentInDb.get();
+        boolean sameFirstName = Objects.equals(student.getFirstName(), fetchedStudent.getFirstName());
+        boolean sameLastName = Objects.equals(student.getLastName(), fetchedStudent.getLastName());
+        boolean sameCourses = Objects.equals(student.getCourses(), fetchedStudent.getCourses());
 
         return sameFirstName && sameLastName && sameCourses;
     }
@@ -113,7 +97,7 @@ public class StudentServiceImpl implements StudentService {
     @Override
     public void updateCourses(List<Student> studentList) {
         ListVerifyer.verifyList(studentList, Constants.COURSE_LIST_NAME);
-        studentList.stream().forEach(student -> studentDao.update(student));
+        studentDao.saveAll(studentList);
     }
 
     @Transactional
@@ -129,13 +113,14 @@ public class StudentServiceImpl implements StudentService {
         }
 
         logger.info("Assigning student {} to courses {}", studentId, courseId);
-        Integer rowsAffected = studentDao.update(student);
-        if (rowsAffected == 0) {
-            logger.warn("Student hasn't been added to the course");
-        } else {
-            logger.info("Student assigned to the course successfully");
+        try {
+            studentDao.save(student);
+            logger.info("Student added to course successfully");
+            return 1;
+        } catch (IllegalArgumentException e) {
+            logger.warn("Student hasn't been added to course");
+            return 0;
         }
-        return rowsAffected;
     }
 
     @Transactional
@@ -151,13 +136,14 @@ public class StudentServiceImpl implements StudentService {
             student.removeCourse(course);
         }
 
-        int rowsAffected = studentDao.update(student);
-        if (rowsAffected == 0) {
-            logger.warn("Student hasn't been removed from");
-        } else {
-            logger.info("Student removed from course successfully");
+        try {
+            studentDao.save(student);
+            logger.info("Student added to course successfully");
+            return 1;
+        } catch (IllegalArgumentException e) {
+            logger.warn("Student hasn't been added to course");
+            return 0;
         }
-        return rowsAffected;
     }
 
     @Transactional
@@ -166,13 +152,8 @@ public class StudentServiceImpl implements StudentService {
         logger.info("Removing student with ID: {}", studentId);
         Student student = findById(studentId);
 
-        int rowsAffected = studentDao.delete(student);
-        if (rowsAffected == 0) {
-            throw new IllegalArgumentException(Constants.DELETE_STUDENT_ERROR);
-        }
-        logger.debug("Student {} deleted", studentId);
-        return rowsAffected;
-
+        studentDao.delete(student);
+        return 1;
     }
 
     @Override
@@ -197,7 +178,8 @@ public class StudentServiceImpl implements StudentService {
     @Override
     public Student findById(Integer studentId) {
         logger.info(Constants.FIND_STUDENT_LOGGER_INFO, studentId);
-        return studentDao.findById(studentId);
+        return studentDao.findById(studentId)
+                .orElseThrow(() -> new IllegalArgumentException(Constants.STUDENT_FIND_BY_ID_ERROR));
     }
 
     private Course findCourse(Integer courseId) {

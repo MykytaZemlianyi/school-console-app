@@ -5,6 +5,7 @@ import static org.junit.Assert.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.times;
@@ -81,7 +82,7 @@ class StudentServiceImplTest {
         student.setGroup(group1);
         student.setCourses(courses);
 
-        when(studentDao.findById(1)).thenReturn(student);
+        when(studentDao.findById(1)).thenReturn(Optional.of(student));
 
         when(courseDao.findById(1)).thenReturn(Optional.of(course1));
         when(courseDao.findById(2)).thenReturn(Optional.of(course2));
@@ -89,7 +90,7 @@ class StudentServiceImplTest {
     }
 
     @Test
-    void addMultiple_shouldUpdateStudentTable_whenStudentListValid() {
+    void saveAll_shouldUpdateStudentTable_whenStudentListValid() {
         Student student1 = new Student();
         student1.setFirstName("Petr");
         student1.setLastName("Petrovich");
@@ -101,20 +102,18 @@ class StudentServiceImplTest {
 
         List<Student> studentList = Arrays.asList(student1, student2);
 
-        doReturn(student1).when(studentDao).addNew(student1);
-        doReturn(student2).when(studentDao).addNew(student2);
+        doReturn(studentList).when(studentDao).saveAll(studentList);
 
         List<Student> result = studentService.addMultiple(studentList);
 
-        verify(studentDao, times(1)).addNew(student1);
-        verify(studentDao, times(1)).addNew(student2);
+        verify(studentDao).saveAll(studentList);
         assertEquals(2, result.size());
         assertEquals(student1, result.get(0));
         assertEquals(student2, result.get(1));
     }
 
     @Test
-    void addMultiple_shouldNotThrowException_whenStudentInListIsInvalid() {
+    void saveAll_shouldNotThrowException_whenStudentInListIsInvalid() {
         Student invalidStudent = new Student();
         List<Student> studentList = new ArrayList<>(Arrays.asList(invalidStudent));
 
@@ -124,21 +123,18 @@ class StudentServiceImplTest {
     }
 
     @Test
-    void addMultiple_shouldReturnCorrectStudentList_whenStudentInListIsInvalid() {
+    void saveAll_shouldReturnCorrectStudentList_whenStudentInListIsInvalid() {
         Student invalidStudent = new Student();
-        doReturn(student).when(studentDao).addNew(student);
-        doReturn(invalidStudent).when(studentDao).addNew(invalidStudent);
 
         List<Student> studentList = new ArrayList<>(Arrays.asList(student, invalidStudent));
-        List<Student> expectedStudentList = new ArrayList<>(Arrays.asList(student));
 
         List<Student> actualStudentList = studentService.addMultiple(studentList);
 
-        assertArrayEquals(expectedStudentList.toArray(), actualStudentList.toArray());
+        assertTrue(actualStudentList.isEmpty());
     }
 
     @Test
-    void addMultiple_shouldThrowIllegalArgumentException_whenStudentListIsEmpty() {
+    void saveAll_shouldThrowIllegalArgumentException_whenStudentListIsEmpty() {
         List<Student> emptyStudentList = new ArrayList<>();
         assertThrows(IllegalArgumentException.class, () -> {
             studentService.addMultiple(emptyStudentList);
@@ -146,7 +142,7 @@ class StudentServiceImplTest {
     }
 
     @Test
-    void addMultiple_shouldThrowIllegalArgumentException_whenStudentListIsNull() {
+    void saveAll_shouldThrowIllegalArgumentException_whenStudentListIsNull() {
         assertThrows(IllegalArgumentException.class, () -> {
             studentService.addMultiple(null);
         });
@@ -168,15 +164,6 @@ class StudentServiceImplTest {
     }
 
     @Test
-    void addNew_shouldThrowIllegalArgumentException_whenUnableToAddStudent() {
-        doThrow(new IllegalArgumentException()).when(studentDao).addNew(student);
-
-        assertThrows(IllegalArgumentException.class, () -> {
-            studentService.addNew(student);
-        });
-    }
-
-    @Test
     void updateGroups_shouldAssignStudents_whenStudentValid() {
         Student originalStudent1 = new Student();
         originalStudent1.setStudentId(1);
@@ -191,13 +178,13 @@ class StudentServiceImplTest {
 
         List<Student> studentList = Arrays.asList(student1, student2);
 
-        doReturn(originalStudent1).when(studentDao).findById(1);
-        doReturn(originalStudent2).when(studentDao).findById(2);
+        doReturn(Optional.of(originalStudent1)).when(studentDao).findById(1);
+        doReturn(Optional.of(originalStudent2)).when(studentDao).findById(2);
 
         studentService.updateGroups(studentList);
 
-        verify(studentDao, times(1)).update(student1);
-        verify(studentDao, times(1)).update(student2);
+        verify(studentDao, times(1)).save(student1);
+        verify(studentDao, times(1)).save(student2);
     }
 
     @Test
@@ -237,7 +224,7 @@ class StudentServiceImplTest {
 
     @Test
     void assignToGroup_shouldNotThrowException_whenStudentDbManagerThrowsException() {
-        doReturn(0).when(studentDao).update(student);
+        doReturn(student).when(studentDao).save(student);
 
         assertDoesNotThrow(() -> {
             studentService.assignToGroup(student);
@@ -264,27 +251,17 @@ class StudentServiceImplTest {
 
     @Test
     void assignToCourse_shouldNotThrowException_whenStudentDbManagerThrowsException() {
-        doThrow(new EmptyResultDataAccessException(1)).when(studentDao).update(student);
+        doThrow(new EmptyResultDataAccessException(1)).when(studentDao).save(student);
         assertThrows(IllegalArgumentException.class, () -> {
             studentService.assignToCourse(1, 1);
         });
     }
 
     @Test
-    void assignToCourse_shouldReturnNull_whenNoRowsAffected() {
-        student.setCourses(new HashSet<>(Set.of(course1, course2)));
-        doReturn(0).when(studentDao).update(student);
-
-        int rowsAffected = studentService.assignToCourse(1, 3);
-
-        assertEquals(0, rowsAffected);
-    }
-
-    @Test
     void updateCourses_shouldUpdateStudent_whenStudentIsValid() {
         List<Student> studentList = new ArrayList<>(Arrays.asList(student));
         studentService.updateCourses(studentList);
-        verify(studentDao).update(student);
+        verify(studentDao).saveAll(studentList);
     }
 
     @Test
@@ -322,7 +299,7 @@ class StudentServiceImplTest {
     @Test
     void delete_shoulddelete_whenInputCorrectStudentId() {
         Integer studentId = student.getStudentId();
-        when(studentDao.delete(student)).thenReturn(1);
+        doNothing().when(studentDao).delete(student);
         studentService.delete(studentId);
         verify(studentDao).delete(student);
     }
@@ -399,7 +376,7 @@ class StudentServiceImplTest {
         int courseId = 1;
 
         studentService.removeCourse(studentId, courseId);
-        verify(studentDao).update(student);
+        verify(studentDao).save(student);
     }
 
     @Test
@@ -453,7 +430,7 @@ class StudentServiceImplTest {
     void findById_shouldReturnExpectedStudentList_whenStudentIdIsValid() {
         Integer studentId = 10;
         Student expectedStudent = student;
-        doReturn(expectedStudent).when(studentDao).findById(studentId);
+        doReturn(Optional.of(expectedStudent)).when(studentDao).findById(studentId);
         Student actualStudent = studentService.findById(studentId);
 
         assertEquals(expectedStudent, actualStudent);

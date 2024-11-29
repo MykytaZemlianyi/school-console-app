@@ -1,10 +1,8 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.dao;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
 import java.util.Set;
@@ -15,7 +13,6 @@ import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabas
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.annotation.ComponentScan;
-import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.transaction.annotation.Transactional;
@@ -39,38 +36,32 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Main;
 class StudentDaoImplDbIntegrationTest {
     Student student = new Student();
     @Autowired
-    StudentDaoImpl studentDao;
+    StudentDao studentDao;
 
     @Container
     @ServiceConnection
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16.0");
 
     @Test
-    void connectionEstablished() {
-        assertThat(postgres.isCreated()).isTrue();
-        assertThat(postgres.isRunning()).isTrue();
-    }
-
-    @Test
     void addNew_shouldAddNewStudent_whenStudentIsValid() {
         student.setFirstName("Stan");
         student.setLastName("Smith");
 
-        Student insertedStudent = studentDao.addNew(student);
+        Student insertedStudent = studentDao.save(student);
 
-        Student actualStudent = studentDao.findById(insertedStudent.getStudentId());
+        Student actualStudent = studentDao.findById(insertedStudent.getStudentId()).get();
 
         assertEquals(insertedStudent, actualStudent);
     }
 
     @Test
-    void addNew_shouldSetGroupIdNull_whenGroupIdIsNull() {
+    void save_shouldSetGroupIdNull_whenGroupIdIsNull() {
         Student insertedStudent = new Student();
         insertedStudent.setFirstName("Max");
         insertedStudent.setLastName("Maximov");
         insertedStudent.setGroup(null);
 
-        Student actualStudent = studentDao.addNew(insertedStudent);
+        Student actualStudent = studentDao.save(insertedStudent);
 
         assertNull(actualStudent.getGroup());
 
@@ -78,17 +69,15 @@ class StudentDaoImplDbIntegrationTest {
 
     @Test
     void deleteStudent_shouldDeleteStudent_whenStudentIdIsCorrect() {
-        Student studentToDelete = studentDao.findById(1);
+        Student studentToDelete = studentDao.findById(1).get();
 
-        int rowsAffected = studentDao.delete(studentToDelete);
-        assertEquals(1, rowsAffected);
-        assertThrows(EmptyResultDataAccessException.class, () -> {
-            studentDao.findById(1);
-        });
+        studentDao.delete(studentToDelete);
+
+        assertTrue(studentDao.findById(1).isEmpty());
     }
 
     @Test
-    void update_shouldUpdateGroupId_whenInputCorrectStudentId() {
+    void save_shouldUpdateGroupId_whenInputCorrectStudentId() {
         Group groupToAssign = new Group();
         groupToAssign.setGroupId(2);
         groupToAssign.setName("BB-22");
@@ -98,53 +87,55 @@ class StudentDaoImplDbIntegrationTest {
         student.setLastName("Ivanov");
         student.setGroup(groupToAssign);
 
-        studentDao.update(student);
+        studentDao.save(student);
 
         Integer expectedGroupId = groupToAssign.getGroupId();
-        Integer actualGroupId = studentDao.findById(student.getStudentId()).getGroup().getGroupId();
+        Integer actualGroupId = studentDao.findById(student.getStudentId()).get().getGroup().getGroupId();
         assertEquals(expectedGroupId, actualGroupId);
 
     }
 
     @Test
-    void update_shouldUpdateCourseForStudent_whenInputCorrectStudentId() {
+    void save_shouldUpdateCourseForStudent_whenInputCorrectStudentId() {
         Course newCourse = new Course();
         newCourse.setCourseId(1);
         newCourse.setName("Computer Science");
-        Student studentToUpdate = studentDao.findById(3);
+        Student studentToUpdate = studentDao.findById(3).get();
         studentToUpdate.addCourse(newCourse);
 
-        studentDao.update(studentToUpdate);
+        studentDao.save(studentToUpdate);
         Set<Course> expectedCourses = studentToUpdate.getCourses();
 
-        Set<Course> actualCourses = studentDao.findById(3).getCourses();
+        Set<Course> actualCourses = studentDao.findById(3).get().getCourses();
 
         assertArrayEquals(expectedCourses.toArray(), actualCourses.toArray());
     }
 
     @Test
-    void update_shouldReturn0_whenStudentDoesNotExist() {
+    void save_shouldCreateNewStudent_whenStudentDoesNotExist() {
         Student nonExistingStudent = new Student();
         nonExistingStudent.setStudentId(4);
         nonExistingStudent.setFirstName("Void");
         nonExistingStudent.setLastName("Voidovich");
-        int actualRowsAffected = studentDao.update(nonExistingStudent);
-        assertEquals(0, actualRowsAffected);
+
+        studentDao.save(nonExistingStudent);
+
+        assertTrue(!studentDao.findById(4).isEmpty());
 
     }
 
     @Test
-    void update_shouldRemoveStudentFromCourse_whenInputCOrrectStudentId() {
+    void save_shouldRemoveStudentFromCourse_whenInputCOrrectStudentId() {
         Course course = new Course();
         course.setCourseId(1);
         course.setName("Computer Science");
 
-        Student originalStudent = studentDao.findById(2);
+        Student originalStudent = studentDao.findById(2).get();
 
         originalStudent.removeCourse(course);
-        studentDao.update(originalStudent);
+        studentDao.save(originalStudent);
 
-        Student updatedStudent = studentDao.findById(2);
+        Student updatedStudent = studentDao.findById(2).get();
 
         assertTrue(updatedStudent.getCourses().isEmpty());
     }
@@ -156,7 +147,7 @@ class StudentDaoImplDbIntegrationTest {
         expectedStudent.setFirstName("Mykyta");
         expectedStudent.setLastName("Zemlianyi");
 
-        Student actualStudent = studentDao.findById(2);
+        Student actualStudent = studentDao.findById(2).get();
 
         assertEquals(expectedStudent, actualStudent);
     }

@@ -56,6 +56,7 @@ public class Constants {
     public static final String DELETE_STUDENT_ERROR = "Unable to delete student";
     public static final String UPDATE_NON_EXISTING_STUDENT_ERROR = "Student with this ID does not exist";
     public static final String COURSE_FIND_BY_ID_ERROR = "Unable to find course with ID: ";
+    public static final String STUDENT_FIND_BY_ID_ERROR = "Unable to find student with ID: ";
 
     public static final String GROUP_OBJECT_INVALID_MSG = "Group object is invalid";
     public static final String GROUP_OBJECT_SKIP_MSG = "Skipping group - {}, {}";
@@ -73,9 +74,9 @@ public class Constants {
     public static final String DELETE_STUDENT = "DELETE FROM Student s WHERE s.studentId = :studentId";
     public static final String DELETE_STUDENT_FROM_COURSE = "DELETE FROM school_schema.student_courses WHERE student_id = ? AND course_id = ?";
     public static final String FIND_STUDENT_BY_ID = "SELECT s FROM Student s LEFT JOIN FETCH s.courses WHERE s.id = :studentId";
-    public static final String FIND_STUDENTS_IN_COURSE = "SELECT s FROM Student s JOIN s.courses c WHERE c.name = :courseName";
+    public static final String FIND_STUDENTS_BY_COURSE_NAME = "SELECT s FROM Student s JOIN s.courses c WHERE c.name = :courseName";
     public static final String FIND_GROUPS_WITH_STUDENT_COUNT = "SELECT g FROM Group g LEFT JOIN FETCH g.students WHERE (SELECT COUNT(s) FROM g.students s) <= :studentCount";
-    public static final String FIND_STUDENTS_THAT_ARE_NOT_ON_COURSE = """
+    public static final String FIND_UNENROLLED_STUDENTS_BY_COURSE_ID = """
             SELECT s FROM Student s
                 WHERE s.id NOT IN (
                     SELECT s2.id FROM Student s2
