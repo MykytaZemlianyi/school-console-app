@@ -39,7 +39,7 @@ class CourseDaoImplDbIntegrationTest {
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16.0");
 
     @Test
-    void addNew_shouldAddCourse_whenCourseIsValid() {
+    void save_shouldAddCourse_whenCourseIsValid() {
         course = new Course();
         course.setName("very good course");
         course.setCourseDescription("description of course");

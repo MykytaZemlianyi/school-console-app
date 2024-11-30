@@ -58,7 +58,7 @@ class GroupDaoImplDbIntegrationTest {
     }
 
     @Test
-    void addNew_shouldAddNewGroup_whenGroupIsValid() {
+    void save_shouldAddNewGroup_whenGroupIsValid() {
         Group newGroup = new Group();
         newGroup.setName("CC-33");
         Group expectedGroup = groupDao.save(newGroup);

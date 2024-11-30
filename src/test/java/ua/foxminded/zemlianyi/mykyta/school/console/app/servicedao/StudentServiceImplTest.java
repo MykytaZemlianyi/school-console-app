@@ -128,9 +128,13 @@ class StudentServiceImplTest {
 
         List<Student> studentList = new ArrayList<>(Arrays.asList(student, invalidStudent));
 
+        List<Student> expectedList = new ArrayList<>(Arrays.asList(student));
+
+        doReturn(expectedList).when(studentDao).saveAll(expectedList);
+
         List<Student> actualStudentList = studentService.addMultiple(studentList);
 
-        assertTrue(actualStudentList.isEmpty());
+        assertArrayEquals(expectedList.toArray(), actualStudentList.toArray());
     }
 
     @Test

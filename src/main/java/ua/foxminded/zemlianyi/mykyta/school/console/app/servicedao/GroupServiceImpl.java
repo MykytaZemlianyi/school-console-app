@@ -23,9 +23,9 @@ public class GroupServiceImpl implements GroupService {
     @Override
     public List<Group> addMultiple(List<Group> groupList) {
         ListVerifyer.verifyList(groupList, Constants.GROUP_LIST_NAME);
-
-        logger.info("Adding list of groups {}", groupList);
-        return groupDao.saveAll(groupList);
+        List<Group> filteredList = ListVerifyer.filterObjectsInList(groupList);
+        logger.info("Adding list of groups {}", filteredList);
+        return groupDao.saveAll(filteredList);
     }
 
     @Override

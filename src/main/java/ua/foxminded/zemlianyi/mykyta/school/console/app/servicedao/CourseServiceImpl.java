@@ -1,6 +1,7 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.servicedao;
 
 import java.util.List;
+
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.stereotype.Service;
@@ -22,9 +23,9 @@ public class CourseServiceImpl implements CourseService {
     @Override
     public List<Course> addMultiple(List<Course> courseList) {
         ListVerifyer.verifyList(courseList, Constants.COURSE_LIST_NAME);
-
-        logger.info("Adding list of groups {}", courseList);
-        return courseDao.saveAll(courseList);
+        List<Course> filteredList = ListVerifyer.filterObjectsInList(courseList);
+        logger.info("Adding list of groups {}", filteredList);
+        return courseDao.saveAll(filteredList);
     }
 
     @Override

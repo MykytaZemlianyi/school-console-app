@@ -43,7 +43,7 @@ class StudentDaoImplDbIntegrationTest {
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16.0");
 
     @Test
-    void addNew_shouldAddNewStudent_whenStudentIsValid() {
+    void save_shouldAddNewStudent_whenStudentIsValid() {
         student.setFirstName("Stan");
         student.setLastName("Smith");
 
@@ -68,7 +68,7 @@ class StudentDaoImplDbIntegrationTest {
     }
 
     @Test
-    void deleteStudent_shouldDeleteStudent_whenStudentIdIsCorrect() {
+    void delete_shouldDeleteStudent_whenStudentIdIsCorrect() {
         Student studentToDelete = studentDao.findById(1).get();
 
         studentDao.delete(studentToDelete);

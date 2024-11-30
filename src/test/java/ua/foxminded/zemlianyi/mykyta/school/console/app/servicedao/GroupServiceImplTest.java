@@ -78,21 +78,21 @@ class GroupServiceImplTest {
     }
 
     @Test
-    void addMultiple_shouldThrowIllegalArgumentException_whenSecondGroupIsInvalid() {
-        List<Group> groupList = new ArrayList<>();
+    void addMultiple_shouldReturnCorrectList_whenSecondGroupIsInvalid() {
 
         Group validGroup = new Group();
         validGroup.setName("AA-11");
         Group invalidGroup = new Group();
 
-        groupList.add(validGroup);
-        groupList.add(invalidGroup);
+        List<Group> groupList = new ArrayList<>(Arrays.asList(validGroup, invalidGroup));
 
-        doThrow(new IllegalArgumentException("invalid list")).when(groupDao).saveAll(groupList);
-        assertThrows(IllegalArgumentException.class, () -> {
-            groupService.addMultiple(groupList);
-        });
+        List<Group> expectedGroupList = new ArrayList<>(Arrays.asList(validGroup));
 
+        doReturn(expectedGroupList).when(groupDao).saveAll(expectedGroupList);
+
+        List<Group> actualGroupList = groupService.addMultiple(groupList);
+
+        assertArrayEquals(expectedGroupList.toArray(), actualGroupList.toArray());
     }
 
     @Test

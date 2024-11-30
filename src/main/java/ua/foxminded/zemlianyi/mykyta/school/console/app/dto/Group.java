@@ -16,7 +16,7 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Constants;
 
 @Entity
 @Table(name = "groups", schema = "school_schema")
-public class Group {
+public class Group implements Verifiable{
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int groupId;
@@ -63,10 +63,10 @@ public class Group {
         this.students.add(studentId);
     }
 
+    @Override
     public boolean verify() {
         return verifyName(this.name);
     }
-
     private boolean verifyName(String inputNameString) {
         return (inputNameString != null && !inputNameString.equals(Constants.EMPTY_STRING)
                 && inputNameString.matches(Constants.GROUP_NAME_REGEX));

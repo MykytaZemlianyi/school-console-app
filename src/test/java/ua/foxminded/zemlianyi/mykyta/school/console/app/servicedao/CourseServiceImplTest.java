@@ -2,7 +2,6 @@ package ua.foxminded.zemlianyi.mykyta.school.console.app.servicedao;
 
 import static org.junit.Assert.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
@@ -55,15 +54,18 @@ class CourseServiceImplTest {
     }
 
     @Test
-    void addMultiple_shouldNotThrowException_whenaddNewThrowsException() {
-        Course course = new Course();
-        List<Course> courseList = new ArrayList<>();
+    void addMultiple_shouldReturnCorrectList_whenListContainsInvalidCourse() {
+        Course validCourse = new Course();
+        validCourse.setName("IT");
+        Course invalidCourse = new Course();
+        List<Course> courseList = new ArrayList<>(Arrays.asList(validCourse, invalidCourse));
 
-        courseList.add(course);
+        List<Course> expectedCourseList = new ArrayList<>(Arrays.asList(validCourse));
 
-        assertDoesNotThrow(() -> {
-            courseServiceImpl.addMultiple(courseList);
-        });
+        doReturn(expectedCourseList).when(courseDao).saveAll(expectedCourseList);
+        List<Course> actualcourseList = courseServiceImpl.addMultiple(courseList);
+
+        assertArrayEquals(expectedCourseList.toArray(), actualcourseList.toArray());
     }
 
     @Test

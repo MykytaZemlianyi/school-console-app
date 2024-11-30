@@ -30,8 +30,10 @@ public class StudentServiceImpl implements StudentService {
     @Override
     public List<Student> addMultiple(List<Student> studentList) {
         ListVerifyer.verifyList(studentList, Constants.STUDENT_LIST_NAME);
-        logger.info("Adding list of students {}", studentList);
-        return studentDao.saveAll(studentList);
+        List<Student> filteredList = ListVerifyer.filterObjectsInList(studentList);
+        
+        logger.info("Adding list of students {}", filteredList);
+        return studentDao.saveAll(filteredList);
 
     }
 

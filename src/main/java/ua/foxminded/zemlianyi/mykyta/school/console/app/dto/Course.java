@@ -15,7 +15,7 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Constants;
 
 @Entity
 @Table(name = "courses", schema = "school_schema")
-public class Course {
+public class Course implements Verifiable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int courseId;
@@ -79,6 +79,7 @@ public class Course {
         this.students.remove(student);
     }
 
+    @Override
     public boolean verify() {
         return (this.name != null);
     }
