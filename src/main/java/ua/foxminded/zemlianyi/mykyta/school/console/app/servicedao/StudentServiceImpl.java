@@ -27,6 +27,7 @@ public class StudentServiceImpl implements StudentService {
         this.courseDao = courseDao;
     }
 
+    @Transactional
     @Override
     public List<Student> addMultiple(List<Student> studentList) {
         ListVerifyer.verifyList(studentList, Constants.STUDENT_LIST_NAME);
@@ -37,6 +38,7 @@ public class StudentServiceImpl implements StudentService {
 
     }
 
+    @Transactional
     @Override
     public Student addNew(Student student) {
         if (student == null || !student.verify()) {
@@ -47,6 +49,7 @@ public class StudentServiceImpl implements StudentService {
         return studentDao.save(student);
     }
 
+    @Transactional
     public void updateGroups(List<Student> studentList) {
         ListVerifyer.verifyList(studentList, Constants.COURSE_LIST_NAME);
         studentList.stream().forEach(student -> {
@@ -59,6 +62,7 @@ public class StudentServiceImpl implements StudentService {
         });
     }
 
+    @Transactional
     @Override
     public int assignToGroup(Student student) {
         return assignStudentToGroup(student);
