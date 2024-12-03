@@ -5,6 +5,7 @@ import java.util.List;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Course;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Group;
@@ -30,6 +31,7 @@ public class DataProviderImpl {
         this.courseService = courseServiceImpl;
     }
 
+    @Transactional
     public void generateAndPushToDB(List<String> firstNamesList, List<String> lastNamesList,
             List<String> coursesNamesList, int groupListSize, int studentListSize) {
         logger.debug("Generating groupList with size {}", groupListSize);
