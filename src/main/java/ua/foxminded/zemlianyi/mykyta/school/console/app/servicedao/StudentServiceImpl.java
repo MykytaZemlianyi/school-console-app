@@ -64,11 +64,11 @@ public class StudentServiceImpl implements StudentService {
 
     @Transactional
     @Override
-    public int assignToGroup(Student student) {
-        return assignStudentToGroup(student);
+    public void assignToGroup(Student student) {
+        assignStudentToGroup(student);
     }
 
-    private int assignStudentToGroup(Student student) {
+    private void assignStudentToGroup(Student student) {
         if (student == null || student.getStudentId() == null || student.getGroup() == null) {
             logger.error(Constants.STUDENT_INVALID_MSG);
             throw new IllegalArgumentException(Constants.STUDENT_INVALID_MSG);
@@ -81,7 +81,6 @@ public class StudentServiceImpl implements StudentService {
 
         logger.info("Assigning student {} to group {}", student.getStudentId(), student.getGroup());
         studentDao.save(student);
-        return 1;
     }
 
     private boolean verifyGroupChanges(Student student) {

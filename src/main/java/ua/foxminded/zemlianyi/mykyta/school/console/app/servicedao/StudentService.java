@@ -11,7 +11,7 @@ public interface StudentService {
 
     public void updateGroups(List<Student> studentList);
 
-    public int assignToGroup(Student student);
+    public void assignToGroup(Student student);
 
     public void updateCourses(List<Student> studentList);
 
