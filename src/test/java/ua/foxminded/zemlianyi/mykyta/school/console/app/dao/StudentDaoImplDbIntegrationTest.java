@@ -2,6 +2,7 @@ package ua.foxminded.zemlianyi.mykyta.school.console.app.dao;
 
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
@@ -120,7 +121,7 @@ class StudentDaoImplDbIntegrationTest {
 
         studentDao.save(nonExistingStudent);
 
-        assertTrue(!studentDao.findById(4).isEmpty());
+        assertFalse(studentDao.findById(4).isEmpty());
 
     }
 
