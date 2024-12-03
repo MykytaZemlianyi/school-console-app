@@ -6,28 +6,25 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 import ua.foxminded.zemlianyi.mykyta.formula1reports.filereader.FileReaderService;
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.CourseDao;
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.GroupDao;
-import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.StudentDao;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.fileoperators.FileContentBreaker;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.generatedata.DataProviderImpl;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Constants;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.servicedao.DbManager;
 
 @Service
 public class DbService {
     FileReaderService fileReaderService;
-    StudentDao studentDao;
-    GroupDao groupDao;
-    CourseDao courseDao;
 
     FileContentBreaker fileContentBreakerImpl;
     DataProviderImpl dataProvider;
+    DbManager dbManager;
 
     public DbService(FileReaderService fileReaderService, FileContentBreaker fileContentBreakerImpl,
-            DataProviderImpl dataProvider) {
+            DataProviderImpl dataProvider, DbManager dbManager) {
         this.fileReaderService = fileReaderService;
         this.fileContentBreakerImpl = fileContentBreakerImpl;
         this.dataProvider = dataProvider;
+        this.dbManager = dbManager;
     }
 
     public void fillDBwithGeneratedData() {
@@ -43,6 +40,6 @@ public class DbService {
     }
 
     public boolean isEmpty() {
-        return (dataProvider.getRowCount() == 0);
+        return (dbManager.getRowCount() == 0);
     }
 }

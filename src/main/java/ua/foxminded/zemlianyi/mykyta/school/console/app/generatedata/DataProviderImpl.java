@@ -58,7 +58,4 @@ public class DataProviderImpl {
         studentService.updateCourses(studentList);
     }
 
-    public int getRowCount() {
-        return studentService.findAll().size() + courseService.findAll().size() + groupService.findAll().size();
-    }
 }

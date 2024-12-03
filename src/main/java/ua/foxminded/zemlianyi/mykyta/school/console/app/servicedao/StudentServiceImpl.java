@@ -31,7 +31,7 @@ public class StudentServiceImpl implements StudentService {
     public List<Student> addMultiple(List<Student> studentList) {
         ListVerifyer.verifyList(studentList, Constants.STUDENT_LIST_NAME);
         List<Student> filteredList = ListVerifyer.filterObjectsInList(studentList);
-        
+
         logger.info("Adding list of students {}", filteredList);
         return studentDao.saveAll(filteredList);
 
