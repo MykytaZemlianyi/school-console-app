@@ -1,6 +1,7 @@
 package ua.foxminded.zemlianyi.mykyta.school.console.app.generatedata;
 
-import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -15,8 +16,13 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.jdbc.Sql;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.CourseDao;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.GroupDao;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dao.StudentDao;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Course;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Group;
+import ua.foxminded.zemlianyi.mykyta.school.console.app.dto.Student;
 import ua.foxminded.zemlianyi.mykyta.school.console.app.main.Main;
-import ua.foxminded.zemlianyi.mykyta.school.console.app.servicedao.DbManager;
 
 @Testcontainers
 @SpringBootTest(classes = { Main.class })
@@ -27,8 +33,15 @@ import ua.foxminded.zemlianyi.mykyta.school.console.app.servicedao.DbManager;
 class DataProviderIntegrationalTest {
     @Autowired
     DataProviderImpl dataProvider;
+
     @Autowired
-    DbManager dbManager;
+    StudentDao studentDao;
+
+    @Autowired
+    CourseDao courseDao;
+
+    @Autowired
+    GroupDao groupDao;
 
     List<String> firstNames = new ArrayList<>();
     List<String> lastNames = new ArrayList<>();
@@ -52,7 +65,24 @@ class DataProviderIntegrationalTest {
     @Test
     void generateAndPushToDb_shouldPopulateDatabase_whenInputCorrect() {
         dataProvider.generateAndPushToDB(firstNames, lastNames, courseNames, 5, 5);
-        assertNotEquals(0, dbManager.getRowCount());
+
+        List<Student> students = studentDao.findAll();
+        List<Group> groups = groupDao.findAll();
+        List<Course> courses = courseDao.findAll();
+
+        assertFalse(students.isEmpty());
+        assertFalse(groups.isEmpty());
+        assertFalse(courses.isEmpty());
+
+        students.forEach(student -> {
+            assertTrue(firstNames.contains(student.getFirstName()));
+            assertTrue(lastNames.contains(student.getLastName()));
+            assertTrue(groups.contains(student.getGroup()));
+        });
+
+        courses.forEach(course -> {
+            assertTrue(courseNames.contains(course.getName()));
+        });
     }
 
 }
